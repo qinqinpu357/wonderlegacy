@@ -674,8 +674,13 @@ const I = {
   androidX:['点浏览器右上角菜单“⋮”，选择“添加到主屏幕”或“安装应用”。','Tap the browser menu “⋮” and choose “Add to Home screen” or “Install app”.'],
   planTitle:['会员与价格','Membership & pricing'],
   acctTitle:['账号与云端备份','Account & cloud backup'],
-  acctWhy:['不登录也能完整使用。登录后可以：在多台设备上恢复数据、订阅完整版。','You can use everything without an account. Signing in lets you restore data on other devices and subscribe.'],
-  emailPh:['你的邮箱','Your email'], sendLink:['发送登录链接','Email me a sign-in link'],
+  acctWhy:['不注册也能完整使用。注册登录后可以：订阅完整版、在多台设备上恢复数据。','You can use everything without an account. With an account you can subscribe and restore data on other devices.'],
+  emailPh:['你的邮箱','Your email'], pwPh:['密码（至少 8 位）','Password (8+ characters)'], sendLink:['发送登录链接','Email me a sign-in link'],
+  signIn:['登录','Sign in'], signUp:['注册新账号','Create account'], forgotPw:['忘记密码','Forgot password'], haveAcct:['已有账号？去登录','Have an account? Sign in'], noAcct:['还没有账号？注册','No account? Create one'],
+  signUpDone:['注册成功！请到 {e} 查收确认邮件，点开链接后就可以登录。','Account created! Check {e} for a confirmation email, then sign in.'],
+  resetSent:['重设密码的邮件已发送到 {e}。','A password reset email was sent to {e}.'], newPwTitle:['设置新密码','Set a new password'], pwUpdated:['密码已更新','Password updated'],
+  errPw:['密码至少 8 位','Password must be at least 8 characters'], errEmail:['请输入有效的邮箱','Enter a valid email'], errLogin:['邮箱或密码不正确，或邮箱还没确认','Wrong email or password, or the email is not confirmed yet'],
+  noSpam:['我们只会发送账号相关的必要邮件（确认邮箱、重设密码），不会发送营销邮件。','We only send essential account emails (confirm email, reset password) — never marketing.'],
   linkSent:['登录链接已发送到 {e}，请在这台设备上打开邮件里的链接。','Sign-in link sent to {e}. Open it on this device.'],
   signedInAs:['已登录：{e}','Signed in as {e}'], signOut:['退出登录','Sign out'],
   cloudOn:['自动云端备份','Automatic cloud backup'], cloudHint:['开启后，每次修改都会加密传输并保存一份到云端，只有你本人能读取。随时可以关掉或删除。','When on, each change is sent over an encrypted connection and saved to the cloud, readable only by you. Turn off or delete any time.'],
@@ -1211,7 +1216,7 @@ let sbClient=null, sbLoading=null, acct={user:null,cloudAt:null,msg:'',busy:fals
 function sb(){
   if(sbClient) return Promise.resolve(sbClient);
   if(location.protocol!=='https:') return Promise.reject(new Error('offline preview'));
-  if(!sbLoading) sbLoading=new Promise((res,rej)=>{ const sc=document.createElement('script'); sc.src=SB_LIB; sc.onload=()=>{ try{ sbClient=window.supabase.createClient(SB_URL,SB_ANON,{auth:{persistSession:true,detectSessionInUrl:true,storageKey:'wonderlegacy-auth'}}); sbClient.auth.onAuthStateChange(()=>refreshAccount()); res(sbClient);}catch(e){rej(e);} }; sc.onerror=()=>rej(new Error('load failed')); document.head.append(sc); });
+  if(!sbLoading) sbLoading=new Promise((res,rej)=>{ const sc=document.createElement('script'); sc.src=SB_LIB; sc.onload=()=>{ try{ sbClient=window.supabase.createClient(SB_URL,SB_ANON,{auth:{persistSession:true,detectSessionInUrl:true,storageKey:'wonderlegacy-auth'}}); sbClient.auth.onAuthStateChange((ev)=>{ if(ev==='PASSWORD_RECOVERY') setTimeout(dlgNewPassword,300); refreshAccount(); }); res(sbClient);}catch(e){rej(e);} }; sc.onerror=()=>rej(new Error('load failed')); document.head.append(sc); });
   return sbLoading;
 }
 const hasSessionHint = () => { try{ return !!localStorage.getItem('wonderlegacy-auth') || /access_token|code=|billing=/.test(location.href); }catch{ return false; } };
@@ -1259,16 +1264,37 @@ async function startCheckout(plan){
 async function openPortal(){
   try{ const c=await sb(); const {data,error}=await c.functions.invoke('wl-billing',{body:{action:'portal'}}); if(error) throw error; if(data&&data.url) location.href=data.url; }catch(e){ acctMsg(T('errGeneric',{e:e.message||e})); }
 }
+function dlgNewPassword(){
+  const pw=h('input',{type:'password',autocomplete:'new-password',placeholder:T('pwPh')});
+  openDlg(h('h2',null,T('newPwTitle')),pw,h('p',{class:'msg',id:'npMsg'}),dlgButtons(T('save'),async()=>{
+    if(pw.value.length<8) return setMsg('npMsg',T('errPw'));
+    try{ const c=await sb(); const {error}=await c.auth.updateUser({password:pw.value}); if(error) throw error; closeDlg(); acctMsg(T('pwUpdated'),true); }catch(e){ setMsg('npMsg',T('errGeneric',{e:e.message||e})); }
+  }));
+}
 function renderAccount(){
   const box=$('acctBox'); if(!box) return;
   const kids=[];
   if(!acct.user){
-    const email=h('input',{type:'email',autocomplete:'email',placeholder:T('emailPh'),style:'flex:1;min-width:200px'});
+    const mode=acct.formMode||'signin';
+    const email=h('input',{type:'email',autocomplete:'email',placeholder:T('emailPh')});
+    const pw=h('input',{type:'password',autocomplete:mode==='signup'?'new-password':'current-password',placeholder:T('pwPh'),minlength:'8'});
+    const check=()=>{ const e=email.value.trim(); if(!/^\S+@\S+\.\S+$/.test(e)){ acctMsg(T('errEmail')); return null; } if(pw.value.length<8){ acctMsg(T('errPw')); return null; } return e; };
+    const go=async()=>{
+      const e=check(); if(!e) return;
+      try{ const c=await sb();
+        if(mode==='signup'){ const {data,error}=await c.auth.signUp({email:e,password:pw.value,options:{emailRedirectTo:location.origin+'/?signin=1#me'}}); if(error) throw error; if(data.session) refreshAccount(); else acctMsg(T('signUpDone',{e}),true); }
+        else { const {error}=await c.auth.signInWithPassword({email:e,password:pw.value}); if(error) return acctMsg(T('errLogin')); acct.msg=''; refreshAccount(); }
+      }catch(err){ acctMsg(T('errGeneric',{e:err.message||err})); }
+    };
+    pw.onkeydown=ev=>{ if(ev.key==='Enter') go(); };
     kids.push(h('p',{class:'muted',style:'margin-top:0'},T('acctWhy')),
-      h('div',{style:'display:flex;gap:8px;flex-wrap:wrap'},email,h('button',{style:'margin:0',onclick:async()=>{
-        const e=email.value.trim(); if(!/^\S+@\S+\.\S+$/.test(e)) return acctMsg(T('errGeneric',{e:'email'}));
-        try{ const c=await sb(); const {error}=await c.auth.signInWithOtp({email:e,options:{emailRedirectTo:location.origin+'/?signin=1#me'}}); if(error) throw error; acctMsg(T('linkSent',{e}),true); }catch(err){ acctMsg(T('errGeneric',{e:err.message||err})); }
-      }},T('sendLink'))));
+      h('div',{class:'grid tight'},email,pw),
+      h('div',{style:'display:flex;gap:8px;flex-wrap:wrap;align-items:center'},
+        h('button',{onclick:go},mode==='signup'?T('signUp'):T('signIn')),
+        h('button',{class:'alt',onclick:()=>{ acct.formMode=mode==='signup'?'signin':'signup'; acct.msg=''; renderAccount(); }},mode==='signup'?T('haveAcct'):T('noAcct')),
+        mode==='signin'?h('button',{class:'alt mini',style:'margin-top:10px',onclick:async()=>{ const e=email.value.trim(); if(!/^\S+@\S+\.\S+$/.test(e)) return acctMsg(T('errEmail'));
+          try{ const c=await sb(); const {error}=await c.auth.resetPasswordForEmail(e,{redirectTo:location.origin+'/?signin=1#me'}); if(error) throw error; acctMsg(T('resetSent',{e}),true); }catch(err){ acctMsg(T('errGeneric',{e:err.message||err})); } }},T('forgotPw')):null),
+      h('div',null,h('small',null,T('noSpam'))));
   } else {
     kids.push(h('div',{class:'row'},h('div',{class:'l'},h('b',null,T('signedInAs',{e:acct.user.email}))),h('div',{class:'r'},h('button',{class:'alt mini',onclick:async()=>{ const c=await sb(); await c.auth.signOut(); acct.user=null; state.proUntil=''; saveLocal(); render(); }},T('signOut')))));
     if(isPro()) kids.push(h('div',{class:'need'},state.proCanceling?T('subCanceling',{d:fmtDate(state.proUntil.slice(0,10))}):T('subActive',{p:state.proPlan==='yearly'?T('yearlyBtn',{p:money(MONETIZE.priceYearly,MONETIZE.currency)}):T('monthlyBtn',{p:money(MONETIZE.priceMonthly,MONETIZE.currency)}),d:fmtDate(state.proUntil.slice(0,10))})));
