@@ -147,9 +147,12 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px;margin-top:10px
 <main>
 <header>
   <div><h1>WonderLegacy</h1><small data-t="tagline"></small></div>
+  <div style="display:flex;gap:8px;align-items:center">
+  <button class="alt mini hide" id="installBtn" style="margin:0;padding:8px 12px;font-size:13px"></button>
   <select id="lang" aria-label="Language" style="width:auto">
     <option value="zh-CN">中文</option><option value="en">English</option>
   </select>
+  </div>
 </header>
 
 <nav id="tabs"></nav>
@@ -163,12 +166,6 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px;margin-top:10px
     <small data-t="myWealth"></small><button class="eye" id="eye" aria-label="hide"></button>
     <div class="amount" id="netWorth"></div>
     <div class="grid tight" id="heroTiles" style="margin-top:12px"></div>
-  </section>
-  <section id="installHint" class="hide" style="background:#fffaf0;border-color:#eadfc4">
-    <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start">
-      <div><b id="installTitle"></b><div id="installText" style="margin-top:4px;font-size:14px;color:#5b4a1f;line-height:1.6"></div></div>
-      <button class="alt mini" id="installClose" aria-label="close">×</button>
-    </div>
   </section>
   <section id="quickStart" class="hide">
     <h2 data-t="qsTitle"></h2>
@@ -639,6 +636,7 @@ const I = {
   // home
   myWealth:['我的家庭财富','My family wealth'],
   hLiquid:['随时可以用的钱','Money I can use any time'], hGoals:['为目标存下的钱','Saved for goals'], hInvest:['我的投资','My investments'], hToday:['今天的变化（模拟）','Today’s change (simulated)'], hDebt:['欠的钱','Money I owe'],
+  installBtn:['📲 安装到手机','📲 Install on phone'], otherPhoneT:['安装到手机桌面','Install on your phone'],
   inWechatT:['在微信里无法添加到主屏幕','Can’t add to Home Screen inside WeChat'],
   inWechatX:['请点右上角“···”，选择“在默认浏览器中打开”（iPhone 会用 Safari 打开），再按提示添加到主屏幕。注意：微信里和 Safari 里的数据是分开保存的。','Tap “···” at the top right and choose “Open in browser” (Safari on iPhone), then add it to your Home Screen. Data in WeChat and Safari is stored separately.'],
   iosT:['把 WonderLegacy 放到手机桌面','Add WonderLegacy to your Home Screen'],
@@ -1136,6 +1134,7 @@ function render(){
   document.querySelectorAll('[data-t]').forEach(el=>el.textContent=T(el.dataset.t));
   document.querySelectorAll('[data-tp]').forEach(el=>el.placeholder=T(el.dataset.tp));
   document.querySelectorAll('[data-pro]').forEach(el=>el.textContent=T(el.dataset.pro));
+  renderInstallBtn();
   const c=compute(), tab=state.ui.tab;
   const R={home:renderHome,goals:renderGoals,report:renderReport,memory:renderMemory,tree:renderTree,dna:renderDna,legacy:renderLegacy,stress:renderStress,accounts:renderAccounts,ledger:renderLedger,invest:renderInvest,money:renderMoney,me:renderMe}[tab];
   (R||renderHome)(c);
@@ -1196,7 +1195,7 @@ function renderHome(c){
   $('heroTiles').replaceChildren(...tiles.map(([k,v,sign])=>h('div',{class:'tile'},h('small',null,T(k)),h('b',null,(sign&&v>0&&!state.ui.hide?'+':'')+money(v)))));
   maskOn=false;
   $('quickStart').classList.toggle('hide', state.tx.length>0);
-  renderInstallHint();
+
   // 宫格
   const apps=[
     ['💰','a_add',()=>dlgAddMoney()],
@@ -1237,16 +1236,26 @@ function renderHome(c){
     h('div',{class:'tile'},h('small',null,T('wkIn')),h('b',null,money(w.inc))),
     h('div',{class:'tile'},h('small',null,T('wkOut')),h('b',null,money(w.exp)))));
 }
-// 手机安装提示：微信内置浏览器不支持添加到主屏幕；iPhone Safari / 安卓给出步骤。已从桌面打开或关闭过提示则不显示。
-function renderInstallHint(){
-  const ua=navigator.userAgent||'', standalone=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone;
-  const wx=/MicroMessenger/i.test(ua), ios=/iPhone|iPad|iPod/i.test(ua), android=/Android/i.test(ua);
-  let k=null; if(!standalone){ if(wx) k='inWechat'; else if(ios) k='ios'; else if(android) k='android'; }
-  if(k && k!=='inWechat' && state.ui.installHintClosed) k=null;
-  $('installHint').classList.toggle('hide',!k);
-  if(k){ $('installTitle').textContent=T(k+'T'); $('installText').textContent=T(k+'X'); $('installClose').classList.toggle('hide',k==='inWechat'); }
+// 手机安装：只在手机上、且不是从桌面图标打开时显示一个小按钮；点了才弹出说明
+function installKind(){
+  const ua=navigator.userAgent||'';
+  if(/MicroMessenger/i.test(ua)) return 'inWechat';
+  if(/iPhone|iPad|iPod/i.test(ua)) return 'ios';
+  if(/Android/i.test(ua)) return 'android';
+  return null;
 }
-$('installClose').onclick=()=>{ state.ui.installHintClosed=true; save(); render(); };
+function renderInstallBtn(){
+  const standalone=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  const k=installKind();
+  $('installBtn').classList.toggle('hide', !k||standalone);
+  $('installBtn').textContent=T('installBtn');
+}
+$('installBtn').onclick=()=>{
+  const k=installKind()||'ios';
+  openDlg(h('h2',null,'📲 '+T(k+'T')), h('p',{style:'line-height:1.7'},T(k+'X')),
+    h('p',null,h('small',null,'https://wonderlegacy.netlify.app')),
+    h('button',{class:'big',onclick:closeDlg},T('close')));
+};
 $('eye').onclick=()=>{ state.ui.hide=!state.ui.hide; save(); render(); };
 $('homeNewGoal').onclick=()=>showTab('goals');
 $('homeReport').onclick=()=>showTab('report');
