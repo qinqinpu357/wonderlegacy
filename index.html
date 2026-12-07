@@ -124,6 +124,9 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px;margin-top:10px
 .mission{font-family:Georgia,serif;font-size:17px;line-height:1.6;border-left:3px solid var(--gold);padding:4px 12px;margin:6px 0}
 .hero .mission{color:#f3ead2}
 .story{border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0}
+.sponsor{background:#fbfaf6;border-style:dashed}
+.sponsor .slabel{font-size:11px;color:#8a7d5c;letter-spacing:.5px}
+.price{font-family:Georgia,serif;font-size:28px;font-weight:700;color:var(--dark)}
 .letter{border:1px dashed #d8c08a;background:#fffaf0;border-radius:12px;padding:12px;margin:8px 0}
 /* stress */
 .scn{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #e9eee9}
@@ -189,6 +192,7 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px;margin-top:10px
     <div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0" data-t="weekly"></h2><button class="alt mini" id="homeReport" data-t="seeReports"></button></div>
     <div id="homeWeek"></div>
   </section>
+  <section class="sponsor hide noprint" data-slot="home"></section>
 </div>
 
 <!-- ============ 我的目标 ============ -->
@@ -207,6 +211,7 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px;margin-top:10px
     <small data-t="autoSaveHint"></small>
     <div id="planList"></div>
   </section>
+  <section class="sponsor hide noprint" data-slot="goals"></section>
 </div>
 
 <!-- ============ 家庭报告 (从首页进入) ============ -->
@@ -217,6 +222,7 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px;margin-top:10px
   </section>
   <section class="report" id="reportCard"></section>
   <section id="reportDetail"></section>
+  <section class="sponsor hide noprint" data-slot="report"></section>
 </div>
 
 <!-- ============ 家庭记忆 ============ -->
@@ -548,6 +554,10 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px;margin-top:10px
     </details>
   </section>
   <section>
+    <h2 data-t="planTitle"></h2>
+    <div id="planBox"></div>
+  </section>
+  <section>
     <h2 data-t="backup"></h2>
     <small data-t="backupNote"></small><br>
     <button id="export" data-t="exportBtn"></button>
@@ -610,6 +620,21 @@ const MODE_TABS = {
   invest:['home','goals','invest','money','stress','ledger','memory','me'],
   family:['home','goals','tree','dna','legacy','invest','money','stress','ledger','memory','me']
 };
+/* ---------------------------- 会员与赞助设置（运营者在这里改） ----------------------------
+   - 免费期内所有功能开放；billingEnabled 保持 false 时，任何功能都不会被锁。
+   - 真正收费需要：用户账号（V1.7）+ Stripe。接好后把 billingEnabled 改为 true，并填写 checkout 链接。
+   - 赞助位内容来自同站的 /sponsors.json：不加载第三方广告脚本、不追踪用户。 */
+const MONETIZE = {
+  launch:'2026-12-07',
+  freeUntil:'2027-06-07',
+  priceMonthly:0.99, priceYearly:9.99, currency:'USD',
+  billingEnabled:false,
+  checkoutMonthly:'', checkoutYearly:'',
+  supportUrl:'',
+  proModes:['invest','family'],   // 免费期结束后，这些模式属于完整版；简单模式永久免费
+  sponsorsUrl:'/sponsors.json',
+  sponsorCategories:['education','books','family','travel','community','house']  // 不接受投资、贷款、保险、加密货币等金融产品广告
+};
 const ROADMAP = [
   ['P0','rmTree','v13'],['P0','rmDna','v13'],['P0','rmLegacy','v13'],['P0','rmStress','v13'],['P0','rmSimple','v14'],
   ['P1','rmCcy','v12'],['P1','rmQuotes','v13'],['P1','rmMission','v14'],['P1','rmAuto','v14'],['P1','rmDaily','v14'],
@@ -643,6 +668,20 @@ const I = {
   iosX:['点 Safari 底部的“分享”按钮（方框加向上箭头），往下找到“添加到主屏幕”，再点“添加”。之后从桌面打开，就像一个 App。','Tap Safari’s Share button (square with an up arrow), choose “Add to Home Screen”, then “Add”. Open it from your Home Screen like an app.'],
   androidT:['安装到手机桌面','Install on your phone'],
   androidX:['点浏览器右上角菜单“⋮”，选择“添加到主屏幕”或“安装应用”。','Tap the browser menu “⋮” and choose “Add to Home screen” or “Install app”.'],
+  planTitle:['会员与价格','Membership & pricing'],
+  freeNow:['限时免费中：{d} 之前，所有功能免费使用。','Free for now: every feature is free until {d}.'],
+  freeEnded:['免费期已结束。','The free period has ended.'],
+  tierFree:['基础版 · 永久免费','Basic · free forever'],
+  tierFreeX:['简单模式全部功能：存钱、家庭目标、每月自动存钱、收支记录、家庭记忆、家庭报告。','All of Simple mode: saving, goals, auto-save, money in & out, family memories, reports.'],
+  tierPro:['完整版','Full version'],
+  tierProX:['再加上投资模式和家族模式：真实价格模拟交易、自动投资与股息、如果遇到困难、家庭树、家庭规则、百年传承模拟；不显示赞助内容。','Adds Invest and Family modes: real-price simulated trading, auto-invest & dividends, hard-times check, family tree, family rules, 100-year legacy; no sponsored cards.'],
+  perMonthP:['{p} / 月','{p} / month'], perYearP:['或 {p} / 年','or {p} / year'],
+  afterFree:['{d} 之后开始收费','Paid from {d}'],
+  subscribe:['订阅完整版','Subscribe'], comingSoon:['订阅即将开放','Subscriptions coming soon'],
+  billingNote:['不会自动扣费：订阅开放后需要你主动选择。你的家庭数据始终可以免费导出。','Nothing is charged automatically: you choose to subscribe when it opens. Your family data can always be exported for free.'],
+  supportUs:['请我们喝杯咖啡','Buy us a coffee'],
+  proOnly:['这是完整版功能','This is a full-version feature'], proOnlyX:['免费期已结束。订阅完整版（{p}/月）即可继续使用投资模式和家族模式。你的数据都还在。','The free period has ended. Subscribe ({p}/month) to keep using Invest and Family modes. Your data is safe.'],
+  sponsored:['赞助','Sponsored'], ourProducts:['我们的其他产品','From our team'], hideSponsor:['不再显示','Hide'],
   qsTitle:['从 100 美元开始你的家庭基金','Start your family fund with $100'],
   qsText:['不设门槛。先存入 100 美元虚拟资金，再为家里建立第一个目标。','No minimum. Put in $100 of virtual money, then set your family’s first goal.'],
   qsBtn:['用 $100 开始','Start with $100'],
@@ -1125,7 +1164,46 @@ function renderTabs(){
   const v=visibleTabs(); const cur=state.ui.tab;
   $('tabs').replaceChildren(...v.map(k=>h('button',{class:cur===k?'on':'',onclick:()=>showTab(k)},T(k))), ...(v.includes(cur)?[]:[h('button',{class:'on'},T(cur))]));
 }
-function setMode(m){ state.ui.mode=m; if(!visibleTabs().includes(state.ui.tab) && !['report','accounts'].includes(state.ui.tab)) state.ui.tab='home'; save(); renderTabs(); showTab(state.ui.tab); }
+/* ---------- 会员 / 赞助 ---------- */
+const isPro = () => state.pro===true;              // 由将来的账号 + 订阅系统写入
+const inFreePeriod = () => today() < MONETIZE.freeUntil;
+const canUseMode = m => !MONETIZE.billingEnabled || inFreePeriod() || isPro() || !MONETIZE.proModes.includes(m);
+const fmtDate = d => new Date(d+'T12:00:00').toLocaleDateString(lang,{year:'numeric',month:'long',day:'numeric'});
+function dlgPro(){
+  openDlg(h('h2',null,T('proOnly')), h('p',null,T('proOnlyX',{p:money(MONETIZE.priceMonthly,MONETIZE.currency)})),
+    subscribeButtons(), h('button',{class:'alt big',onclick:closeDlg},T('close')));
+}
+function subscribeButtons(){
+  const live=MONETIZE.billingEnabled && (MONETIZE.checkoutMonthly||MONETIZE.checkoutYearly);
+  if(!live) return h('button',{class:'big',disabled:true},T('comingSoon'));
+  return h('div',{style:'display:flex;gap:8px;flex-wrap:wrap'},
+    MONETIZE.checkoutMonthly?h('a',{href:MONETIZE.checkoutMonthly,target:'_blank',rel:'noopener',style:'flex:1'},h('button',{class:'big'},T('perMonthP',{p:money(MONETIZE.priceMonthly,MONETIZE.currency)}))):null,
+    MONETIZE.checkoutYearly?h('a',{href:MONETIZE.checkoutYearly,target:'_blank',rel:'noopener',style:'flex:1'},h('button',{class:'alt big'},T('perYearP',{p:money(MONETIZE.priceYearly,MONETIZE.currency)}).replace(/^或 |^or /,''))):null);
+}
+let SPONSORS=[];
+async function loadSponsors(){
+  if(location.protocol!=='https:') return;
+  try{ const r=await fetch(MONETIZE.sponsorsUrl,{cache:'no-cache'}); if(r.ok){ const j=await r.json(); SPONSORS=Array.isArray(j.items)?j.items:[]; render(); } }catch{}
+}
+function renderSponsors(){
+  const hidden=state.ui.hiddenSponsors||[];
+  document.querySelectorAll('.sponsor[data-slot]').forEach(el=>{
+    const slot=el.dataset.slot;
+    const list=isPro()?[]:SPONSORS.filter(x=>x&&Array.isArray(x.slots)&&x.slots.includes(slot)&&MONETIZE.sponsorCategories.includes(x.category)&&/^https:\/\//.test(x.url||'')&&(!x.until||x.until>=today())&&!hidden.includes(x.id));
+    if(!list.length){ el.classList.add('hide'); el.replaceChildren(); return; }
+    const doy=Math.floor((Date.now()-new Date(YEAR,0,0))/864e5), it=list[doy%list.length];
+    const loc=o=>o?(lang==='zh-CN'?(o.zh||o.en):(o.en||o.zh)):'';
+    el.classList.remove('hide');
+    el.replaceChildren(
+      h('div',{style:'display:flex;justify-content:space-between;align-items:center'},h('span',{class:'slabel'},it.category==='house'?T('ourProducts'):T('sponsored')),
+        h('button',{class:'alt mini',onclick:()=>{ state.ui.hiddenSponsors=[...hidden,it.id]; save(); render(); }},T('hideSponsor'))),
+      h('div',{style:'margin-top:6px'},h('b',null,loc(it.title))),
+      h('div',{style:'font-size:14px;color:var(--muted);margin-top:2px'},loc(it.text)),
+      h('a',{href:it.url,target:'_blank',rel:(it.category==='house'?'':'sponsored ')+'noopener noreferrer',style:'display:inline-block;margin-top:8px;font-size:14px'},loc(it.cta)||'→'));
+  });
+}
+function setMode(m){
+  if(!canUseMode(m)) return dlgPro(); state.ui.mode=m; if(!visibleTabs().includes(state.ui.tab) && !['report','accounts'].includes(state.ui.tab)) state.ui.tab='home'; save(); renderTabs(); showTab(state.ui.tab); }
 
 /* ---------------------------- render ---------------------------- */
 function render(){
@@ -1135,6 +1213,7 @@ function render(){
   document.querySelectorAll('[data-tp]').forEach(el=>el.placeholder=T(el.dataset.tp));
   document.querySelectorAll('[data-pro]').forEach(el=>el.textContent=T(el.dataset.pro));
   renderInstallBtn();
+  renderSponsors();
   const c=compute(), tab=state.ui.tab;
   const R={home:renderHome,goals:renderGoals,report:renderReport,memory:renderMemory,tree:renderTree,dna:renderDna,legacy:renderLegacy,stress:renderStress,accounts:renderAccounts,ledger:renderLedger,invest:renderInvest,money:renderMoney,me:renderMe}[tab];
   (R||renderHome)(c);
@@ -2048,7 +2127,19 @@ function renderMoney(c){
 window.addEventListener('resize',()=>{ if(['money','invest'].includes(state.ui.tab)) render(); });
 
 /* ---------- me ---------- */
+function renderPlan(){
+  const free=inFreePeriod(), cur=MONETIZE.currency;
+  $('planBox').replaceChildren(
+    h('div',{class:'need',style:'margin-top:0'},free?T('freeNow',{d:fmtDate(MONETIZE.freeUntil)}):T('freeEnded')),
+    h('div',{class:'row'},h('div',{class:'l'},h('b',null,T('tierFree')),h('div',null,h('small',null,T('tierFreeX')))),h('div',{class:'r'},h('span',{class:'price'},money(0,cur,false,true)))),
+    h('div',{class:'row'},h('div',{class:'l'},h('b',null,T('tierPro')),h('div',null,h('small',null,T('tierProX'))),free?h('div',null,h('span',{class:'chip gold',style:'margin:6px 0 0'},T('afterFree',{d:fmtDate(MONETIZE.freeUntil)}))):null),
+      h('div',{class:'r'},h('div',{class:'price'},T('perMonthP',{p:money(MONETIZE.priceMonthly,cur)})),h('small',null,T('perYearP',{p:money(MONETIZE.priceYearly,cur)})))),
+    subscribeButtons(),
+    MONETIZE.supportUrl?h('a',{href:MONETIZE.supportUrl,target:'_blank',rel:'noopener'},h('button',{class:'alt'},'☕ '+T('supportUs'))):null,
+    h('p',null,h('small',null,T('billingNote'))));
+}
 function renderMe(){
+  renderPlan();
   $('modeCards').replaceChildren(h('small',null,T('modeHint')),...MODES.map(m=>h('div',{class:'row'},h('div',{class:'l'},h('b',null,T('m_'+m)),h('div',null,h('small',null,T('md_'+m)))),
     h('div',{class:'r'},state.ui.mode===m?h('span',{class:'chip'},'✓'):h('button',{class:'alt mini',onclick:()=>setMode(m)},T('m_'+m))))));
   opts($('base'), CURRENCIES.map(k=>[k,k])); $('base').value=state.base;
@@ -2077,7 +2168,8 @@ $('reset').onclick=()=>{ if(confirm(T('confirmReset'))){ state=fresh(); try{loca
 $('lang').onchange=()=>{ lang=$('lang').value; localStorage.setItem(LANG_KEY,lang); renderTabs(); render(); };
 
 /* ---------- boot ---------- */
-state=load(); runPlans(); save();
+state=load(); runPlans(); save(); loadSponsors();
+if(!canUseMode(state.ui.mode)){ state.ui.mode='simple'; }
 showTab(visibleTabs().includes(state.ui.tab)||['report','accounts'].includes(state.ui.tab)?state.ui.tab:'home');
 if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('/sw.js').catch(()=>{});
 if(upgraded){ const n=h('section',{style:'background:#eaf2ec'},T('migrated')); document.querySelector('nav').after(n); setTimeout(()=>n.remove(),6000); }

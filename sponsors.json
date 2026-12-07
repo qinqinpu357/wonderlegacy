@@ -1,0 +1,14 @@
+{
+  "_rules": "WonderLegacy 赞助位规则：只接受与家庭、教育、图书、旅行、社区相关的内容；不接受投资、贷款、保险、加密货币等金融产品；必须标注“赞助”；只放链接，不加载第三方脚本，不追踪用户。category 必须在 index.html 的 MONETIZE.sponsorCategories 中。",
+  "items": [
+    {
+      "id": "house-wondergo",
+      "category": "house",
+      "slots": ["home", "goals", "report"],
+      "title": { "zh": "WonderGo · 发现身边的家庭活动", "en": "WonderGo · Discover family activities nearby" },
+      "text": { "zh": "免费、适合全家的本地活动，智能行程规划，还能写旅行日记。", "en": "Free, family-friendly local events, smart trip planning and a travel journal." },
+      "cta": { "zh": "去看看 →", "en": "Take a look →" },
+      "url": "https://scintillating-khapse-7078c2.netlify.app"
+    }
+  ]
+}

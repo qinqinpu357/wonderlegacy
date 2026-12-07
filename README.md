@@ -32,3 +32,10 @@ Read-only public market data; receives only ticker symbols, stores no user data.
 
 ## Data
 Stored only in the browser (localStorage key `wonderlegacy-v2`, schema version 3). V1.1 and V1.2 data upgrade automatically. Export/Import JSON in Settings.
+
+
+## Membership & sponsors (V1.5 scaffolding)
+- Settings live in `MONETIZE` at the top of the script in `index.html`: free until 2027-06-07, then $0.99/month or $9.99/year.
+- Simple mode is free forever; Invest and Family modes are the full version after the free period.
+- `billingEnabled` is `false`: nothing is locked until real subscriptions exist (needs user accounts, V1.7, plus Stripe).
+- Sponsor cards come from `/sponsors.json` (same site, no third-party scripts, no tracking). Allowed categories: education, books, family, travel, community, house. No financial-product ads. Cards are labelled and can be hidden by the user.
