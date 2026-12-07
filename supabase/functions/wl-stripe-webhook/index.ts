@@ -46,7 +46,8 @@ Deno.serve(async (req) => {
       status: s.status,
       plan: interval === "year" ? "yearly" : interval === "month" ? "monthly" : null,
       current_period_end: end ? new Date(end * 1000).toISOString() : null,
-      cancel_at_period_end: !!s.cancel_at_period_end,
+      // newer Stripe API versions schedule "cancel at period end" with cancel_at instead of cancel_at_period_end
+      cancel_at_period_end: !!(s.cancel_at_period_end || (s.cancel_at && s.status !== "canceled")),
       stripe_customer_id: s.customer,
       stripe_subscription_id: s.id,
       updated_at: new Date().toISOString(),
@@ -57,7 +58,10 @@ Deno.serve(async (req) => {
     if (event.type === "checkout.session.completed" && o?.mode === "subscription" && o.subscription) {
       await save(await getSub(o.subscription, key), o.client_reference_id || o.metadata?.user_id);
     } else if (event.type?.startsWith("customer.subscription.")) {
-      await save(o);
+      // always read the latest state from Stripe, so events arriving out of order can't overwrite newer data
+      let fresh = o;
+      try { fresh = await getSub(o.id, key); } catch { /* fall back to the event copy */ }
+      await save(fresh);
     }
   } catch (e) {
     return new Response("error: " + String((e as Error).message || e), { status: 500 });

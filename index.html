@@ -29,6 +29,8 @@ nav button{background:#fff;color:var(--brand);border:1px solid var(--line);margi
 nav button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
 section{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin:12px 0}
 .hero{background:linear-gradient(135deg,#183d35,#23654f);color:#fff;border:0}
+.keycard{border:1.5px solid #e2c27a;background:linear-gradient(180deg,#fffaf0,var(--card) 70%)}
+#acctSection{scroll-margin-top:96px}
 .hero small,.hero .muted{color:#c6ded3}
 .amount{font-size:36px;font-weight:700;letter-spacing:-.5px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
@@ -152,6 +154,7 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px;margin-top:10px
   <div><h1>WonderLegacy</h1><small data-t="tagline"></small></div>
   <div style="display:flex;gap:8px;align-items:center">
   <button class="alt mini hide" id="installBtn" style="margin:0;padding:8px 12px;font-size:13px"></button>
+  <button class="alt mini noprint" id="acctBtn" style="margin:0;padding:8px 12px;font-size:13px"></button>
   <select id="lang" aria-label="Language" style="width:auto">
     <option value="zh-CN">中文</option><option value="en">English</option>
   </select>
@@ -533,6 +536,14 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px;margin-top:10px
 
 <!-- ============ 我的 ============ -->
 <div data-tab="me" class="hide">
+  <section class="keycard" id="acctSection">
+    <h2 data-t="acctTitle"></h2>
+    <div id="acctBox"></div>
+  </section>
+  <section class="keycard">
+    <h2 data-t="planTitle"></h2>
+    <div id="planBox"></div>
+  </section>
   <section>
     <h2 data-t="modeTitle"></h2>
     <div id="modeCards"></div>
@@ -559,14 +570,6 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px;margin-top:10px
       <small data-t="growthAssumeNote"></small>
       <div class="grid tight"><div><label data-t="growthRate"></label><input id="planRate" type="number" min="0" max="15" step="0.5"></div><div><label id="coffeeLabel"></label><input id="coffee" type="number" min="0.5" max="50" step="0.5"></div></div>
     </details>
-  </section>
-  <section>
-    <h2 data-t="acctTitle"></h2>
-    <div id="acctBox"></div>
-  </section>
-  <section>
-    <h2 data-t="planTitle"></h2>
-    <div id="planBox"></div>
   </section>
   <section>
     <h2 data-t="backup"></h2>
@@ -737,13 +740,14 @@ const I = {
   trialBar:['免费试用还剩 {n} 天（到 {d}）。想继续记录和规划，可以订阅完整版。','{n} days left in your free trial (until {d}). Subscribe to keep recording and planning.'],
   roBar:['只读模式：试用已结束，可以查看但不能修改。','Read-only: your trial has ended. You can look, but not change anything.'],
   subscribeNow:['订阅','Subscribe'],
+  hdrSignIn:['登录 / 注册','Sign in'], hdrPro:['完整版','Full version'], hdrTrial:['试用 {n} 天','Trial · {n} days'],
   roKeepViewing:['先看看，不订阅','Just view for now'],
   needAcctToPay:['付款前需要先在“我的”页面登录或注册账号，这样换手机也能保留会员。','Please sign in or create an account on the Me page first, so your membership follows you to any device.'],
   tierPro:['完整版','Full version'],
   tierProX:['试用结束后继续使用全部功能：记账、目标、自动存钱、模拟交易、家庭规则、百年传承；不显示赞助内容。','After the trial, keep using everything: records, goals, auto-save, simulated trading, family rules, 100-year legacy; no sponsored cards.'],
   perMonthP:['{p} / 月','{p} / month'], perYearP:['或 {p} / 年','or {p} / year'],
   subscribe:['订阅完整版','Subscribe'], comingSoon:['订阅即将开放','Subscriptions coming soon'],
-  billingNote:['不会自动扣费：订阅开放后需要你主动选择。你的家庭数据始终可以免费导出。','Nothing is charged automatically: you choose to subscribe when it opens. Your family data can always be exported for free.'],
+  billingNote:['随时可以在这里取消订阅，取消后到期不再扣款，已付的时间照常使用。付款由 Stripe 处理，我们看不到你的卡号。你的家庭数据始终可以免费导出。','Cancel anytime here: you keep access until the period ends and are not charged again. Payments are handled by Stripe; we never see your card number. Your family data can always be exported for free.'],
   supportUs:['请我们喝杯咖啡','Buy us a coffee'],
   proOnly:['免费试用已结束，要继续吗？','Your free trial has ended. Continue?'], proOnlyX:['订阅完整版（{p}/月 或 {y}/年）就能继续记录和规划。不订阅也没关系：你的数据都还在，可以随时查看，只是不能再新增、修改或删除。','Subscribe ({p}/month or {y}/year) to keep recording and planning. If not, that’s fine: your data stays here and you can view it anytime; you just can’t add, change or delete.'],
   sponsored:['赞助','Sponsored'], ourProducts:['我们的其他产品','From our team'], hideSponsor:['不再显示','Hide'],
@@ -1262,6 +1266,12 @@ function dlgPro(){
     subscribeButtons(), h('button',{class:'alt big',onclick:closeDlg},T('roKeepViewing')));
   dlgAllow=false;
 }
+// 右上角的账号按钮：一眼看到登录和会员状态，点一下直达“我的”最上面
+function renderAcctBtn(){
+  const b=$('acctBtn'); if(!b) return;
+  b.textContent = !acct.user ? '👤 '+T('hdrSignIn') : isPro() ? '⭐ '+T('hdrPro') : readOnly() ? '🔒 '+T('subscribeNow') : '👤 '+T('hdrTrial',{n:trialLeft()});
+  b.onclick=()=>{ showTab('me'); setTimeout(()=>$('acctSection').scrollIntoView({behavior:'smooth',block:'start'}),50); };
+}
 function renderTrialBar(){
   let bar=$('trialBar'); if(!bar){ bar=h('section',{id:'trialBar',class:'noprint',style:'background:#fff7e6;border:1px solid #e8c77a'}); $('tabs').after(bar); }
   const show = billingOn() && !isPro() && (readOnly() || trialLeft()<=MONETIZE.remindDays);
@@ -1424,6 +1434,7 @@ function render(){
   document.querySelectorAll('[data-pro]').forEach(el=>el.textContent=T(el.dataset.pro));
   renderInstallBtn();
   renderTrialBar();
+  renderAcctBtn();
   renderSponsors();
   const c=compute(), tab=state.ui.tab;
   const R={home:renderHome,goals:renderGoals,report:renderReport,memory:renderMemory,tree:renderTree,dna:renderDna,legacy:renderLegacy,stress:renderStress,accounts:renderAccounts,ledger:renderLedger,invest:renderInvest,money:renderMoney,me:renderMe}[tab];
