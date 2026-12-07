@@ -554,6 +554,10 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px;margin-top:10px
     </details>
   </section>
   <section>
+    <h2 data-t="acctTitle"></h2>
+    <div id="acctBox"></div>
+  </section>
+  <section>
     <h2 data-t="planTitle"></h2>
     <div id="planBox"></div>
   </section>
@@ -622,14 +626,14 @@ const MODE_TABS = {
 };
 /* ---------------------------- 会员与赞助设置（运营者在这里改） ----------------------------
    - 免费期内所有功能开放；billingEnabled 保持 false 时，任何功能都不会被锁。
-   - 真正收费需要：用户账号（V1.7）+ Stripe。接好后把 billingEnabled 改为 true，并填写 checkout 链接。
+   - 收费：用户用邮箱登录（Supabase Auth）后，通过 wl-billing 函数打开 Stripe 付款页；Stripe 配好后自动开启。
    - 赞助位内容来自同站的 /sponsors.json：不加载第三方广告脚本、不追踪用户。 */
 const MONETIZE = {
   launch:'2026-12-07',
   freeUntil:'2027-06-07',
-  priceMonthly:0.99, priceYearly:9.99, currency:'USD',
-  billingEnabled:false,
-  checkoutMonthly:'', checkoutYearly:'',
+  priceMonthly:1.99, priceYearly:19.99, currency:'USD',
+  billingEnabled:false,   // 也可由后台自动检测：Stripe 配好后 wl-billing 返回 configured=true
+
   supportUrl:'',
   proModes:['invest','family'],   // 免费期结束后，这些模式属于完整版；简单模式永久免费
   sponsorsUrl:'/sponsors.json',
@@ -669,6 +673,22 @@ const I = {
   androidT:['安装到手机桌面','Install on your phone'],
   androidX:['点浏览器右上角菜单“⋮”，选择“添加到主屏幕”或“安装应用”。','Tap the browser menu “⋮” and choose “Add to Home screen” or “Install app”.'],
   planTitle:['会员与价格','Membership & pricing'],
+  acctTitle:['账号与云端备份','Account & cloud backup'],
+  acctWhy:['不登录也能完整使用。登录后可以：在多台设备上恢复数据、订阅完整版。','You can use everything without an account. Signing in lets you restore data on other devices and subscribe.'],
+  emailPh:['你的邮箱','Your email'], sendLink:['发送登录链接','Email me a sign-in link'],
+  linkSent:['登录链接已发送到 {e}，请在这台设备上打开邮件里的链接。','Sign-in link sent to {e}. Open it on this device.'],
+  signedInAs:['已登录：{e}','Signed in as {e}'], signOut:['退出登录','Sign out'],
+  cloudOn:['自动云端备份','Automatic cloud backup'], cloudHint:['开启后，每次修改都会加密传输并保存一份到云端，只有你本人能读取。随时可以关掉或删除。','When on, each change is sent over an encrypted connection and saved to the cloud, readable only by you. Turn off or delete any time.'],
+  backupNow:['立即备份','Back up now'], restoreCloud:['从云端恢复','Restore from cloud'], deleteCloud:['删除云端数据','Delete cloud data'],
+  lastBackup:['云端最近备份：{t}','Last cloud backup: {t}'], noBackup:['云端还没有备份','No cloud backup yet'],
+  confirmRestore:['用云端的数据替换这台设备上的数据？此操作不可撤销，建议先导出备份。','Replace this device’s data with the cloud copy? This cannot be undone — export first if unsure.'],
+  confirmDeleteCloud:['确定删除云端保存的家庭数据？这台设备上的数据不受影响。','Delete the family data saved in the cloud? Data on this device is not affected.'],
+  restored:['已从云端恢复','Restored from cloud'], backedUp:['已备份到云端','Backed up'], cloudDeleted:['云端数据已删除','Cloud data deleted'],
+  subActive:['完整版已开通（{p}），有效期到 {d}','Full version active ({p}) until {d}'], subCanceling:['已取消续订，到 {d} 结束','Cancelled — ends on {d}'],
+  manageSub:['管理订阅 / 取消','Manage / cancel subscription'], needSignIn:['请先在上面用邮箱登录，再订阅','Sign in with email above first'],
+  billingThanks:['感谢支持！订阅确认可能需要几秒钟。','Thank you! Confirming your subscription may take a few seconds.'],
+  billingCancelled:['已取消付款，没有扣费。','Checkout cancelled — you were not charged.'],
+  errGeneric:['出了点问题：{e}','Something went wrong: {e}'], monthlyBtn:['{p} / 月','{p} / month'], yearlyBtn:['{p} / 年（省 2 个月）','{p} / year (2 months free)'],
   freeNow:['限时免费中：{d} 之前，所有功能免费使用。','Free for now: every feature is free until {d}.'],
   freeEnded:['免费期已结束。','The free period has ended.'],
   tierFree:['基础版 · 永久免费','Basic · free forever'],
@@ -863,7 +883,7 @@ const I = {
   fxNote:['汇率仅用于换算显示与跨币种转存，可按需修改。','Used for display and cross-currency moves; edit as needed.'], fxResetBtn:['恢复默认','Reset to default'],
   quoteSource:['价格数据来源','Price source'], quoteSourceNote:['WonderLegacy 价格服务地址，一般不需要修改。','Address of the WonderLegacy price service. Usually leave as is.'],
   growthAssume:['计算假设','Assumptions'], growthAssumeNote:['用于“每月需要存多少”的计算。','Used for “how much a month” calculations.'], coffeeLbl:['一杯咖啡的价格（{c}）','Price of a coffee ({c})'],
-  backup:['备份与迁移','Backup'], backupNote:['数据只保存在当前浏览器。换设备或清理浏览器前请先导出。','Data lives only in this browser. Export before switching devices or clearing data.'],
+  backup:['备份与迁移','Backup'], backupNote:['数据默认只保存在当前浏览器。换设备或清理浏览器前，请先导出，或在上面登录后开启云端备份。','Data lives in this browser by default. Export before switching devices, or sign in above and turn on cloud backup.'],
   exportBtn:['导出 JSON','Export JSON'], importBtn:['导入 JSON','Import JSON'], imported:['导入成功','Imported'], badFile:['文件格式不正确','Invalid file'],
   danger:['删除数据','Delete data'], dataOwn:['你的家庭数据属于你：随时可以导出，也可以彻底删除。','Your family data is yours: export or delete it any time.'],
   resetBtn:['清空全部本地数据','Erase all local data'], confirmReset:['确定清空所有数据？此操作不可撤销。','Erase all data? This cannot be undone.'], confirmDel:['确定删除？','Delete?'],
@@ -872,7 +892,7 @@ const I = {
   ab2:['不托管资金、不执行真实交易：所有金额都是虚拟数字，不连接银行或券商，不会转移任何真实资金。','No custody, no real trading: all amounts are virtual, nothing connects to banks or brokers, no real money moves.'],
   ab3:['不提供投资、法律或税务建议：模拟、规划和“如果遇到困难”的结果只用于学习与家庭讨论。重要决定请咨询持牌专业人士。','No investment, legal or tax advice: results are for learning and family discussion. Consult licensed professionals for real decisions.'],
   ab4:['家庭规则不是法律意义上的信托或遗嘱，不具有法律效力。','Family rules are not legal trusts or wills and have no legal effect.'],
-  ab5:['隐私：家庭数据只保存在你的浏览器里，我们的服务器看不到。查询价格时只会发送股票代码，不包含任何个人信息。','Privacy: family data stays in your browser; our servers never see it. Price lookups send only ticker symbols.'],
+  ab5:['隐私：家庭数据默认只保存在你的浏览器里。只有你登录并主动开启云端备份时，数据才会保存到云端，而且只有你本人能读取，随时可以删除。查询价格时只发送股票代码。付款由 Stripe 处理，我们看不到你的银行卡信息。','Privacy: family data stays in your browser by default. Only if you sign in and turn on cloud backup is it saved in the cloud, readable only by you and deletable any time. Price lookups send only ticker symbols. Payments are handled by Stripe; we never see your card.'],
   ab6:['我们不设交易排行榜、不强制签到、不用奖励刺激买卖。你的数据属于你：随时可以导出或彻底删除。','No trading leaderboards, no forced check-ins, no rewards for trading. Your data is yours: export or delete it any time.'],
   roadmap:['产品路线图','Roadmap'], v12:['V1.2 已完成','Done in V1.2'], v13:['V1.3 已完成','Done in V1.3'], v14:['V1.4 已完成','Done in V1.4'], todo:['待开发','Planned'],
   rmTree:['家庭树与家庭成员','Family tree & members'], rmDna:['家庭规则（Family DNA）','Family rules (Family DNA)'], rmLegacy:['100 年跨代财富模拟','100-year multi-generation simulation'],
@@ -1039,7 +1059,8 @@ function normalize(s){
   const map={overview:'home',plan:'money',settings:'me'}; if(map[s.ui.tab]) s.ui.tab=map[s.ui.tab];
   return s;
 }
-const save = () => { try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch{} };
+const saveLocal = () => { try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch{} };
+const save = () => { saveLocal(); if(typeof scheduleCloud==='function') scheduleCloud(); };
 
 /* ---------------------------- ledger engine ---------------------------- */
 const fx = (amt, from, to) => from===to ? amt : amt / (state.fx[from]||1) * (state.fx[to]||1);
@@ -1165,20 +1186,99 @@ function renderTabs(){
   $('tabs').replaceChildren(...v.map(k=>h('button',{class:cur===k?'on':'',onclick:()=>showTab(k)},T(k))), ...(v.includes(cur)?[]:[h('button',{class:'on'},T(cur))]));
 }
 /* ---------- 会员 / 赞助 ---------- */
-const isPro = () => state.pro===true;              // 由将来的账号 + 订阅系统写入
+const isPro = () => !!(state.proUntil && state.proUntil > new Date().toISOString());   // 由订阅状态写入
 const inFreePeriod = () => today() < MONETIZE.freeUntil;
-const canUseMode = m => !MONETIZE.billingEnabled || inFreePeriod() || isPro() || !MONETIZE.proModes.includes(m);
+const billingOn = () => MONETIZE.billingEnabled || state.billingLive===true;
+const canUseMode = m => !billingOn() || inFreePeriod() || isPro() || !MONETIZE.proModes.includes(m);
 const fmtDate = d => new Date(d+'T12:00:00').toLocaleDateString(lang,{year:'numeric',month:'long',day:'numeric'});
 function dlgPro(){
   openDlg(h('h2',null,T('proOnly')), h('p',null,T('proOnlyX',{p:money(MONETIZE.priceMonthly,MONETIZE.currency)})),
     subscribeButtons(), h('button',{class:'alt big',onclick:closeDlg},T('close')));
 }
 function subscribeButtons(){
-  const live=MONETIZE.billingEnabled && (MONETIZE.checkoutMonthly||MONETIZE.checkoutYearly);
-  if(!live) return h('button',{class:'big',disabled:true},T('comingSoon'));
+  if(!billingOn()) return h('button',{class:'big',disabled:true},T('comingSoon'));
+  if(isPro()) return h('button',{class:'alt',onclick:()=>openPortal()},T('manageSub'));
+  const cur=MONETIZE.currency;
   return h('div',{style:'display:flex;gap:8px;flex-wrap:wrap'},
-    MONETIZE.checkoutMonthly?h('a',{href:MONETIZE.checkoutMonthly,target:'_blank',rel:'noopener',style:'flex:1'},h('button',{class:'big'},T('perMonthP',{p:money(MONETIZE.priceMonthly,MONETIZE.currency)}))):null,
-    MONETIZE.checkoutYearly?h('a',{href:MONETIZE.checkoutYearly,target:'_blank',rel:'noopener',style:'flex:1'},h('button',{class:'alt big'},T('perYearP',{p:money(MONETIZE.priceYearly,MONETIZE.currency)}).replace(/^或 |^or /,''))):null);
+    h('button',{class:'big',style:'flex:1;margin:0',onclick:()=>startCheckout('monthly')},T('monthlyBtn',{p:money(MONETIZE.priceMonthly,cur)})),
+    h('button',{class:'alt big',style:'flex:1;margin:0',onclick:()=>startCheckout('yearly')},T('yearlyBtn',{p:money(MONETIZE.priceYearly,cur)})));
+}
+/* ---------- 账号（Supabase Auth）与云端备份 ---------- */
+const SB_URL='https://slmmwohdqpgxlrwbxpry.supabase.co';
+const SB_ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNsbW13b2hkcXBneGxyd2J4cHJ5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM4MTg0MTIsImV4cCI6MjEwOTM5NDQxMn0.f0BWhVFTQxoyhv_3dnN46pmnBNadNbJ2OT3UHn_84oI'; // 公开的匿名 key，权限由数据库行级规则控制
+const SB_LIB='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js';
+let sbClient=null, sbLoading=null, acct={user:null,cloudAt:null,msg:'',busy:false};
+function sb(){
+  if(sbClient) return Promise.resolve(sbClient);
+  if(location.protocol!=='https:') return Promise.reject(new Error('offline preview'));
+  if(!sbLoading) sbLoading=new Promise((res,rej)=>{ const sc=document.createElement('script'); sc.src=SB_LIB; sc.onload=()=>{ try{ sbClient=window.supabase.createClient(SB_URL,SB_ANON,{auth:{persistSession:true,detectSessionInUrl:true,storageKey:'wonderlegacy-auth'}}); sbClient.auth.onAuthStateChange(()=>refreshAccount()); res(sbClient);}catch(e){rej(e);} }; sc.onerror=()=>rej(new Error('load failed')); document.head.append(sc); });
+  return sbLoading;
+}
+const hasSessionHint = () => { try{ return !!localStorage.getItem('wonderlegacy-auth') || /access_token|code=|billing=/.test(location.href); }catch{ return false; } };
+function acctMsg(t,ok){ acct.msg=t; acct.ok=!!ok; if(state.ui.tab==='me') renderAccount(); }
+async function refreshAccount(){
+  try{
+    const c=await sb(); const {data:{user}}=await c.auth.getUser(); acct.user=user&&!user.is_anonymous?user:null;
+    if(acct.user){
+      const {data:sub}=await c.from('wl_subscriptions').select('status,plan,current_period_end,cancel_at_period_end').eq('user_id',acct.user.id).maybeSingle();
+      const good=sub&&['active','trialing','past_due'].includes(sub.status)&&sub.current_period_end;
+      state.proUntil=good?sub.current_period_end:''; state.proPlan=good?sub.plan:''; state.proCanceling=!!(good&&sub.cancel_at_period_end);
+      const {data:row}=await c.from('wl_family_data').select('updated_at').eq('user_id',acct.user.id).maybeSingle(); acct.cloudAt=row?row.updated_at:null;
+    }
+    try{ const {data}=await c.functions.invoke('wl-billing',{body:{action:'config'}}); state.billingLive=!!(data&&data.configured); }catch{}
+    saveLocal(); render();
+  }catch{}
+}
+function cloudPayload(){ const s=JSON.parse(JSON.stringify(state)); delete s.quotes; delete s.proUntil; delete s.proPlan; delete s.proCanceling; delete s.billingLive; return s; }
+async function backupNow(silent){
+  if(!acct.user) return;
+  try{ const c=await sb(); const at=new Date().toISOString();
+    const {error}=await c.from('wl_family_data').upsert({user_id:acct.user.id,content:cloudPayload(),updated_at:at}); if(error) throw error;
+    acct.cloudAt=at; if(!silent) acctMsg(T('backedUp'),true); else if(state.ui.tab==='me') renderAccount();
+  }catch(e){ if(!silent) acctMsg(T('errGeneric',{e:e.message||e})); }
+}
+let cloudTimer=null;
+function scheduleCloud(){ if(state.cloudSync&&acct.user){ clearTimeout(cloudTimer); cloudTimer=setTimeout(()=>backupNow(true),4000); } }
+async function restoreCloud(){
+  if(!acct.user||!confirm(T('confirmRestore'))) return;
+  try{ const c=await sb(); const {data,error}=await c.from('wl_family_data').select('content').eq('user_id',acct.user.id).maybeSingle(); if(error) throw error;
+    if(!data||!valid(data.content)) return acctMsg(T('noBackup'));
+    const keep={pro:{proUntil:state.proUntil,proPlan:state.proPlan,proCanceling:state.proCanceling,billingLive:state.billingLive},cloudSync:state.cloudSync,quotes:state.quotes};
+    state=normalize(data.content); Object.assign(state,keep.pro,{cloudSync:keep.cloudSync,quotes:keep.quotes||{}}); saveLocal(); acctMsg(T('restored'),true); render();
+  }catch(e){ acctMsg(T('errGeneric',{e:e.message||e})); }
+}
+async function deleteCloud(){
+  if(!acct.user||!confirm(T('confirmDeleteCloud'))) return;
+  try{ const c=await sb(); const {error}=await c.from('wl_family_data').delete().eq('user_id',acct.user.id); if(error) throw error; acct.cloudAt=null; state.cloudSync=false; saveLocal(); acctMsg(T('cloudDeleted'),true); }catch(e){ acctMsg(T('errGeneric',{e:e.message||e})); }
+}
+async function startCheckout(plan){
+  if(!acct.user){ showTab('me'); return acctMsg(T('needSignIn')); }
+  try{ const c=await sb(); const {data,error}=await c.functions.invoke('wl-billing',{body:{action:'checkout',plan}}); if(error) throw error; if(data&&data.url) location.href=data.url; else throw new Error(data&&data.error||'no url'); }
+  catch(e){ acctMsg(T('errGeneric',{e:e.message||e})); }
+}
+async function openPortal(){
+  try{ const c=await sb(); const {data,error}=await c.functions.invoke('wl-billing',{body:{action:'portal'}}); if(error) throw error; if(data&&data.url) location.href=data.url; }catch(e){ acctMsg(T('errGeneric',{e:e.message||e})); }
+}
+function renderAccount(){
+  const box=$('acctBox'); if(!box) return;
+  const kids=[];
+  if(!acct.user){
+    const email=h('input',{type:'email',autocomplete:'email',placeholder:T('emailPh'),style:'flex:1;min-width:200px'});
+    kids.push(h('p',{class:'muted',style:'margin-top:0'},T('acctWhy')),
+      h('div',{style:'display:flex;gap:8px;flex-wrap:wrap'},email,h('button',{style:'margin:0',onclick:async()=>{
+        const e=email.value.trim(); if(!/^\S+@\S+\.\S+$/.test(e)) return acctMsg(T('errGeneric',{e:'email'}));
+        try{ const c=await sb(); const {error}=await c.auth.signInWithOtp({email:e,options:{emailRedirectTo:location.origin+'/?signin=1#me'}}); if(error) throw error; acctMsg(T('linkSent',{e}),true); }catch(err){ acctMsg(T('errGeneric',{e:err.message||err})); }
+      }},T('sendLink'))));
+  } else {
+    kids.push(h('div',{class:'row'},h('div',{class:'l'},h('b',null,T('signedInAs',{e:acct.user.email}))),h('div',{class:'r'},h('button',{class:'alt mini',onclick:async()=>{ const c=await sb(); await c.auth.signOut(); acct.user=null; state.proUntil=''; saveLocal(); render(); }},T('signOut')))));
+    if(isPro()) kids.push(h('div',{class:'need'},state.proCanceling?T('subCanceling',{d:fmtDate(state.proUntil.slice(0,10))}):T('subActive',{p:state.proPlan==='yearly'?T('yearlyBtn',{p:money(MONETIZE.priceYearly,MONETIZE.currency)}):T('monthlyBtn',{p:money(MONETIZE.priceMonthly,MONETIZE.currency)}),d:fmtDate(state.proUntil.slice(0,10))})));
+    kids.push(h('label',{style:'display:flex;gap:6px;align-items:center;color:var(--ink);margin-top:12px'},h('input',{type:'checkbox',checked:!!state.cloudSync,onchange:e=>{ state.cloudSync=e.target.checked; saveLocal(); if(state.cloudSync) backupNow(); renderAccount(); }}),T('cloudOn')),
+      h('small',null,T('cloudHint')),
+      h('div',null,h('small',{class:'muted'},acct.cloudAt?T('lastBackup',{t:new Date(acct.cloudAt).toLocaleString(lang)}):T('noBackup'))),
+      h('div',null,h('button',{class:'alt mini',onclick:()=>backupNow()},T('backupNow')),acct.cloudAt?h('button',{class:'alt mini',onclick:restoreCloud},T('restoreCloud')):null,acct.cloudAt?h('button',{class:'danger mini',onclick:deleteCloud},T('deleteCloud')):null));
+  }
+  if(acct.msg) kids.push(h('p',{class:'msg'+(acct.ok?' ok':'')},acct.msg));
+  box.replaceChildren(...kids);
 }
 let SPONSORS=[];
 async function loadSponsors(){
@@ -2139,6 +2239,8 @@ function renderPlan(){
     h('p',null,h('small',null,T('billingNote'))));
 }
 function renderMe(){
+  if(!sbClient&&!sbLoading&&location.protocol==='https:') refreshAccount();   // 打开“我的”时才加载登录组件
+  renderAccount();
   renderPlan();
   $('modeCards').replaceChildren(h('small',null,T('modeHint')),...MODES.map(m=>h('div',{class:'row'},h('div',{class:'l'},h('b',null,T('m_'+m)),h('div',null,h('small',null,T('md_'+m)))),
     h('div',{class:'r'},state.ui.mode===m?h('span',{class:'chip'},'✓'):h('button',{class:'alt mini',onclick:()=>setMode(m)},T('m_'+m))))));
@@ -2168,7 +2270,14 @@ $('reset').onclick=()=>{ if(confirm(T('confirmReset'))){ state=fresh(); try{loca
 $('lang').onchange=()=>{ lang=$('lang').value; localStorage.setItem(LANG_KEY,lang); renderTabs(); render(); };
 
 /* ---------- boot ---------- */
-state=load(); runPlans(); save(); loadSponsors();
+state=load(); runPlans(); saveLocal(); loadSponsors();
+{ const q=new URLSearchParams(location.search);
+  if(q.get('billing')==='success'){ acct.msg=T('billingThanks'); acct.ok=true; state.ui.tab='me'; let n=0; const poll=()=>{ refreshAccount(); if(++n<5&&!isPro()) setTimeout(poll,3000); }; setTimeout(poll,1500); }
+  if(q.get('billing')==='cancel'){ acct.msg=T('billingCancelled'); acct.ok=true; state.ui.tab='me'; }
+  if(q.get('signin')) state.ui.tab='me';
+  if(q.has('billing')||q.has('signin')) history.replaceState(null,'',location.pathname+location.hash);
+  if(hasSessionHint()) refreshAccount();
+}
 if(!canUseMode(state.ui.mode)){ state.ui.mode='simple'; }
 showTab(visibleTabs().includes(state.ui.tab)||['report','accounts'].includes(state.ui.tab)?state.ui.tab:'home');
 if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('/sw.js').catch(()=>{});

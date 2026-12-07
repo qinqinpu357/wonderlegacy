@@ -35,7 +35,17 @@ Stored only in the browser (localStorage key `wonderlegacy-v2`, schema version 3
 
 
 ## Membership & sponsors (V1.5 scaffolding)
-- Settings live in `MONETIZE` at the top of the script in `index.html`: free until 2027-06-07, then $0.99/month or $9.99/year.
+- Settings live in `MONETIZE` at the top of the script in `index.html`: free until 2027-06-07, then $1.99/month or $19.99/year.
 - Simple mode is free forever; Invest and Family modes are the full version after the free period.
 - `billingEnabled` is `false`: nothing is locked until real subscriptions exist (needs user accounts, V1.7, plus Stripe).
 - Sponsor cards come from `/sponsors.json` (same site, no third-party scripts, no tracking). Allowed categories: education, books, family, travel, community, house. No financial-product ads. Cards are labelled and can be hidden by the user.
+
+
+## Accounts, cloud backup & subscriptions (V1.6)
+- Sign-in: Supabase Auth email magic link (optional; the app works fully without an account).
+- Cloud backup is opt-in: `public.wl_family_data` (one row per user, RLS: owner only).
+- Subscriptions: `public.wl_subscriptions` (RLS: owner can read; only the webhook writes).
+- Edge functions: `wl-billing` (Checkout + Customer Portal, JWT required), `wl-stripe-webhook` (signature-verified).
+- Stripe secrets to add in Supabase → Edge Functions → Secrets: `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_MONTHLY`, `STRIPE_PRICE_YEARLY`.
+- Stripe webhook endpoint: `https://slmmwohdqpgxlrwbxpry.supabase.co/functions/v1/wl-stripe-webhook` with events `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`.
+- Billing turns on by itself once those secrets exist (`wl-billing` reports `configured: true`).
