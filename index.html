@@ -707,6 +707,7 @@ const I = {
   acctWhy:['不注册也能完整使用。注册登录后可以：订阅完整版、在多台设备上恢复数据。','You can use everything without an account. With an account you can subscribe and restore data on other devices.'],
   emailPh:['你的邮箱','Your email'], pwPh:['密码（至少 8 位）','Password (8+ characters)'], sendLink:['发送登录链接','Email me a sign-in link'],
   signIn:['登录','Sign in'], signUp:['注册新账号','Create account'], forgotPw:['忘记密码','Forgot password'], haveAcct:['已有账号？去登录','Have an account? Sign in'], noAcct:['还没有账号？注册','No account? Create one'],
+  emailTaken:['这个邮箱已经注册过了。请直接登录；忘了密码就点“忘记密码”。','This email already has an account. Please sign in, or tap “Forgot password”.'],
   signUpDone:['注册成功！请到 {e} 查收确认邮件，点开链接后就可以登录。','Account created! Check {e} for a confirmation email, then sign in.'],
   resetSent:['重设密码的邮件已发送到 {e}。','A password reset email was sent to {e}.'], newPwTitle:['设置新密码','Set a new password'], pwUpdated:['密码已更新','Password updated'],
   errPw:['密码至少 8 位','Password must be at least 8 characters'], errEmail:['请输入有效的邮箱','Enter a valid email'], errLogin:['邮箱或密码不正确，或邮箱还没确认','Wrong email or password, or the email is not confirmed yet'],
@@ -1285,7 +1286,7 @@ let sbClient=null, sbLoading=null, acct={user:null,cloudAt:null,msg:'',busy:fals
 function sb(){
   if(sbClient) return Promise.resolve(sbClient);
   if(location.protocol!=='https:') return Promise.reject(new Error('offline preview'));
-  if(!sbLoading) sbLoading=new Promise((res,rej)=>{ const sc=document.createElement('script'); sc.src=SB_LIB; sc.onload=()=>{ try{ sbClient=window.supabase.createClient(SB_URL,SB_ANON,{auth:{persistSession:true,detectSessionInUrl:true,storageKey:'wonderlegacy-auth'}}); sbClient.auth.onAuthStateChange((ev)=>{ if(ev==='PASSWORD_RECOVERY') setTimeout(dlgNewPassword,300); refreshAccount(); }); res(sbClient);}catch(e){rej(e);} }; sc.onerror=()=>rej(new Error('load failed')); document.head.append(sc); });
+  if(!sbLoading) sbLoading=new Promise((res,rej)=>{ const sc=document.createElement('script'); sc.src=SB_LIB; sc.onload=()=>{ try{ sbClient=window.supabase.createClient(SB_URL,SB_ANON,{auth:{persistSession:true,detectSessionInUrl:true,storageKey:'wonderlegacy-auth'}}); sbClient.auth.onAuthStateChange((ev)=>{ if(ev==='PASSWORD_RECOVERY'&&recoveryPending) setTimeout(dlgNewPassword,300); refreshAccount(); }); res(sbClient);}catch(e){rej(e);} }; sc.onerror=()=>rej(new Error('load failed')); document.head.append(sc); });
   return sbLoading;
 }
 const hasSessionHint = () => { try{ return !!localStorage.getItem('wonderlegacy-auth') || /access_token|code=|billing=/.test(location.href); }catch{ return false; } };
@@ -1293,6 +1294,7 @@ function acctMsg(t,ok){ acct.msg=t; acct.ok=!!ok; if(state.ui.tab==='me') render
 async function refreshAccount(){
   try{
     const c=await sb(); const {data:{user}}=await c.auth.getUser(); acct.user=user&&!user.is_anonymous?user:null;
+    if(acct.user&&recoveryPending){ state.ui.tab='me'; setTimeout(dlgNewPassword,300); }
     if(acct.user){
       const {data:sub}=await c.from('wl_subscriptions').select('status,plan,current_period_end,cancel_at_period_end').eq('user_id',acct.user.id).maybeSingle();
       state.trialStart=trialStart();
@@ -1341,7 +1343,10 @@ async function startCheckout(plan){
 async function openPortal(){
   try{ const c=await sb(); const {data,error}=await c.functions.invoke('wl-billing',{body:{action:'portal'}}); if(error) throw error; if(data&&data.url) location.href=data.url; }catch(e){ acctMsg(T('errGeneric',{e:e.message||e})); }
 }
+// 记下是否从“重设密码”邮件回来：库的 PASSWORD_RECOVERY 事件可能在监听前就发生了
+let recoveryPending = /type=recovery/.test(location.hash+location.search);
 function dlgNewPassword(){
+  recoveryPending=false;
   dlgAllow=true;
   const pw=h('input',{type:'password',autocomplete:'new-password',placeholder:T('pwPh')});
   openDlg(h('h2',null,T('newPwTitle')),pw,h('p',{class:'msg',id:'npMsg'}),dlgButtons(T('save'),async()=>{
@@ -1360,7 +1365,7 @@ function renderAccount(){
     const go=async()=>{
       const e=check(); if(!e) return;
       try{ const c=await sb();
-        if(mode==='signup'){ const {data,error}=await c.auth.signUp({email:e,password:pw.value,options:{emailRedirectTo:location.origin+'/?signin=1#me'}}); if(error) throw error; if(data.session) refreshAccount(); else acctMsg(T('signUpDone',{e}),true); }
+        if(mode==='signup'){ const {data,error}=await c.auth.signUp({email:e,password:pw.value,options:{emailRedirectTo:location.origin+'/?signin=1'}}); if(error) throw error; if(data.session) refreshAccount(); else if(data.user&&Array.isArray(data.user.identities)&&data.user.identities.length===0) acctMsg(T('emailTaken')); else acctMsg(T('signUpDone',{e}),true); }
         else { const {error}=await c.auth.signInWithPassword({email:e,password:pw.value}); if(error) return acctMsg(T('errLogin')); acct.msg=''; refreshAccount(); }
       }catch(err){ acctMsg(T('errGeneric',{e:err.message||err})); }
     };
@@ -1371,7 +1376,7 @@ function renderAccount(){
         h('button',{onclick:go},mode==='signup'?T('signUp'):T('signIn')),
         h('button',{class:'alt',onclick:()=>{ acct.formMode=mode==='signup'?'signin':'signup'; acct.msg=''; renderAccount(); }},mode==='signup'?T('haveAcct'):T('noAcct')),
         mode==='signin'?h('button',{class:'alt mini',style:'margin-top:10px',onclick:async()=>{ const e=email.value.trim(); if(!/^\S+@\S+\.\S+$/.test(e)) return acctMsg(T('errEmail'));
-          try{ const c=await sb(); const {error}=await c.auth.resetPasswordForEmail(e,{redirectTo:location.origin+'/?signin=1#me'}); if(error) throw error; acctMsg(T('resetSent',{e}),true); }catch(err){ acctMsg(T('errGeneric',{e:err.message||err})); } }},T('forgotPw')):null),
+          try{ const c=await sb(); const {error}=await c.auth.resetPasswordForEmail(e,{redirectTo:location.origin+'/?signin=1'}); if(error) throw error; acctMsg(T('resetSent',{e}),true); }catch(err){ acctMsg(T('errGeneric',{e:err.message||err})); } }},T('forgotPw')):null),
       h('div',null,h('small',null,T('noSpam'))));
   } else {
     kids.push(h('div',{class:'row'},h('div',{class:'l'},h('b',null,T('signedInAs',{e:acct.user.email}))),h('div',{class:'r'},h('button',{class:'alt mini',onclick:async()=>{ const c=await sb(); await c.auth.signOut(); acct.user=null; state.proUntil=''; saveLocal(); render(); }},T('signOut')))));
