@@ -49,3 +49,11 @@ Stored only in the browser (localStorage key `wonderlegacy-v2`, schema version 3
 - Stripe secrets to add in Supabase → Edge Functions → Secrets: `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_MONTHLY`, `STRIPE_PRICE_YEARLY`.
 - Stripe webhook endpoint: `https://slmmwohdqpgxlrwbxpry.supabase.co/functions/v1/wl-stripe-webhook` with events `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`.
 - Billing turns on by itself once those secrets exist (`wl-billing` reports `configured: true`).
+
+## V1.7 — real wealth, free trial, accounts (2026-12-07)
+- **My real wealth** (home card): the family types in today's real balances by kind (cash, fixed deposits, retirement, stocks & funds, education, home, other, money owed). Shows the total, the change since the last update, and where the money is. Nothing is moved; no account numbers.
+- **After saving & investing** (second card): the in-app records, goals and simulated investing, counted separately from real wealth.
+- **Free trial**: every new user gets 3 months of everything from first use (or account sign-up, whichever is earlier). After that the app asks once whether to subscribe ($1.99/mo or $19.99/yr); without a subscription it becomes read-only (view and export only).
+- **Payments only switch on with live Stripe keys**: `wl-billing` reports `live:false` for test keys, so real users never see a test checkout. Set `MONETIZE.testBilling = true` only for your own testing.
+- **Accounts**: email + password sign-up, password reset, opt-in cloud backup, delete account (cancels the subscription and removes cloud data).
+- `privacy.html` and `terms.html` (bilingual, includes refund policy), linked in the footer.

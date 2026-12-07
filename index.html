@@ -166,9 +166,16 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px;margin-top:10px
   <div style="text-align:center"><small id="modeDesc"></small></div>
   <section class="hero">
     <div id="heroMission"></div>
-    <small data-t="myWealth"></small><button class="eye" id="eye" aria-label="hide"></button>
+    <small data-t="realWealth"></small><button class="eye" id="eye" aria-label="hide"></button>
     <div class="amount" id="netWorth"></div>
+    <div id="realNote" style="font-size:13px;opacity:.85"></div>
     <div class="grid tight" id="heroTiles" style="margin-top:12px"></div>
+    <button class="alt mini" id="realEdit" style="margin-top:12px"></button>
+  </section>
+  <section id="planCard">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0" data-t="planWealth"></h2><b id="planTotal" style="font-size:20px"></b></div>
+    <p class="muted" style="margin:4px 0 10px;font-size:13px" data-t="planWealthX"></p>
+    <div class="grid tight" id="planTiles"></div>
   </section>
   <section id="quickStart" class="hide">
     <h2 data-t="qsTitle"></h2>
@@ -582,6 +589,7 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px;margin-top:10px
 </div>
 
 <footer data-t="footer"></footer>
+<div class="noprint" style="text-align:center;font-size:12px;margin:-6px 0 24px"><a href="/privacy.html" data-t="privacy"></a> · <a href="/terms.html" data-t="terms"></a> · <a href="mailto:wonderfamily88@gmail.com" data-t="contactUs"></a></div>
 </main>
 <dialog id="dlg"><div class="in" id="dlgBody"></div></dialog>
 
@@ -635,7 +643,8 @@ const MONETIZE = {
   trialMonths:3,           // 新用户免费试用月数
   remindDays:14,           // 试用结束前多少天开始提醒
   priceMonthly:1.99, priceYearly:19.99, currency:'USD',
-  billingEnabled:false,   // 也可由后台自动检测：Stripe 配好后 wl-billing 返回 configured=true
+  billingEnabled:false,   // 也可由后台自动检测：Stripe 正式（live）密钥配好后 wl-billing 返回 configured=true, live=true
+  testBilling:false,      // true = Stripe 测试密钥也开启收费（只用于自己测试，上线保持 false）
 
   supportUrl:'',
   sponsorsUrl:'/sponsors.json',
@@ -666,6 +675,25 @@ const I = {
   modeTitle:['使用模式','Mode'], modeHint:['随时切换，数据不会丢失。不需要考试，也没有财富门槛。','Switch any time; nothing is lost. No tests, no minimums.'],
   // home
   myWealth:['我的家庭财富','My family wealth'],
+  realWealth:['我的实际财富','My real wealth'],
+  realEmpty:['先输入你家现在真实有多少钱，看清楚钱都放在哪里。','Start by entering what your family really has today, so you can see where it all is.'],
+  realUpdated:['{d} 更新','Updated {d}'], realVsPrev:['比 {d} {a}','{a} since {d}'],
+  realStart:['输入我现有的钱','Enter what I have'], realUpdate:['更新实际数字','Update my numbers'],
+  realTitle:['我现在真实有多少钱','What I really have today'],
+  realHint:['填你现在的真实余额（{c}），没有的留空。只是记下来看清楚，钱不会被转移，也不要填账号。','Enter today’s real balances ({c}); leave blank if none. This is just a note to see clearly — no money moves, and don’t enter account numbers.'],
+  realBad:['请输入 0 或正数','Please enter 0 or a positive number'],
+  realWhereNote:['按你输入的实际数字计算。下面“存钱和投资后的变化”是你在 App 里的计划和模拟。','Based on the real numbers you entered. “After saving & investing” below is your plan and simulation in the app.'],
+  planWealth:['存钱和投资后的变化','After saving & investing'],
+  planWealthX:['这里是你在 App 里记的存钱、目标和模拟投资，会随着每月存钱和投资慢慢变化。它和上面的实际财富分开计算。','Your saving, goals and simulated investing recorded in the app. It changes as you save and invest each month, and is counted separately from your real wealth above.'],
+  hLedgerCash:['记下的现金','Cash in my records'],
+  rk_cash:['随时可以用的钱','Money I can use any time'], rx_cash:['支票账户、储蓄账户、现金','Checking, savings, cash'],
+  rk_fixed:['定期存款','Fixed deposits'], rx_fixed:['CD、储蓄债券等一段时间内不动的钱','CDs, savings bonds — money set aside for a while'],
+  rk_retire:['退休账户','Retirement accounts'], rx_retire:['401(k)、IRA、Roth IRA 等','401(k), IRA, Roth IRA, etc.'],
+  rk_invest:['股票和基金','Stocks & funds'], rx_invest:['券商账户里的股票、基金、债券','Stocks, funds and bonds in brokerage accounts'],
+  rk_edu:['教育储蓄','Education savings'], rx_edu:['529 计划等','529 plans, etc.'],
+  rk_home:['房子','Home'], rx_home:['房子现在大概值多少钱（房贷填在“欠的钱”）','Rough current value (put the mortgage under “Money I owe”)'],
+  rk_other:['其他','Other'], rx_other:['车、生意、借给别人的钱等','Car, business, money lent to others, etc.'],
+  rk_debt:['欠的钱','Money I owe'], rx_debt:['房贷、车贷、学生贷款、信用卡欠款','Mortgage, car loan, student loans, credit cards'],
   hLiquid:['随时可以用的钱','Money I can use any time'], hGoals:['为目标存下的钱','Saved for goals'], hInvest:['我的投资','My investments'], hToday:['今天的变化（模拟）','Today’s change (simulated)'], hDebt:['欠的钱','Money I owe'],
   installBtn:['📲 安装到手机','📲 Install on phone'], otherPhoneT:['安装到手机桌面','Install on your phone'],
   inWechatT:['在微信里无法添加到主屏幕','Can’t add to Home Screen inside WeChat'],
@@ -689,6 +717,10 @@ const I = {
   backupNow:['立即备份','Back up now'], restoreCloud:['从云端恢复','Restore from cloud'], deleteCloud:['删除云端数据','Delete cloud data'],
   lastBackup:['云端最近备份：{t}','Last cloud backup: {t}'], noBackup:['云端还没有备份','No cloud backup yet'],
   confirmRestore:['用云端的数据替换这台设备上的数据？此操作不可撤销，建议先导出备份。','Replace this device’s data with the cloud copy? This cannot be undone — export first if unsure.'],
+  deleteAcct:['删除账号','Delete account'],
+  confirmDeleteAcct:['确定永久删除这个账号吗？会同时取消订阅（不再扣费）、删除云端备份。这台设备上的数据会保留。此操作不能撤销。','Permanently delete this account? This also cancels your subscription (no more charges) and deletes the cloud backup. Data on this device stays. This cannot be undone.'],
+  acctDeleted:['账号已删除，订阅已取消。','Account deleted and subscription cancelled.'],
+  privacy:['隐私政策','Privacy'], terms:['使用条款与退款','Terms & refunds'], contactUs:['联系我们','Contact'],
   confirmDeleteCloud:['确定删除云端保存的家庭数据？这台设备上的数据不受影响。','Delete the family data saved in the cloud? Data on this device is not affected.'],
   restored:['已从云端恢复','Restored from cloud'], backedUp:['已备份到云端','Backed up'], cloudDeleted:['云端数据已删除','Cloud data deleted'],
   subActive:['完整版已开通（{p}），有效期到 {d}','Full version active ({p}) until {d}'], subCanceling:['已取消续订，到 {d} 结束','Cancelled — ends on {d}'],
@@ -1014,7 +1046,7 @@ function fresh(){
   const me = uid();
   const s = {version:4, base:'USD', fx:{...FX_DEFAULT}, members:[{id:me,name:'',role:'self',birth:'',parents:[],spouse:'',wish:''}], accounts:[], tx:[], market:freshMarket(),
     dna:freshDna(), sim:freshSim(), stress:freshStress(), quotes:{}, watch:['VOO','AAPL','0700.HK','600519.SS'], quoteApi:QUOTE_API_DEFAULT,
-    plans:[], letters:[], wishes:[], drip:true, divDone:{}, planRate:5, coffee:5, trialStart:today(), ui:{tab:'home',mode:'simple',hide:false,report:'year'}};
+    plans:[], letters:[], wishes:[], drip:true, divDone:{}, planRate:5, coffee:5, trialStart:today(), real:{ccy:'USD',updated:''}, realHist:[], ui:{tab:'home',mode:'simple',hide:false,report:'year'}};
   s.accounts.push({id:uid(),name:'',type:'bank',ccy:'USD',owner:me,created:today()});
   s.accounts.push({id:uid(),name:'',type:'invest',ccy:'USD',owner:me,created:today()});
   return s;
@@ -1064,7 +1096,9 @@ function normalize(s){
   for(const k of ['plans','letters','wishes']) if(!Array.isArray(s[k])) s[k]=[];
   if(typeof s.drip!=='boolean') s.drip=true; if(!s.divDone||typeof s.divDone!=='object') s.divDone={};
   s.planRate=num(s.planRate,5); s.coffee=num(s.coffee,5);
-  if(!/^\d{4}-\d{2}-\d{2}$/.test(s.trialStart||'')) s.trialStart=today();   // 老用户从升级这天起算 3 个月试用
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(s.trialStart||'')) s.trialStart=today();
+  if(!s.real||typeof s.real!=='object') s.real={ccy:s.base||'USD',updated:''}; if(!CURRENCIES.includes(s.real.ccy)) s.real.ccy=s.base||'USD';
+  if(!Array.isArray(s.realHist)) s.realHist=[];   // 老用户从升级这天起算 3 个月试用
   s.ui = s.ui||{};
   // 老用户已经在用高级功能，升级后默认进入家族模式
   if(!MODES.includes(s.ui.mode)) s.ui.mode = oldVersion<4 ? 'family' : 'simple';
@@ -1266,7 +1300,7 @@ async function refreshAccount(){
       state.proUntil=good?sub.current_period_end:''; state.proPlan=good?sub.plan:''; state.proCanceling=!!(good&&sub.cancel_at_period_end);
       const {data:row}=await c.from('wl_family_data').select('updated_at').eq('user_id',acct.user.id).maybeSingle(); acct.cloudAt=row?row.updated_at:null;
     }
-    try{ const {data}=await c.functions.invoke('wl-billing',{body:{action:'config'}}); state.billingLive=!!(data&&data.configured); }catch{}
+    try{ const {data}=await c.functions.invoke('wl-billing',{body:{action:'config'}}); state.billingLive=!!(data&&data.configured&&(data.live||MONETIZE.testBilling)); }catch{}
     saveLocal(); render();
   }catch{}
 }
@@ -1287,6 +1321,12 @@ async function restoreCloud(){
     const keep={pro:{proUntil:state.proUntil,proPlan:state.proPlan,proCanceling:state.proCanceling,billingLive:state.billingLive},cloudSync:state.cloudSync,quotes:state.quotes};
     const ts=[state.trialStart,data.content.trialStart].filter(Boolean).sort()[0];
     snap=null; state=normalize(data.content); Object.assign(state,keep.pro,{cloudSync:keep.cloudSync,quotes:keep.quotes||{},trialStart:ts||state.trialStart}); saveLocal(); acctMsg(T('restored'),true); render();
+  }catch(e){ acctMsg(T('errGeneric',{e:e.message||e})); }
+}
+async function deleteAccount(){
+  if(!acct.user||!confirm(T('confirmDeleteAcct'))) return;
+  try{ const c=await sb(); const {data,error}=await c.functions.invoke('wl-billing',{body:{action:'delete_account'}}); if(error||!(data&&data.deleted)) throw new Error((data&&data.error)||(error&&error.message)||'failed');
+    try{ await c.auth.signOut(); }catch{} acct.user=null; acct.cloudAt=null; state.cloudSync=false; state.proUntil=''; state.proPlan=''; state.proCanceling=false; saveLocal(); acctMsg(T('acctDeleted'),true); render();
   }catch(e){ acctMsg(T('errGeneric',{e:e.message||e})); }
 }
 async function deleteCloud(){
@@ -1339,7 +1379,8 @@ function renderAccount(){
     kids.push(h('label',{style:'display:flex;gap:6px;align-items:center;color:var(--ink);margin-top:12px'},h('input',{type:'checkbox',checked:!!state.cloudSync,onchange:e=>{ state.cloudSync=e.target.checked; saveLocal(); if(state.cloudSync) backupNow(); renderAccount(); }}),T('cloudOn')),
       h('small',null,T('cloudHint')),
       h('div',null,h('small',{class:'muted'},acct.cloudAt?T('lastBackup',{t:new Date(acct.cloudAt).toLocaleString(lang)}):T('noBackup'))),
-      h('div',null,h('button',{class:'alt mini',onclick:()=>backupNow()},T('backupNow')),acct.cloudAt?h('button',{class:'alt mini',onclick:restoreCloud},T('restoreCloud')):null,acct.cloudAt?h('button',{class:'danger mini',onclick:deleteCloud},T('deleteCloud')):null));
+      h('div',null,h('button',{class:'alt mini',onclick:()=>backupNow()},T('backupNow')),acct.cloudAt?h('button',{class:'alt mini',onclick:restoreCloud},T('restoreCloud')):null,acct.cloudAt?h('button',{class:'danger mini',onclick:deleteCloud},T('deleteCloud')):null),
+      h('div',{style:'margin-top:14px'},h('button',{class:'danger mini',onclick:deleteAccount},T('deleteAcct'))));
   }
   if(acct.msg) kids.push(h('p',{class:'msg'+(acct.ok?' ok':'')},acct.msg));
   box.replaceChildren(...kids);
@@ -1424,6 +1465,25 @@ function periodStats(from, to){
 function weekStart(){ const d=new Date(); const day=(d.getDay()+6)%7; d.setDate(d.getDate()-day); return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate()); }
 
 /* ---------- home ---------- */
+/* ---------- 我的实际财富：用户输入的真实数字（不记账、不连接银行） ---------- */
+const REAL_KINDS=[['cash','#3d7fb5'],['fixed','#5b9bd5'],['retire','#23654f'],['invest','#c9962b'],['edu','#8a6fb5'],['home','#7a8f6a'],['other','#9fb3a8'],['debt','#b03a24']];
+const realVal = k => { const v=num(state.real[k],0); return v>0?fx(v,state.real.ccy||state.base,state.base):0; };
+const realTotal = () => REAL_KINDS.reduce((a,[k])=>a+(k==='debt'?-realVal(k):realVal(k)),0);
+function dlgReal(){
+  const ccy=state.real.ccy||state.base;
+  const ins=REAL_KINDS.map(([k])=>[k,h('input',{type:'number',min:'0',step:'any',inputmode:'decimal',value:state.real[k]?String(state.real[k]):'',placeholder:'0'})]);
+  openDlg(h('h2',null,'🏦 '+T('realTitle')), h('p',{class:'muted',style:'margin-top:0'},T('realHint',{c:ccy})),
+    ...ins.map(([k,el])=>h('div',null,h('label',null,T('rk_'+k)),h('small',{class:'muted',style:'display:block;margin:-2px 0 4px'},T('rx_'+k)),el)),
+    h('p',{class:'msg',id:'rMsg'}),
+    dlgButtons(T('save'),()=>{
+      const vals={}; for(const [k,el] of ins){ const v=el.value.trim()===''?0:Number(el.value); if(!Number.isFinite(v)||v<0) return setMsg('rMsg',T('realBad')); vals[k]=r2(v); }
+      Object.assign(state.real,vals,{ccy,updated:today()});
+      const tot=realTotal(), last=state.realHist[state.realHist.length-1];
+      if(last&&last.date===today()) last.total=tot; else state.realHist.push({date:today(),total:tot});
+      if(state.realHist.length>120) state.realHist=state.realHist.slice(-120);
+      save(); closeDlg();
+    }));
+}
 function renderHome(c){
   const t=totals(c);
   $('modeSeg').replaceChildren(...MODES.map(m=>h('button',{class:state.ui.mode===m?'on':'',onclick:()=>setMode(m)},T('m_'+m))));
@@ -1431,12 +1491,21 @@ function renderHome(c){
   $('heroMission').replaceChildren(state.dna.mission?h('div',{class:'mission'},state.dna.mission):'');
   maskOn=true;
   $('eye').textContent=state.ui.hide?'🙈':'👁';
-  $('netWorth').textContent=money(t.net);
-  const tiles=[['hLiquid',t.liquid],['hGoals',t.goal]];
+  // 卡片一：我的实际财富（用户自己输入的真实数字）
+  const rt=realTotal(), rItems=REAL_KINDS.filter(([k])=>realVal(k));
+  $('netWorth').textContent=rItems.length?money(rt,null,false,true):'—';
+  const hist=state.realHist, prev=hist.length>1?hist[hist.length-2]:null;
+  $('realNote').replaceChildren(!rItems.length?T('realEmpty'):
+    h('span',null,T('realUpdated',{d:fmtDate(state.real.updated)}),prev?' · '+T('realVsPrev',{d:fmtDate(prev.date),a:(rt-prev.total>=0&&!state.ui.hide?'+':'')+money(rt-prev.total,null,false,true)}):''));
+  $('heroTiles').replaceChildren(...rItems.map(([k])=>h('div',{class:'tile'},h('small',null,T('rk_'+k)),h('b',null,(k==='debt'?'−':'')+money(realVal(k),null,false,true)))));
+  $('realEdit').textContent=rItems.length?'✏️ '+T('realUpdate'):'＋ '+T('realStart');
+  // 卡片二：在 App 里存钱、投资之后的变化（来自记账和模拟）
+  $('planTotal').textContent=money(t.net);
+  const tiles=[['hLedgerCash',t.liquid],['hGoals',t.goal]];
   if(state.ui.mode!=='simple'||t.invest) tiles.push(['hInvest',t.invest]);
   if(hasPositions(c)) { const ch=todayChange(c); tiles.push(['hToday',ch,true]); }
   if(t.liab) tiles.push(['hDebt',t.liab]);
-  $('heroTiles').replaceChildren(...tiles.map(([k,v,sign])=>h('div',{class:'tile'},h('small',null,T(k)),h('b',null,(sign&&v>0&&!state.ui.hide?'+':'')+money(v)))));
+  $('planTiles').replaceChildren(...tiles.map(([k,v,sign])=>h('div',{class:'tile'},h('small',null,T(k)),h('b',null,(sign&&v>0&&!state.ui.hide?'+':'')+money(v)))));
   maskOn=false;
   $('quickStart').classList.toggle('hide', state.tx.length>0);
 
@@ -1469,10 +1538,13 @@ function renderHome(c){
   const gs=goalsList();
   $('homeGoals').replaceChildren(...(gs.length?gs.slice(0,4).map(a=>goalCard(a,c,true)):[h('p',{class:'muted'},T('noGoalsYet'))]));
   // 钱在哪里
-  const types=[['hLiquid',t.liquid,'#3d7fb5'],['hGoals',t.goal,'#23654f'],['hInvest',t.invest,'#c9962b']];
+  const types=[['hLedgerCash',t.liquid,'#3d7fb5'],['hGoals',t.goal,'#23654f'],['hInvest',t.invest,'#c9962b']];
   if(t.liab) types.push(['hDebt',t.liab,'#b03a24']);
   const ccyRows=Object.keys(t.byCcy).length>1?Object.entries(t.byCcy).map(([ccy,v])=>h('small',{class:'chip gray'},money(v,ccy))):[];
-  $('whereMoney').replaceChildren(barList(types.filter(x=>x[1]).map(([k,v,col])=>[T(k),v,col])), ccyRows.length?h('div',{style:'margin-top:6px'},ccyRows):null);
+  if(rItems.length){
+    $('whereMoney').replaceChildren(barList(rItems.map(([k,col])=>[T('rk_'+k),k==='debt'?-realVal(k):realVal(k),col])),
+      h('small',{class:'muted'},T('realWhereNote')));
+  } else $('whereMoney').replaceChildren(barList(types.filter(x=>x[1]).map(([k,v,col])=>[T(k),v,col])), ccyRows.length?h('div',{style:'margin-top:6px'},ccyRows):null);
   // 本周
   const w=periodStats(weekStart(),'9999');
   $('homeWeek').replaceChildren(h('div',{class:'grid tight'},
@@ -2324,6 +2396,7 @@ function renderMe(){
   $('roadmap').replaceChildren(...ROADMAP.map(([p,k,s])=>h('div',{class:'row'},h('div',{class:'l'},h('span',{class:'chip '+(p==='P0'?'gold':p==='P1'?'':'gray'),style:'margin:0 8px 0 0'},p),T(k)),h('div',{class:'r '+(s==='todo'?'muted':'ok')},T(s)))));
 }
 $('goAccounts').onclick=()=>showTab('accounts');
+$('realEdit').onclick=()=>dlgReal();
 $('base').onchange=()=>{ state.base=$('base').value; save(); render(); };
 $('fxReset').onclick=()=>{ state.fx={...FX_DEFAULT}; save(); $('fxGrid').replaceChildren(); render(); };
 $('quoteApi').onchange=e=>{ const v=e.target.value.trim(); if(/^https:\/\//.test(v)){ state.quoteApi=v; save(); } else e.target.value=state.quoteApi; };
@@ -2352,7 +2425,7 @@ state=load(); if(!readOnly()) runPlans(); saveLocal(); loadSponsors();
 async function checkTrialEnd(){
   if(isPro() || inTrial() || location.protocol!=='https:') return;
   try{ const r=await fetch(SB_URL+'/functions/v1/wl-billing',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+SB_ANON,apikey:SB_ANON},body:JSON.stringify({action:'config'})});
-    if(r.ok){ const j=await r.json(); state.billingLive=!!j.configured; saveLocal(); render(); } }catch{}
+    if(r.ok){ const j=await r.json(); state.billingLive=!!(j.configured&&(j.live||MONETIZE.testBilling)); saveLocal(); render(); } }catch{}
   if(readOnly() && state.askedPay!==trialEnd()){ state.askedPay=trialEnd(); saveLocal(); dlgPro(); }
 }
 setTimeout(checkTrialEnd,800);
