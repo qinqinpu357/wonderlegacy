@@ -1,0 +1,34 @@
+# WonderLegacy V1.4
+
+Single-file web app: `index.html` (deploy as-is, same as V1.1/V1.2).
+
+## New in V1.4 — simple on the surface, powerful underneath
+- Three modes: Simple (default) · Invest · Family. Same data, different amount of UI. Existing V1.2/V1.3 users start in Family mode.
+- Alipay-style home: family wealth card (hide/show), app grid, Today card (daily tip, "saved today", today's simulated change), goals, "where my money is", weekly summary
+- Plain-language UI; professional terms only as small grey labels on detail pages
+- Goals in three questions (how much / in how many years / already saved) → monthly & daily amount, coffee equivalent
+- Monthly auto-save, monthly auto-invest (DCA), dividend reinvestment (from real dividend history)
+- Family reports: week / month / year ("Our family wealth story"), printable
+- Family memories: mission & values, letters to future children, wish list, stories (family / giving / elders' wisdom)
+- No leaderboards, no forced check-ins, no trading rewards
+- Future-dated entries are "scheduled": they don't change balances until their date; spending can't rely on money that hasn't arrived yet
+- Letters stay sealed until Jan 1 of the opening year; opening early needs confirmation and is recorded (a family promise, not encryption)
+- Live languages: Chinese and English (complete). Other languages return after full translation and native-speaker review
+
+## V1.3
+- Family tree (parents / spouse links, auto generations, connector lines, member wishes)
+- Family DNA: allocation shares, balance check, allocate a deposit into mission funds, long-term family rules
+- Family mission, values and family stories
+- 100-year multi-generation simulation (500 Monte Carlo paths, 5 generations, rules-driven cash flows)
+- Family financial stress test (presets, custom scenarios, cash runway, insights)
+- Real market quotes + paper trading (US / HK / A-shares / ETFs), via the `wl-quotes` Supabase Edge Function
+- "Start with $100" quick start; About & compliance boundaries section
+
+## Quote service
+`https://slmmwohdqpgxlrwbxpry.supabase.co/functions/v1/wl-quotes`
+- `?symbols=AAPL,0700.HK` → price, currency, 6-month daily closes, dividends
+- `?action=search&q=apple` → symbol search
+Read-only public market data; receives only ticker symbols, stores no user data. Source in `supabase/functions/wl-quotes/index.ts`.
+
+## Data
+Stored only in the browser (localStorage key `wonderlegacy-v2`, schema version 3). V1.1 and V1.2 data upgrade automatically. Export/Import JSON in Settings.

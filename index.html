@@ -1,0 +1,2054 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#183d35">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="WonderLegacy">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="像管理家族财富一样，管理每个家庭有限的资源。家庭目标、每月自动存钱、家庭树与百年传承模拟。仅使用虚拟资金。">
+<title>WonderLegacy</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#203b32;--muted:#62756b;--line:#dce5dd;--bg:#f4f6f2;--brand:#23654f;--dark:#183d35;--gold:#c9962b;--pos:#1f7a4f;--neg:#b03a24;--card:#fff}
+body{margin:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+main{max-width:1000px;margin:auto;padding:14px 14px 40px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-family:Georgia,serif;margin:2px 0;font-size:26px}
+h2{font-size:18px;margin:0 0 12px}
+h3{font-size:15px;margin:16px 0 8px}
+small,.muted{color:var(--muted)}
+.term{font-size:12px;color:#93a49a;font-weight:400;margin-left:6px}
+nav{display:flex;gap:6px;overflow-x:auto;margin:12px 0 4px;padding:4px 0;position:sticky;top:0;background:var(--bg);z-index:5}
+nav button{background:#fff;color:var(--brand);border:1px solid var(--line);margin:0;white-space:nowrap;border-radius:999px;padding:8px 14px}
+nav button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+section{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin:12px 0}
+.hero{background:linear-gradient(135deg,#183d35,#23654f);color:#fff;border:0}
+.hero small,.hero .muted{color:#c6ded3}
+.amount{font-size:36px;font-weight:700;letter-spacing:-.5px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.grid.tight{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.tile{border:1px solid var(--line);padding:12px 14px;border-radius:12px;background:#fff}
+.hero .tile{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.16)}
+.tile b{display:block;font-size:18px}
+label{display:block;margin:8px 0 4px;font-size:13px;color:var(--muted)}
+input,select,button,textarea{font:inherit;padding:9px 10px;border:1px solid #bacac0;border-radius:10px;max-width:100%}
+input,select,textarea{width:100%;background:#fff;color:var(--ink)}
+textarea{min-height:70px;resize:vertical}
+input[type=checkbox]{width:auto;margin:0 6px 0 0;vertical-align:-2px}
+input[type=range]{padding:0;accent-color:var(--brand)}
+input:disabled,select:disabled{background:#eef2ee}
+button{background:var(--brand);color:#fff;cursor:pointer;margin-top:10px;border-color:var(--brand);white-space:nowrap}
+button:disabled{opacity:.5;cursor:default}
+button.alt{background:#fff;color:var(--brand)}
+button.mini{padding:4px 9px;font-size:12px;margin:0 0 0 4px}
+button.danger{background:#fff;color:var(--neg);border-color:#e0b9ae}
+button.big{width:100%;padding:13px;font-size:16px;border-radius:12px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #e9eee9}
+.row:last-child{border-bottom:0}
+.row .l{min-width:0;flex:1}
+.row .r{text-align:right;white-space:nowrap}
+.pos{color:var(--pos)}.neg{color:var(--neg)}.warn{color:#a8701a}
+.msg{color:var(--neg);min-height:1.2em;margin:6px 0 0}
+.ok{color:var(--pos)}
+.bar{height:10px;background:#e7ede8;border-radius:99px;overflow:hidden;display:flex}
+.bar span{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:13px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.chip{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;background:#eaf2ec;color:var(--brand);margin-left:6px}
+.chip.gray{background:#eef0ee;color:var(--muted)}
+.chip.gold{background:#f7eed9;color:#8a6414}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:8px 6px;border-bottom:1px solid #e9eee9;text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--muted);font-weight:500;font-size:12px}
+.scroll{overflow-x:auto}
+canvas{width:100%;display:block}
+.hide{display:none!important}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:760px){.split{grid-template-columns:1fr}.amount{font-size:30px}}
+footer{font-size:12px;color:var(--muted);margin-top:18px}
+.note{font-size:12px;color:var(--muted);background:#f6f8f5;border-radius:8px;padding:8px 10px;margin-top:10px}
+/* mode switch */
+.seg{display:inline-flex;background:#e6ede8;border-radius:999px;padding:3px;gap:2px}
+.seg button{margin:0;border:0;background:transparent;color:var(--brand);border-radius:999px;padding:6px 14px;font-size:14px}
+.seg button.on{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12);font-weight:600}
+/* app grid (支付宝式宫格) */
+.apps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+@media(min-width:700px){.apps{grid-template-columns:repeat(6,1fr)}}
+.app{background:none;border:0;color:var(--ink);margin:0;padding:10px 2px;display:flex;flex-direction:column;align-items:center;gap:6px;border-radius:14px;font-size:13px}
+.app:hover{background:#f1f5f2}
+.app i{font-style:normal;font-size:24px;width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:#eef5f0}
+.eye{background:none;border:0;color:#c6ded3;margin:0 0 0 6px;padding:0 4px;font-size:16px}
+/* goal cards */
+.goal{border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+.goal .top{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.goal .emoji{font-size:22px;margin-right:6px}
+.need{background:#f3f8f4;border-radius:10px;padding:8px 10px;margin-top:8px;font-size:14px}
+/* dialog */
+dialog{border:0;border-radius:20px;padding:0;width:min(460px,94vw);max-height:90vh;color:var(--ink)}
+dialog::backdrop{background:rgba(10,30,25,.45)}
+dialog .in{padding:20px;overflow:auto;max-height:90vh}
+dialog h2{margin-bottom:4px}
+.q{font-weight:600;margin:14px 0 6px;font-size:15px;color:var(--ink)}
+.result{background:#183d35;color:#fff;border-radius:14px;padding:14px;margin-top:14px}
+.result b{font-size:26px}
+.result small{color:#c6ded3}
+details summary{cursor:pointer;color:var(--muted);font-size:13px;margin-top:10px}
+/* tree */
+.tree{position:relative;padding:4px 0 10px;overflow-x:auto}
+.tree svg{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
+.gen{display:flex;flex-wrap:nowrap;justify-content:center;gap:14px;margin:0 0 34px;position:relative;z-index:1;min-width:min-content}
+.gen:last-child{margin-bottom:0}
+.genLabel{position:absolute;left:0;top:-2px;font-size:11px;color:var(--muted)}
+.couple{display:flex;gap:4px;align-items:center}
+.couple .amp{color:var(--gold);font-size:14px}
+.person{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 12px;min-width:110px;text-align:center;cursor:pointer}
+.person:hover{border-color:var(--brand)}
+.person b{display:block;font-size:14px}
+.person small{display:block;font-size:11px}
+.person.self{border-color:var(--brand);border-width:2px}
+/* DNA */
+.bucket{display:grid;grid-template-columns:minmax(120px,1.4fr) 2fr 80px minmax(90px,1fr) 28px;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid #e9eee9}
+.bucket input[type=number]{padding:6px 8px}
+@media(max-width:640px){.bucket{grid-template-columns:1fr 70px 28px}.bucket .rng,.bucket .amt{grid-column:1/-1}}
+.status{padding:10px 12px;border-radius:10px;margin-top:10px;font-weight:500}
+.status.good{background:#e6f2ea;color:var(--pos)}.status.bad{background:#fbece7;color:var(--neg)}
+.rule{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid #e9eee9;line-height:2}
+.rule input[type=number]{width:96px;display:inline-block;padding:3px 6px;margin:0 2px}
+.mission{font-family:Georgia,serif;font-size:17px;line-height:1.6;border-left:3px solid var(--gold);padding:4px 12px;margin:6px 0}
+.hero .mission{color:#f3ead2}
+.story{border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0}
+.letter{border:1px dashed #d8c08a;background:#fffaf0;border-radius:12px;padding:12px;margin:8px 0}
+/* stress */
+.scn{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #e9eee9}
+.scn .params{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--muted)}
+.scn .params input{width:100px;padding:4px 6px}
+.wf{display:flex;height:28px;border-radius:8px;overflow:hidden;background:#e7ede8;margin-top:10px}
+.wf span{height:100%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;overflow:hidden;white-space:nowrap}
+/* report */
+.report{background:linear-gradient(160deg,#fffaf0,#f3f8f4);border:1px solid #eadfc4}
+.report .big{font-family:Georgia,serif;font-size:22px;margin:4px 0 2px}
+.report .stat{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #eadfc4;font-size:16px}
+.report .stat b{font-size:18px}
+.report .closing{font-family:Georgia,serif;font-size:16px;line-height:1.7;margin-top:14px;color:#5b4a1f}
+@media print{nav,header select,footer,.noprint{display:none!important}body{background:#fff}section{break-inside:avoid}}
+[dir=rtl] .row .r{text-align:left}
+[dir=rtl] th,[dir=rtl] td{text-align:left}
+[dir=rtl] th:first-child,[dir=rtl] td:first-child{text-align:right}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div><h1>WonderLegacy</h1><small data-t="tagline"></small></div>
+  <select id="lang" aria-label="Language" style="width:auto">
+    <option value="zh-CN">中文</option><option value="en">English</option>
+  </select>
+</header>
+
+<nav id="tabs"></nav>
+
+<!-- ============ 首页 ============ -->
+<div data-tab="home">
+  <div style="display:flex;justify-content:center;margin:6px 0"><div class="seg" id="modeSeg"></div></div>
+  <div style="text-align:center"><small id="modeDesc"></small></div>
+  <section class="hero">
+    <div id="heroMission"></div>
+    <small data-t="myWealth"></small><button class="eye" id="eye" aria-label="hide"></button>
+    <div class="amount" id="netWorth"></div>
+    <div class="grid tight" id="heroTiles" style="margin-top:12px"></div>
+  </section>
+  <section id="quickStart" class="hide">
+    <h2 data-t="qsTitle"></h2>
+    <p class="muted" data-t="qsText"></p>
+    <button class="big" id="qsBtn" data-t="qsBtn"></button>
+  </section>
+  <section><div class="apps" id="apps"></div></section>
+  <section>
+    <h2 data-t="todayTitle"></h2>
+    <div id="todayBox"></div>
+  </section>
+  <section>
+    <div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0" data-t="myGoals"></h2><button class="alt mini" id="homeNewGoal" data-t="newGoal"></button></div>
+    <div id="homeGoals"></div>
+  </section>
+  <section>
+    <h2><span data-t="whereMoney"></span><span class="term" data-pro="proAlloc"></span></h2>
+    <div id="whereMoney"></div>
+  </section>
+  <section>
+    <div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0" data-t="weekly"></h2><button class="alt mini" id="homeReport" data-t="seeReports"></button></div>
+    <div id="homeWeek"></div>
+  </section>
+</div>
+
+<!-- ============ 我的目标 ============ -->
+<div data-tab="goals" class="hide">
+  <section>
+    <h2 data-t="newGoalTitle"></h2>
+    <small data-t="newGoalHint"></small>
+    <div class="apps" id="goalTemplates" style="margin-top:8px"></div>
+  </section>
+  <section>
+    <h2 data-t="myGoals"></h2>
+    <div id="goalList"></div>
+  </section>
+  <section>
+    <h2><span data-t="autoSaveTitle"></span><span class="term" data-pro="proDCA"></span></h2>
+    <small data-t="autoSaveHint"></small>
+    <div id="planList"></div>
+  </section>
+</div>
+
+<!-- ============ 家庭报告 (从首页进入) ============ -->
+<div data-tab="report" class="hide">
+  <section class="noprint">
+    <div class="seg" id="reportSeg"></div>
+    <button class="alt mini" id="printReport" data-t="printReport" style="margin-left:8px"></button>
+  </section>
+  <section class="report" id="reportCard"></section>
+  <section id="reportDetail"></section>
+</div>
+
+<!-- ============ 家庭记忆 ============ -->
+<div data-tab="memory" class="hide">
+  <section>
+    <h2 data-t="missionTitle"></h2>
+    <label data-t="missionLabel"></label><textarea id="mission" maxlength="600" data-tp="missionPh"></textarea>
+    <label data-t="valuesLabel"></label>
+    <div id="values" style="margin-bottom:6px"></div>
+    <div style="display:flex;gap:8px"><input id="valueIn" maxlength="20" data-tp="valuePh"><button class="alt" id="valueAdd" style="margin:0" data-t="add"></button></div>
+  </section>
+  <section>
+    <h2 data-t="lettersTitle"></h2>
+    <small data-t="lettersHint"></small>
+    <div class="grid">
+      <div><label data-t="letterTo"></label><select id="lTo"></select></div>
+      <div><label data-t="letterFrom"></label><select id="lFrom"></select></div>
+      <div><label data-t="letterOpen"></label><input id="lOpen" type="number" min="2000" max="2200"></div>
+    </div>
+    <label data-t="letterTitle"></label><input id="lTitle" maxlength="60">
+    <label data-t="letterText"></label><textarea id="lText" maxlength="4000" data-tp="letterPh"></textarea>
+    <button id="lAdd" data-t="letterSave"></button>
+    <p class="msg" id="lMsg" role="status"></p>
+    <div id="letters"></div>
+    <small class="muted" data-t="sealNote"></small>
+  </section>
+  <section>
+    <h2 data-t="wishTitle"></h2>
+    <div class="grid">
+      <div style="grid-column:span 2"><label data-t="wishText"></label><input id="wText" maxlength="100" data-tp="wishPh"></div>
+      <div><label data-t="wishWho"></label><select id="wWho"></select></div>
+      <div><label data-t="wishGoal"></label><select id="wGoal"></select></div>
+    </div>
+    <button id="wAdd" data-t="add"></button>
+    <div id="wishes"></div>
+  </section>
+  <section>
+    <h2 data-t="storiesTitle"></h2>
+    <div class="grid">
+      <div><label data-t="storyKind"></label><select id="sKind"></select></div>
+      <div><label data-t="storyTitle"></label><input id="sTitle" maxlength="60"></div>
+      <div><label data-t="date"></label><input id="sDate" type="date"></div>
+      <div><label data-t="member"></label><select id="sMem"></select></div>
+    </div>
+    <label data-t="storyText"></label><textarea id="sText" maxlength="2000" data-tp="storyPh"></textarea>
+    <button id="sAdd" data-t="storyAdd"></button>
+    <p class="msg" id="sMsg2" role="status"></p>
+    <div id="stories"></div>
+  </section>
+</div>
+
+<!-- ============ 家庭树 ============ -->
+<div data-tab="tree" class="hide">
+  <section>
+    <h2 data-t="familyTree"></h2>
+    <small data-t="treeHint"></small>
+    <div class="tree" id="tree"></div>
+  </section>
+  <section>
+    <h2 id="memberFormTitle"></h2>
+    <div class="grid">
+      <div><label data-t="name"></label><input id="mName" maxlength="40"></div>
+      <div><label data-t="role"></label><select id="mRole"></select></div>
+      <div><label data-t="birthYear"></label><input id="mBirth" type="number" min="1900" max="2100" placeholder="1990"></div>
+      <div><label data-t="parent1"></label><select id="mP1"></select></div>
+      <div><label data-t="parent2"></label><select id="mP2"></select></div>
+      <div><label data-t="spouse"></label><select id="mSpouse"></select></div>
+    </div>
+    <label data-t="memberWish"></label><textarea id="mWish" maxlength="400" data-tp="memberWishPh"></textarea>
+    <button id="mSave"></button> <button class="alt hide" id="mCancel" data-t="cancel"></button> <button class="danger hide" id="mDelete" data-t="del"></button>
+    <p class="msg" id="mMsg" role="status"></p>
+  </section>
+  <section><h2 data-t="familyMembers"></h2><div id="memberList"></div></section>
+</div>
+
+<!-- ============ 家庭规则 (Family DNA) ============ -->
+<div data-tab="dna" class="hide">
+  <section>
+    <h2><span data-t="dnaTitle"></span><span class="term">Family DNA</span></h2>
+    <small data-t="dnaIntro"></small>
+    <div class="grid tight" style="margin-top:10px"><div><label id="dnaFundLabel"></label><input id="dnaFund" type="number" min="0" step="100"></div></div>
+    <div id="buckets" style="margin-top:8px"></div>
+    <button class="alt" id="addBucket" data-t="addBucket"></button> <button class="alt" id="dnaDefault" data-t="dnaDefault"></button>
+    <div id="dnaStatus" class="status"></div>
+    <div class="note" data-t="dnaLegal"></div>
+  </section>
+  <section>
+    <h2 data-t="dnaApplyTitle"></h2>
+    <small data-t="dnaApplyNote"></small>
+    <div class="grid">
+      <div><label data-t="fromAccount"></label><select id="dnaFrom"></select></div>
+      <div><label id="dnaAmtLabel"></label><input id="dnaAmt" type="number" min="0" step="0.01" value="100"></div>
+    </div>
+    <div id="dnaPreview" style="margin-top:8px"></div>
+    <button id="dnaApply" data-t="dnaApplyBtn"></button>
+    <p class="msg" id="dnaMsg" role="status"></p>
+  </section>
+  <section>
+    <h2 data-t="rulesTitle"></h2>
+    <small data-t="rulesIntro"></small>
+    <div id="rules"></div>
+  </section>
+</div>
+
+<!-- ============ 给后代留一笔钱 (百年模拟) ============ -->
+<div data-tab="legacy" class="hide">
+  <section>
+    <h2><span data-t="legacyTitle"></span><span class="term" data-pro="proMC"></span></h2>
+    <small data-t="legacyIntro"></small>
+    <div class="grid tight" style="margin-top:10px">
+      <div><label data-t="simStart"></label><select id="simStart"></select></div>
+      <div id="simCustomWrap"><label id="simCustomLabel"></label><input id="simCustom" type="number" min="0" step="100"></div>
+      <div><label data-t="simYears"></label><input id="simYears" type="number" min="10" max="150" value="100"></div>
+      <div><label data-t="growthRate"></label><input id="simRet" type="number" min="-10" max="20" step="0.5"></div>
+      <div><label data-t="simVol"></label><input id="simVol" type="number" min="0" max="40" step="1"></div>
+      <div><label data-t="inflation"></label><input id="simInfl" type="number" min="0" max="15" step="0.5"></div>
+      <div><label data-t="simGap"></label><input id="simGap" type="number" min="18" max="45"></div>
+      <div><label data-t="simKids"></label><input id="simKids" type="number" min="0" max="5" step="0.1"></div>
+      <div><label data-t="simG1Count"></label><input id="simG1" type="number" min="1" max="20" step="1"></div>
+      <div><label data-t="simG1Birth"></label><input id="simG1Birth" type="number" min="1900" max="2150"></div>
+      <div><label id="simContribLabel"></label><input id="simContrib" type="number" min="0" step="100"></div>
+      <div><label data-t="simContribYears"></label><input id="simContribYears" type="number" min="0" max="80"></div>
+    </div>
+    <small id="simRulesNote" style="display:block;margin-top:8px"></small>
+  </section>
+  <section>
+    <div class="grid tight" id="simTiles"></div>
+    <h3 data-t="simChartTitle"></h3>
+    <canvas id="simChart" height="280"></canvas>
+    <div class="legend"><span><i class="dot" style="background:#23654f"></i><span data-t="simMedian"></span></span><span><i class="dot" style="background:#b9d3c6"></i><span data-t="simBand"></span></span><span><i class="dot" style="background:#c9962b"></i><span data-t="simDet"></span></span></div>
+    <h3 data-t="simGenTable"></h3>
+    <div class="scroll" id="simGens"></div>
+    <div class="note" data-t="simNote"></div>
+  </section>
+</div>
+
+<!-- ============ 如果遇到困难 (压力测试) ============ -->
+<div data-tab="stress" class="hide">
+  <section>
+    <h2><span data-t="stressTitle"></span><span class="term" data-pro="proStress"></span></h2>
+    <small data-t="stressIntro"></small>
+    <div class="grid tight" style="margin-top:10px">
+      <div><label data-t="stressBase"></label><select id="stMode"></select></div>
+      <div><label id="stAssetsLabel"></label><input id="stAssets" type="number" min="0" step="1000"></div>
+      <div><label data-t="stockPct"></label><input id="stStock" type="number" min="0" max="100" step="5"></div>
+      <div><label id="stMonthlyLabel"></label><input id="stMonthly" type="number" min="0" step="100"></div>
+    </div>
+    <div style="margin-top:8px"><small data-t="presets"></small>
+      <button class="alt mini" data-preset="mild" data-t="pMild"></button>
+      <button class="alt mini" data-preset="2008" data-t="p2008"></button>
+      <button class="alt mini" data-preset="covid" data-t="pCovid"></button>
+      <button class="alt mini" data-preset="clear" data-t="pClear"></button>
+    </div>
+    <div id="scenarios" style="margin-top:6px"></div>
+    <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+      <input id="stCustomName" maxlength="30" style="flex:2;min-width:140px" data-tp="customScenario">
+      <input id="stCustomAmt" type="number" min="0" step="100" style="flex:1;min-width:100px" data-tp="amountPh">
+      <button class="alt" id="stCustomAdd" style="margin:0" data-t="add"></button>
+    </div>
+  </section>
+  <section>
+    <div class="grid tight" id="stTiles"></div>
+    <div class="wf" id="stWf"></div>
+    <div id="stInsights" style="margin-top:12px"></div>
+    <div class="note" data-t="stressNote"></div>
+  </section>
+</div>
+
+<!-- ============ 账户 ============ -->
+<div data-tab="accounts" class="hide">
+  <section>
+    <h2 id="accFormTitle"></h2>
+    <div class="grid">
+      <div><label data-t="accType"></label><select id="aType"></select></div>
+      <div><label data-t="name"></label><input id="aName" maxlength="40" data-tp="optionalName"></div>
+      <div><label data-t="currency"></label><select id="aCcy"></select></div>
+      <div><label data-t="owner"></label><select id="aOwner"></select></div>
+      <div id="aOpenWrap"><label data-t="openingBalance"></label><input id="aOpen" type="number" step="0.01" value="0"></div>
+    </div>
+    <div class="grid" id="goalFields">
+      <div><label data-t="purpose"></label><select id="aPurpose"></select></div>
+      <div><label data-t="beneficiary"></label><select id="aBenef"></select></div>
+      <div><label data-t="targetAmount"></label><input id="aTarget" type="number" min="0" step="1" value="0"></div>
+      <div><label data-t="targetYear"></label><input id="aYear" type="number" min="2000" max="2200"></div>
+    </div>
+    <button id="aSave"></button> <button class="alt hide" id="aCancel" data-t="cancel"></button>
+    <p class="msg" id="aMsg" role="status"></p>
+  </section>
+  <section>
+    <h2 data-t="allAccounts"></h2>
+    <label style="display:inline-flex;gap:6px;align-items:center;margin:0 0 6px"><input type="checkbox" id="showArchived"> <span data-t="showArchived"></span></label>
+    <div id="accList"></div>
+  </section>
+</div>
+
+<!-- ============ 收支记录 ============ -->
+<div data-tab="ledger" class="hide">
+  <section>
+    <h2 data-t="newEntry"></h2>
+    <div class="grid">
+      <div><label data-t="entryType"></label><select id="tType"></select></div>
+      <div><label data-t="date"></label><input id="tDate" type="date"></div>
+      <div><label id="tAccLabel" data-t="account"></label><select id="tAcc"></select></div>
+      <div id="tToWrap"><label data-t="toAccount"></label><select id="tTo"></select></div>
+      <div><label id="tAmtLabel"></label><input id="tAmt" type="number" min="0" step="0.01" value="100"></div>
+      <div id="tToAmtWrap"><label id="tToAmtLabel"></label><input id="tToAmt" type="number" min="0" step="0.01"></div>
+      <div id="tCatWrap"><label data-t="category"></label><select id="tCat"></select></div>
+      <div><label data-t="member"></label><select id="tMem"></select></div>
+      <div><label data-t="note"></label><input id="tNote" maxlength="80"></div>
+    </div>
+    <small id="tFxHint"></small><br>
+    <button id="tSave" data-t="record"></button>
+    <p class="msg" id="tMsg" role="status"></p>
+  </section>
+  <section>
+    <h2 data-t="ledger"></h2>
+    <div class="grid tight">
+      <div><label data-t="month"></label><input id="fMonth" type="month"></div>
+      <div><label data-t="member"></label><select id="fMem"></select></div>
+      <div><label data-t="account"></label><select id="fAcc"></select></div>
+      <div><label data-t="entryType"></label><select id="fType"></select></div>
+    </div>
+    <div class="grid tight" id="ledgerSummary" style="margin-top:12px"></div>
+    <h3 data-t="expenseByCat"></h3>
+    <div id="catBreakdown"></div>
+    <h3 data-t="entries"></h3>
+    <div id="txList"></div>
+  </section>
+</div>
+
+<!-- ============ 我的投资 ============ -->
+<div data-tab="invest" class="hide">
+  <section>
+    <h2><span data-t="myInvest"></span><span class="term" data-pro="proPortfolio"></span></h2>
+    <div class="grid tight" id="invTiles"></div>
+    <div class="scroll" id="posTable" style="margin-top:10px"></div>
+    <div class="note" data-t="longTermNote"></div>
+  </section>
+  <section>
+    <h2><span data-t="autoInvestTitle"></span><span class="term" data-pro="proDCA"></span></h2>
+    <small data-t="autoInvestHint"></small>
+    <div class="grid">
+      <div><label data-t="investAccount"></label><select id="aiAcc"></select></div>
+      <div><label data-t="asset"></label><select id="aiAsset"></select></div>
+      <div><label id="aiAmtLabel"></label><input id="aiAmt" type="number" min="1" step="10" value="100"></div>
+      <div><label data-t="dayOfMonth"></label><input id="aiDay" type="number" min="1" max="28"></div>
+    </div>
+    <button id="aiAdd" data-t="aiAdd"></button>
+    <p class="msg" id="aiMsg" role="status"></p>
+    <label style="display:flex;gap:6px;align-items:center;margin-top:10px"><input type="checkbox" id="drip"> <span data-t="dripLabel"></span></label>
+    <small data-t="dripHint"></small>
+    <div id="divList"></div>
+  </section>
+  <section>
+    <h2 data-t="realMarket"></h2>
+    <div style="display:flex;gap:8px"><input id="qSearch" maxlength="40" data-tp="searchPh"><button id="qSearchBtn" style="margin:0" data-t="search"></button></div>
+    <div id="qResults"></div>
+    <h3 data-t="watchlist"></h3>
+    <div id="watch"></div>
+    <button class="alt" id="qRefresh" data-t="refresh"></button>
+    <p class="msg" id="qMsg" role="status"></p>
+    <small data-t="realNote"></small>
+  </section>
+  <section>
+    <h2 data-t="placeOrder"></h2>
+    <div class="grid">
+      <div><label data-t="investAccount"></label><select id="oAcc"></select></div>
+      <div><label data-t="asset"></label><select id="oAsset"></select></div>
+      <div><label data-t="side"></label><select id="oSide"></select></div>
+      <div><label data-t="units"></label><input id="oQty" type="number" min="0.01" step="0.01" value="1"></div>
+    </div>
+    <small id="oQuote"></small><br>
+    <button id="oSave" data-t="execute"></button>
+    <p class="msg" id="oMsg" role="status"></p>
+  </section>
+  <section>
+    <h2 data-t="simMarket"></h2>
+    <div id="marketList"></div>
+    <button class="alt" id="adv1" data-t="next1"></button> <button class="alt" id="adv21" data-t="next21"></button>
+    <small style="display:block;margin-top:8px" data-t="marketNote"></small>
+  </section>
+</div>
+
+<!-- ============ 钱生钱 ============ -->
+<div data-tab="money" class="hide">
+  <section>
+    <h2><span data-t="projection"></span><span class="term" data-pro="proCompound"></span></h2>
+    <small data-t="projIntro"></small>
+    <div class="grid tight">
+      <div><label data-t="years"></label><input id="years" type="number" min="1" max="100" value="18"></div>
+      <div><label id="monthlyLabel"></label><input id="monthly" type="number" min="0" value="300"></div>
+      <div><label data-t="growthRate"></label><input id="rate" type="number" min="-50" max="30" step="0.5" value="5"></div>
+      <div><label data-t="inflation"></label><input id="infl" type="number" min="0" max="20" step="0.5" value="2.5"></div>
+    </div>
+    <div class="grid tight" style="margin-top:12px" id="projTiles"></div>
+    <canvas id="chart" height="220"></canvas>
+    <div class="legend"><span><i class="dot" style="background:#23654f"></i><span data-t="nominal"></span></span><span><i class="dot" style="background:#c9962b"></i><span data-t="real"></span></span><span><i class="dot" style="background:#9fb3a8"></i><span data-t="contributed"></span></span></div>
+    <small data-t="forecastNote"></small>
+  </section>
+</div>
+
+<!-- ============ 我的 ============ -->
+<div data-tab="me" class="hide">
+  <section>
+    <h2 data-t="modeTitle"></h2>
+    <div id="modeCards"></div>
+  </section>
+  <section>
+    <h2 data-t="accountsTitle"></h2>
+    <small data-t="accountsHint"></small><br>
+    <button class="alt" id="goAccounts" data-t="manageAccounts"></button>
+  </section>
+  <section>
+    <h2 data-t="baseCurrency"></h2>
+    <div class="grid tight"><div><select id="base"></select></div></div>
+    <details><summary data-t="fxRates"></summary>
+      <small data-t="fxNote"></small>
+      <div class="grid tight" id="fxGrid" style="margin-top:8px"></div>
+      <button class="alt" id="fxReset" data-t="fxResetBtn"></button>
+    </details>
+    <details><summary data-t="quoteSource"></summary>
+      <small data-t="quoteSourceNote"></small>
+      <input id="quoteApi" style="margin-top:8px">
+      <button class="alt" id="quoteApiReset" data-t="fxResetBtn"></button>
+    </details>
+    <details><summary data-t="growthAssume"></summary>
+      <small data-t="growthAssumeNote"></small>
+      <div class="grid tight"><div><label data-t="growthRate"></label><input id="planRate" type="number" min="0" max="15" step="0.5"></div><div><label id="coffeeLabel"></label><input id="coffee" type="number" min="0.5" max="50" step="0.5"></div></div>
+    </details>
+  </section>
+  <section>
+    <h2 data-t="backup"></h2>
+    <small data-t="backupNote"></small><br>
+    <button id="export" data-t="exportBtn"></button>
+    <button class="alt" id="importBtn" data-t="importBtn"></button>
+    <input type="file" id="importFile" accept="application/json,.json" class="hide">
+    <p class="msg" id="sMsg" role="status"></p>
+  </section>
+  <section>
+    <h2 data-t="aboutTitle"></h2>
+    <div id="about"></div>
+  </section>
+  <section><h2 data-t="roadmap"></h2><div id="roadmap"></div></section>
+  <section>
+    <h2 data-t="danger"></h2>
+    <small data-t="dataOwn"></small><br>
+    <button class="danger" id="reset" data-t="resetBtn"></button>
+  </section>
+</div>
+
+<footer data-t="footer"></footer>
+</main>
+<dialog id="dlg"><div class="in" id="dlgBody"></div></dialog>
+
+<script>
+'use strict';
+/* =====================================================================
+   WonderLegacy V1.4 — 后台复杂，界面简单。
+   三种模式：简单（默认）· 投资 · 家族。生活化用语，专业术语只在详情里小字出现。
+   数据只保存在本浏览器 localStorage（键 wonderlegacy-v2，schema version 4），可导出/导入 JSON。
+   交易流水是唯一事实来源；余额与持仓由流水推算。
+   ===================================================================== */
+const $ = id => document.getElementById(id);
+// 允许把 null/false 传给 replaceChildren（自动忽略）
+{ const orig=Element.prototype.replaceChildren; Element.prototype.replaceChildren=function(...k){ return orig.apply(this,k.flat(Infinity).filter(x=>x!=null&&x!==false)); }; }
+const KEY = 'wonderlegacy-v2', OLD_KEY = 'wonderlegacy-v1', LANG_KEY = 'wonderlegacy-lang';
+const QUOTE_API_DEFAULT = 'https://slmmwohdqpgxlrwbxpry.supabase.co/functions/v1/wl-quotes';
+const CURRENCIES = ['USD','CNY','EUR','GBP','JPY','HKD','CAD','AUD','KRW','INR','SGD','CHF','TWD','MXN','BRL','ZAR'];
+const FX_DEFAULT = {USD:1,CNY:7.1,EUR:0.86,GBP:0.76,JPY:155,HKD:7.78,CAD:1.4,AUD:1.53,KRW:1450,INR:88.5,SGD:1.3,CHF:0.8,TWD:31,MXN:18.4,BRL:5.4,ZAR:17.5};
+const ROLES = ['self','spouse','child','parent','grandparent','sibling','other'];
+const ROLE_LEVEL = {grandparent:-2,parent:-1,self:0,spouse:0,sibling:0,other:0,child:1};
+const ACC_TYPES = ['cash','bank','invest','goal','liability'];
+const PURPOSES = ['education','parents','medical','emergency','home','retire','travel','growth','legacy','giving','custom'];
+const P_ICON = {education:'🎓',parents:'👵',medical:'🩺',emergency:'🛟',home:'🏠',retire:'🌅',travel:'✈️',growth:'🌱',legacy:'🌳',giving:'💝',custom:'✨'};
+const INCOME_CATS = ['salary','bonus','business','investIncome','gift','dailySave','autoSave','otherIncome'];
+const EXPENSE_CATS = ['food','housing','transport','education','medical','insurance','childcare','eldercare','travel','givingCat','shopping','otherExpense'];
+const SIM_ASSETS = {
+  INDEX: {ccy:'USD', vol:.011, drift:.0003},
+  BOND:  {ccy:'USD', vol:.003, drift:.00014},
+  GROWTH:{ccy:'USD', vol:.028, drift:.00045},
+  CNIDX: {ccy:'CNY', vol:.015, drift:.00022},
+  EUIDX: {ccy:'EUR', vol:.010, drift:.00025}
+};
+const COLORS = ['#23654f','#c9962b','#3d7fb5','#b8574a','#7a5fa8','#4f9a8a','#a7763d','#6b7d2e','#c46a96','#5e6b7a'];
+const DNA_DEFAULT = [['education',35],['parents',20],['medical',15],['growth',20],['giving',10]];
+// 目标模板：用途、默认金额（USD）、默认年数
+const TEMPLATES = [['education',40000,15],['parents',50000,10],['emergency',15000,2],['home',60000,5],['retire',300000,25],['travel',5000,1],['giving',5000,5],['legacy',100000,30],['custom',10000,3]];
+const MODES = ['simple','invest','family'];
+const MODE_TABS = {
+  simple:['home','goals','ledger','memory','me'],
+  invest:['home','goals','invest','money','stress','ledger','memory','me'],
+  family:['home','goals','tree','dna','legacy','invest','money','stress','ledger','memory','me']
+};
+const ROADMAP = [
+  ['P0','rmTree','v13'],['P0','rmDna','v13'],['P0','rmLegacy','v13'],['P0','rmStress','v13'],['P0','rmSimple','v14'],
+  ['P1','rmCcy','v12'],['P1','rmQuotes','v13'],['P1','rmMission','v14'],['P1','rmAuto','v14'],['P1','rmDaily','v14'],
+  ['P2','rmAI','todo'],['P2','rmCloud','todo'],['P2','rmPartner','todo']
+];
+
+/* ---------------------------- i18n ---------------------------- */
+const I = {
+  tagline:['像管理家族财富一样，管理每个家庭有限的资源','Manage your family’s limited resources the way family offices manage wealth'],
+  // tabs
+  home:['首页','Home'], goals:['我的目标','My goals'], ledger:['收支记录','Money in & out'], memory:['家庭记忆','Family memories'], me:['我的','Me'],
+  invest:['我的投资','My investments'], money:['钱生钱','Money grows'], stress:['如果遇到困难','If hard times come'],
+  tree:['家庭树','Family tree'], dna:['家庭规则','Family rules'], legacy:['给后代留一笔钱','Leave money for descendants'], accounts:['我的账户','My accounts'], report:['家庭报告','Family report'],
+  // pro terms (shown small)
+  proAlloc:['资产配置','asset allocation'], proDCA:['定期投资','dollar-cost averaging'], proCompound:['复利','compound growth'], proRisk:['风险敞口','risk exposure'],
+  proLiquid:['流动性','liquidity'], proPortfolio:['投资组合','portfolio'], proTrust:['遗产信托规划','legacy trust planning'], proStress:['财务压力测试','financial stress test'],
+  proMC:['蒙特卡洛模拟','Monte Carlo simulation'], proBenef:['受益人','beneficiary'], proRate:['年化收益率','annual return'],
+  // modes
+  m_simple:['简单','Simple'], m_invest:['投资','Invest'], m_family:['家族','Family'],
+  md_simple:['存钱、建立家庭目标、每月自动存钱、查看进度。不需要任何金融知识。','Save money, set family goals, save automatically each month, watch progress. No finance knowledge needed.'],
+  md_invest:['再加上：虚拟股票和基金、每月自动投资、股息、钱生钱、如果遇到困难。','Adds: virtual stocks & funds, monthly auto-invest, dividends, growth and hard-times checks.'],
+  md_family:['再加上：家庭树、家庭规则、给后代留一笔钱的百年模拟。','Adds: family tree, family rules and a 100-year legacy simulation.'],
+  modeTitle:['使用模式','Mode'], modeHint:['随时切换，数据不会丢失。不需要考试，也没有财富门槛。','Switch any time; nothing is lost. No tests, no minimums.'],
+  // home
+  myWealth:['我的家庭财富','My family wealth'],
+  hLiquid:['随时可以用的钱','Money I can use any time'], hGoals:['为目标存下的钱','Saved for goals'], hInvest:['我的投资','My investments'], hToday:['今天的变化（模拟）','Today’s change (simulated)'], hDebt:['欠的钱','Money I owe'],
+  qsTitle:['从 100 美元开始你的家庭基金','Start your family fund with $100'],
+  qsText:['不设门槛。先存入 100 美元虚拟资金，再为家里建立第一个目标。','No minimum. Put in $100 of virtual money, then set your family’s first goal.'],
+  qsBtn:['用 $100 开始','Start with $100'],
+  a_add:['存钱','Add money'], a_daily:['今日省钱','Saved today'], a_auto:['每月自动存钱','Auto-save'], a_report:['家庭报告','Reports'], a_letter:['给孩子的信','Letters'], a_wish:['愿望清单','Wishes'],
+  a_record:['记一笔','Record'], a_more:['全部目标','All goals'],
+  todayTitle:['今天','Today'], tipTitle:['每日小知识','Today’s tip'],
+  dailyAsk:['今天省下了一点钱吗？比如少买了一杯咖啡。','Saved a little today? Like skipping a coffee?'],
+  dailyBtn:['存进目标','Put it toward a goal'], dailyMonth:['这个月你已经省下 {a}，约等于 {n} 杯咖啡。','This month you’ve saved {a} — about {n} coffees.'],
+  todayInv:['今天我的投资变化（模拟）：{a}','Today’s change in my investments (simulated): {a}'],
+  todayInvNote:['长期持有比每天关注涨跌更重要。','Holding for the long term matters more than daily ups and downs.'],
+  myGoals:['我的目标','My goals'], newGoal:['+ 新目标','+ New goal'], noGoalsYet:['还没有目标。点“+ 新目标”，回答三个问题就能建好。','No goals yet. Tap “+ New goal” and answer three questions.'],
+  whereMoney:['我的钱放在哪里','Where my money is'],
+  weekly:['本周家庭周报','This week'], seeReports:['查看报告','See reports'],
+  wkSaved:['本周为目标存下','Saved for goals this week'], wkIn:['本周收入','Income this week'], wkOut:['本周支出','Spending this week'],
+  // goals
+  newGoalTitle:['建立一个家庭目标','Set a family goal'], newGoalHint:['选一个，回答三个问题就好。','Pick one and answer three questions.'],
+  t_education:['孩子教育','Child’s education'], t_parents:['父母养老','Parents’ care'], t_emergency:['紧急备用金','Emergency fund'], t_home:['买房','Home'], t_retire:['我们的退休','Our retirement'],
+  t_travel:['家庭旅行','Family trip'], t_giving:['家庭慈善','Family giving'], t_legacy:['给后代留一笔钱','Leave money for descendants'], t_custom:['其他目标','Something else'], t_medical:['医疗与紧急救助','Medical & emergency'], t_growth:['长期积累','Long-term growth'],
+  w_education:['为孩子建立教育基金','Start a college fund'], w_parents:['为父母准备养老钱','Save for parents’ care'], w_emergency:['建立紧急备用金','Build an emergency fund'], w_home:['存一笔买房首付','Save for a home'],
+  w_retire:['为我们的退休做准备','Prepare for our retirement'], w_travel:['为家庭旅行存钱','Save for a family trip'], w_giving:['建立家庭慈善基金','Start a family giving fund'], w_legacy:['给后代留一笔钱','Leave money for descendants'], w_custom:['建立一个新目标','Create a new goal'],
+  q1:['1. 你希望准备多少钱？','1. How much do you want to set aside?'], q1_education:['1. 你希望为孩子准备多少钱？','1. How much do you want for your child?'],
+  q2:['2. 多少年后需要这笔钱？','2. In how many years will you need it?'], q3:['3. 现在已经准备了多少钱？','3. How much have you already saved?'],
+  qWho:['这笔钱留给谁？（可选）','Who is this money for? (optional)'], qName:['给目标起个名字','Name this goal'],
+  yearsUnit:['年','years'],
+  perMonth:['预计每月需要存入','You’d save about'], perMonthSuffix:['',' a month'], perDay:['平均每天约 {a}','About {a} a day'], coffee:['☕ 大约是每天 {n} 杯咖啡的钱','☕ About {n} coffee(s) a day'],
+  already:['🎉 已经准备好了！','🎉 You’re already there!'],
+  assume:['假设钱生钱速度为每年 {r}%，按月存入；未考虑税费、通胀及市场波动。仅用于虚拟模拟。','Assumes money grows {r}% a year with monthly deposits; ignores tax, inflation and market swings. Virtual simulation only.'],
+  autoCheck:['每月自动帮我存这笔钱（虚拟）','Save this automatically every month (virtual)'],
+  createGoal:['建立目标','Create goal'], goalCreated:['目标已建立','Goal created'],
+  saveOnce:['存一笔','Add money'], setAuto:['每月自动存钱','Auto-save monthly'], adjust:['调整','Adjust'],
+  needLine:['每月需要存 {m}（每天约 {d}）就能在 {y} 年达成','Save {m} a month (about {d} a day) to reach it by {y}'],
+  goalDone:['已达成 🎉','Reached 🎉'], forWhom:['留给 {w}','For {w}'], byYear:['{y} 年','by {y}'],
+  autoSaveTitle:['每月自动存钱','Monthly auto-save'], autoSaveHint:['每到设定的日子，系统会自动把钱存进目标（虚拟资金）。可随时暂停。','On the chosen day each month, money moves into the goal automatically (virtual). Pause any time.'],
+  noPlans:['还没有自动存钱计划','No auto-save plans yet'],
+  planSave:['每月 {d} 日存 {a} → {g}','On day {d}: {a} → {g}'], planInvest:['每月 {d} 日投资 {a} → {s}（{g}）','On day {d}: invest {a} in {s} ({g})'],
+  pause:['暂停','Pause'], resume:['继续','Resume'], paused:['已暂停','Paused'],
+  srcNew:['新存入的钱（虚拟）','New money (virtual)'], from:['钱从哪里来','Where the money comes from'],
+  amountMonthly:['每月存多少（{c}）','How much each month ({c})'], dayOfMonth:['每月几号','Day of month'],
+  addMoneyTitle:['存钱','Add money'], addMoneyTo:['存到哪里','Put it where'], addMoneyAmt:['存多少（{c}）','How much ({c})'], addMoneyFrom:['这笔钱是','This money is'],
+  added:['已存入','Added'], dailyTitle:['今天省下的钱','Money saved today'], dailyAmt:['省下多少（{c}）','How much ({c})'], dailyTo:['存进哪个目标','Toward which goal'],
+  needGoalFirst:['先建立一个目标吧','Create a goal first'],
+  adjustTitle:['调整目标','Adjust goal'],
+  // report
+  r_week:['本周','This week'], r_month:['本月','This month'], r_year:['今年','This year'], printReport:['打印 / 保存 PDF','Print / save PDF'],
+  rTitleYear:['{y} · 我的家庭财富故事','{y} · Our family wealth story'], rTitleMonth:['{m} · 家庭财富月报','{m} · Family monthly report'], rTitleWeek:['本周家庭财富周报','This week’s family report'],
+  rSub:['每一笔积蓄，都有意义。','Every bit saved has meaning.'],
+  rSaved:['累计模拟储蓄','Saved (simulated)'], rGoals:['建立家庭目标','Family goals'], rEdu:['孩子教育储备进度','Education fund progress'], rGive:['家庭慈善储备','Giving reserve'],
+  rIncome:['收入','Income'], rExpense:['支出','Spending'], rInvest:['我的投资','My investments'], rStories:['新增家庭故事与信件','New stories & letters'],
+  rClosing:['今年，我们为孩子的未来、父母的晚年，以及一个更好的世界，又做了一点准备。','This year we did a little more for our children’s future, our parents’ later years, and a better world.'],
+  rClosingP:['这段时间，我们又为家人的未来做了一点准备。','Lately we did a little more for our family’s future.'],
+  rFooter:['WonderLegacy · 家庭报告（虚拟模拟）','WonderLegacy · Family report (virtual simulation)'],
+  rGoalsList:['各个目标的进度','Progress by goal'],
+  // memory
+  missionTitle:['家庭使命与价值观','Family mission & values'],
+  missionLabel:['我们家的使命宣言','Our family mission'], missionPh:['例如：让每一代人都能读书、互相照顾，并把善意传下去。','e.g. Every generation gets an education, looks after each other, and passes kindness on.'],
+  valuesLabel:['家庭价值观','Family values'], valuePh:['例如：教育、诚信、感恩','e.g. Education, honesty, gratitude'],
+  lettersTitle:['给未来孩子的一封信','A letter to our future children'], lettersHint:['写下想在未来某一年交给 TA 的话。到那一年的 1 月 1 日之前，信会保持封存。','Write words to be opened in a future year. The letter stays sealed until January 1 of that year.'],
+  letterTo:['写给','To'], letterFrom:['来自','From'], letterOpen:['希望在哪一年打开','Open in year'], letterTitle:['标题','Title'], letterText:['信的内容','Letter'],
+  letterPh:['亲爱的孩子……','Dear child…'],
+  waitYears:['还要等 {n} 年','{n} years to go'], openEarlyConfirm:['这封信约定在 {y} 年打开。确定现在提前拆开吗？拆开后会留下“提前开启”的记录。','This letter is meant to be opened in {y}. Open it early? An “opened early” note will be kept.'],
+  openedEarly:['{d} 提前开启','opened early on {d}'], sealNote:['封存是家庭之间的约定，不是加密：导出的备份文件里仍然包含信的内容。','Sealing is a family promise, not encryption: exported backups still contain the letter.'],
+  futureChip:['未到日期','Scheduled'], futureNote:['有 {n} 笔未来日期的记录（最近一笔 {d}），到日期后才计入余额。','{n} future-dated entries (next on {d}); they count once their date arrives.'], letterSave:['封存这封信','Seal this letter'], sealed:['💌 写给 {to} · {y} 年开启','💌 To {to} · open in {y}'], readNow:['现在阅读','Read now'], hideLetter:['收起','Close'],
+  noLetters:['还没有信件','No letters yet'],
+  wishTitle:['家庭愿望清单','Family wish list'], wishText:['愿望','Wish'], wishPh:['例如：带爸妈回一次老家','e.g. Take our parents back to their hometown'], wishWho:['为了谁','For whom'], wishGoal:['关联目标（可选）','Linked goal (optional)'], noWishes:['还没有愿望','No wishes yet'],
+  storiesTitle:['家庭故事','Family stories'], storyKind:['类型','Type'], k_story:['家庭故事','Family story'], k_giving:['慈善背后的故事','Story behind our giving'], k_principle:['祖辈留下的财富理念','Wisdom from our elders'],
+  storyTitle:['标题','Title'], storyText:['内容','Story'], storyPh:['写下一段想留给后代的经历、教诲或回忆。','Write a memory, lesson or moment for future generations.'], storyAdd:['保存','Save'], noStories:['还没有家庭故事','No stories yet'],
+  // tree
+  familyTree:['家庭树','Family tree'], treeHint:['点击成员卡片可编辑。设置“父亲/母亲”和“配偶”后，家庭树会自动分代连线。','Click a card to edit. Set parents and spouse to build generations.'],
+  gen:['第 {n} 代','Gen {n}'], name:['名称','Name'], role:['身份','Role'], birthYear:['出生年份（可选）','Birth year (optional)'],
+  parent1:['父亲 / 母亲（一）','Parent 1'], parent2:['父亲 / 母亲（二）','Parent 2'], spouse:['配偶','Spouse'],
+  memberWish:['TA 的愿望 / 人生故事（可选）','Wishes / life story (optional)'], memberWishPh:['例如：希望孙辈都能读完大学','e.g. Hope every grandchild finishes college'],
+  addMember:['添加家庭成员','Add family member'], editMember:['编辑成员','Edit member'], save:['保存','Save'], add:['添加','Add'], cancel:['取消','Cancel'], close:['关闭','Close'],
+  familyMembers:['家庭成员','Family members'], edit:['编辑','Edit'], del:['删除','Delete'],
+  age:['{n} 岁','age {n}'], owns:['名下账户','Accounts'], benefits:['留给 TA 的目标','Goals for them'], me_:['我','Me'],
+  r_self:['本人','Self'], r_spouse:['配偶','Spouse'], r_child:['子女','Child'], r_parent:['父母','Parent'], r_grandparent:['祖父母','Grandparent'], r_sibling:['兄弟姐妹','Sibling'], r_other:['其他','Other'],
+  // DNA
+  dnaTitle:['家庭规则：每一块钱的使命','Family rules: every dollar’s mission'],
+  dnaIntro:['为家庭定一套长期的分钱方法：钱进来时，每一份该去哪里。','Decide how money is shared out when it comes in.'],
+  dnaFund:['虚拟家庭基金总额（{c}）','Virtual family fund ({c})'], addBucket:['+ 添加用途','+ Add purpose'], dnaDefault:['恢复推荐比例','Reset to suggested'],
+  dnaBalanced:['✓ 分配比例已平衡（100%）','✓ Balanced (100%)'], dnaOver:['分配超出 {p}%，请调低某些比例','Over by {p}% — lower some shares'], dnaUnder:['还有 {p}% 未分配','{p}% still unallocated'],
+  dnaLegal:['交互式功能原型，仅用于模拟家庭意愿，不构成具有法律效力的信托。','Interactive prototype for modelling family wishes only — not a legally binding trust.'],
+  bucketName:['用途名称','Purpose name'],
+  dnaApplyTitle:['按家庭规则分一笔钱','Share out money by family rules'],
+  dnaApplyNote:['从随时可以用的钱里拿出一笔，按比例存进各个目标（没有的会自动建立）。','Take money from your available cash and split it into each goal (missing goals are created).'],
+  dnaAmt:['金额（{c}）','Amount ({c})'], dnaApplyBtn:['按比例分配','Share it out'], dnaNeedBalance:['请先把比例调到 100%','Balance the shares to 100% first'], dnaDone:['已分到 {n} 个目标','Shared into {n} goals'],
+  rulesTitle:['家庭长期规则','Long-term family rules'],
+  rulesIntro:['这些规则会用在“给后代留一笔钱”的模拟里。金额按今天的钱填写。','These rules feed the legacy simulation. Enter amounts in today’s money.'],
+  ruleEdu:['后代满 {a} 岁上大学时，可从家庭基金申请教育资金，每年 {b}，共 {c} 年。','When a descendant turns {a} and goes to college, they can draw {b} per year for {c} years.'],
+  ruleMed:['家庭成员患重大疾病时，可获得医疗支持，每次 {a}；平均每人一生 {b} 次（40–80 岁之间）。','A member with a serious illness can receive {a} per event; on average {b} events per person (age 40–80).'],
+  ruleCare:['父母养老：未来 {b} 年，每年从家庭基金支出 {a}。','Parents’ care: {a} per year for the next {b} years.'],
+  ruleGive:['每年把钱生钱多出来的部分拿出 {a}% 做慈善。','Give {a}% of each year’s growth to charity.'],
+  ruleContrib:['后代成年工作后（22 岁起）每年自愿向家庭基金追加 {a}，持续 {b} 年。','Descendants voluntarily add {a} per year from age 22, for {b} years.'],
+  ruleReinvest:['剩下的钱继续钱生钱，留给下一代。','Everything else keeps growing for the next generation.'],
+  // legacy
+  legacyTitle:['给后代留一笔钱 · 未来的不同可能','Leave money for descendants · Possible futures'],
+  legacyIntro:['从现在的家庭出发，看看未来五代人的家庭基金会怎样变化：教育、医疗、慈善和传承。按今天的钱计算。','See how a family fund could change over five generations — education, medical help, giving and inheritance. In today’s money.'],
+  simStart:['起始资金','Starting fund'], sDna:['家庭规则里的基金总额','Family rules fund'], sNet:['现在的家庭财富','Current family wealth'], sCustom:['自定义','Custom'],
+  simCustom:['自定义金额（{c}）','Custom amount ({c})'], simYears:['看多少年','Years'], simVol:['每年涨跌幅度 (%)','Yearly ups & downs (%)'],
+  simGap:['每代相隔（年）','Years between generations'], simKids:['每位后代平均有几个孩子','Children per descendant'],
+  simG1Count:['第一代后代人数','First-generation descendants'], simG1Birth:['第一代平均出生年','First generation birth year'],
+  simContrib:['我们这一代每年存入（{c}）','We add per year ({c})'], simContribYears:['存多少年','For how many years'],
+  simRulesOn:['已启用的家庭规则：{r}','Active family rules: {r}'], simRulesNone:['尚未启用家庭规则（可在“家庭规则”中设置）','No family rules enabled yet'],
+  simEnd:['{y} 年后最可能的结果','Most likely after {y} years'], simRange:['不太顺 / 比较顺的时候','Rough / good times'],
+  simSurvive:['{y} 年内钱一直够用的可能性','Chance the money is always enough over {y} years'], simGive:['一共捐出（最可能）','Total given (most likely)'], simEduTotal:['一共资助教育（最可能）','Education funded (most likely)'],
+  simChartTitle:['家庭基金未来的不同可能（500 种情况）','Possible futures for the family fund (500 scenarios)'],
+  simMedian:['最可能','Most likely'], simBand:['10 种情况里 8 种落在这里','8 in 10 scenarios'], simDet:['每年都按平均速度增长','Steady average growth'],
+  simGenTable:['五代人一览（按平均速度，今天的钱）','Generations at a glance (steady growth, today’s money)'],
+  gCol:['代','Gen'], gBirth:['出生年','Born'], gCount:['人数','People'], gEdu:['教育资助','Education'], gMed:['医疗支持','Medical'], gContrib:['追加存入','Added'], gFundAtBirth:['出生时家庭基金','Fund at birth'],
+  depleted:['按平均速度计算，第 {y} 年起家庭基金不够支付当年规则里的支出，累计缺口 {a}（今天的钱）。可以试试：多存一点、调低教育/养老/医疗金额，或推迟开始时间。','At steady growth, from year {y} the fund can’t cover rule payouts; total gap {a} (today’s money). Try saving more, lowering amounts, or starting later.'],
+  noGap:['按平均速度计算，家庭基金能按规则支付所有支出。','At steady growth the fund covers every rule payout.'],
+  simNote:['教育与规划演示：随机模拟采用对数正态年收益，不含税费；人数为平均值，可能出现小数。不代表任何真实投资结果，也不构成投资、法律或税务建议。','Educational illustration: lognormal yearly returns, no tax or fees; head counts are averages. Not investment, legal or tax advice.'],
+  // stress
+  stressTitle:['如果遇到困难','If hard times come'],
+  stressIntro:['我们不只想变富，更希望遇到困难时不失去已经拥有的一切。勾选可能发生的情况，看看家里能撑住多少。','We want resilience, not just growth. Tick what could happen and see how much the family can absorb.'],
+  stressBase:['从哪里算起','Start from'], stNet:['用现在的家庭财富','Current family wealth'], stCustom:['自定义演示金额','Custom demo amount'],
+  stAssets:['家庭金融资产（{c}）','Family financial assets ({c})'], stockPct:['放在股票里的比例 (%)','Share in stocks (%)'], stMonthly:['每月家庭开销（{c}）','Monthly family spending ({c})'],
+  presets:['常见情况：','Common cases: '], pMild:['不太顺的一年','A rough year'], p2008:['类似 2008 金融危机','2008-style crisis'], pCovid:['类似 2020 疫情冲击','2020-style shock'], pClear:['全部取消','Clear all'],
+  scMarket:['股票市场下跌','Stock market falls'], scJob:['家里主要收入中断（失业）','Main income stops (job loss)'], scParents:['父母突发医疗支出','Parents’ sudden medical bills'],
+  scCollege:['孩子大学教育支出','Child’s college costs'], scRepair:['房屋紧急维修','Urgent home repair'], scCar:['汽车损坏/更换','Car breakdown/replacement'],
+  pctDrop:['跌幅 %','drop %'], months:['个月','months'],
+  customScenario:['其他情况，例如：搬家','Other, e.g. moving'], amountPh:['金额','Amount'],
+  stRemain:['剩下的钱','Left'], stRetention:['还能保住','Kept'], stLoss:['我可能损失多少钱','How much I could lose'], stRunway:['随时可以用的钱能撑','Available cash lasts'],
+  monthsN:['{n} 个月','{n} months'],
+  insGood:['在这些情况下，家里仍然保住了大部分财富。','The family keeps most of its wealth in these cases.'],
+  insMid:['冲击不小：可以考虑多留一些随时可以用的钱，或看看保险是否够用。','A real hit: consider keeping more available cash or checking insurance.'],
+  insBad:['冲击很大：可能需要动用孩子教育或养老这些长期目标里的钱。','A big hit: long-term goals like education or retirement may need to be used.'],
+  insRunwayLow:['随时可以用的钱撑不到 3 个月开销，常见建议是留 3–6 个月。','Available cash covers under 3 months; 3–6 months is a common guideline.'],
+  insRunwayOk:['随时可以用的钱可以撑 {n} 个月开销。','Available cash covers {n} months of spending.'],
+  insMarketBig:['股市下跌是最大的冲击，放在股票里的钱越多，短期起伏越大。','The market fall is the biggest hit; more in stocks means bigger short-term swings.'],
+  insGoals:['可能受影响的目标：{g}','Goals that could be affected: {g}'],
+  stressNote:['演示假设：股市下跌只影响股票部分，其他支出为虚构情景。实际风险需结合负债、收入、保险等综合判断，不构成财务建议。','Demo assumptions: the market fall affects only stocks; other costs are hypothetical. Not financial advice.'],
+  // accounts
+  addAccount:['新建账户','New account'], editAccount:['编辑账户','Edit account'], accType:['账户类型','Account type'],
+  optionalName:['可选，留空用默认名','Optional'], currency:['币种','Currency'], owner:['属于谁','Owner'],
+  openingBalance:['现在有多少','Current balance'], purpose:['用途','Purpose'], beneficiary:['这笔钱留给谁','Who this money is for'],
+  targetAmount:['目标金额','Target amount'], targetYear:['哪一年需要','Needed by year'],
+  allAccounts:['全部账户','All accounts'], showArchived:['显示已归档','Show archived'], archive:['归档','Archive'], unarchive:['恢复','Restore'], archived:['已归档','Archived'],
+  a_cash:['现金','Cash'], a_bank:['银行存款','Bank'], a_invest:['投资账户','Investment account'], a_goal:['目标','Goal'], a_liability:['贷款/欠款','Loan / debt'],
+  p_education:['孩子教育','Education'], p_parents:['父母养老','Parents’ care'], p_medical:['医疗与紧急救助','Medical & emergency'], p_emergency:['紧急备用金','Emergency fund'], p_growth:['长期积累','Long-term growth'],
+  p_legacy:['给后代留一笔钱','Legacy for descendants'], p_giving:['家庭慈善','Giving'], p_home:['买房','Home'], p_retire:['我们的退休','Retirement'], p_travel:['家庭旅行','Family trip'], p_custom:['其他目标','Other goal'],
+  accountsTitle:['我的账户','My accounts'], accountsHint:['现金、存款、投资账户和每个目标，都在这里统一管理。','Manage cash, bank, investment accounts and goals here.'], manageAccounts:['管理账户','Manage accounts'],
+  // ledger
+  newEntry:['记一笔','Record'], entryType:['类型','Type'], date:['日期','Date'], account:['账户','Account'], fromAccount:['从哪里','From'], toAccount:['到哪里','To'],
+  amountIn:['金额（{c}）','Amount ({c})'], toAmountIn:['到账金额（{c}）','Amount received ({c})'],
+  category:['分类','Category'], member:['成员','Member'], note:['备注','Note'], record:['记下来','Save'],
+  fxHint:['按参考汇率 1 {a} = {r} {b} 自动换算，可手动修改到账金额。','Converted at 1 {a} = {r} {b}; you can edit the received amount.'],
+  e_income:['收入','Income'], e_expense:['支出','Spending'], e_transfer:['转存/存进目标','Move / save to goal'], e_opening:['期初','Opening'], e_buy:['买入','Buy'], e_sell:['卖出','Sell'],
+  c_salary:['工资','Salary'], c_bonus:['奖金','Bonus'], c_business:['经营收入','Business'], c_investIncome:['投资收益/股息','Investment income'], c_gift:['礼金/赠与','Gift'], c_dailySave:['今日省钱','Saved today'], c_autoSave:['每月自动存钱','Auto-save'], c_otherIncome:['其他收入','Other income'],
+  c_food:['餐饮','Food'], c_housing:['住房','Housing'], c_transport:['交通','Transport'], c_education:['教育','Education'], c_medical:['医疗','Medical'], c_insurance:['保险','Insurance'], c_childcare:['育儿','Childcare'], c_eldercare:['养老照护','Elder care'], c_travel:['旅行','Travel'], c_givingCat:['捐赠','Giving'], c_shopping:['购物','Shopping'], c_otherExpense:['其他支出','Other'],
+  month:['月份','Month'], all:['全部','All'], none:['（未指定）','(none)'],
+  income:['收入','Income'], expense:['支出','Spending'], net:['结余','Net'], savingRate:['存下的比例','Saved share'],
+  expenseByCat:['钱花在哪里','Where the money went'], entries:['明细','Entries'], noEntries:['暂无记录','No entries yet'],
+  // invest
+  myInvest:['我的投资','My investments'], invValue:['市值','Value'], invPnl:['赚了 / 亏了（模拟）','Gain / loss (simulated)'], invToday:['今天变化','Today'],
+  longTermNote:['WonderLegacy 鼓励长期持有、定期投入，不鼓励频繁买卖。这里没有排行榜，也不会因为交易给奖励。','WonderLegacy encourages long-term holding and regular saving, not frequent trading. No leaderboards, no rewards for trading.'],
+  autoInvestTitle:['每月自动投资','Monthly auto-invest'], autoInvestHint:['每月固定日子用投资账户里的钱买一点，不用挑时机。','Buy a little on a fixed day each month — no market timing.'],
+  aiAmt:['每月投多少（{c}）','Each month ({c})'], aiAdd:['开始每月自动投资','Start auto-invest'], aiAdded:['已建立每月自动投资','Auto-invest set up'],
+  dripLabel:['股息自动再投资','Reinvest dividends automatically'], dripHint:['收到股息时，自动用这笔钱再买同一只股票或基金（钱生钱）。','When a dividend arrives, use it to buy more of the same holding.'],
+  divRecv:['已收到股息','Dividends received'],
+  realMarket:['真实行情（虚拟交易）','Real prices (virtual trading)'], searchPh:['搜索股票 / 基金，例如 VOO、Apple、腾讯、0700.HK','Search stocks/funds, e.g. VOO, Apple, 0700.HK'],
+  search:['搜索','Search'], watchlist:['我关注的','Watching'], refresh:['刷新价格','Refresh prices'], addWatch:['关注','Watch'], remove:['移除','Remove'],
+  quoteTime:['价格时间 {t}','Price time {t}'], loading:['加载中…','Loading…'], quoteErr:['价格获取失败：{e}','Could not load prices: {e}'], noResults:['没有找到结果','No results'],
+  unsupportedCcy:['暂不支持该币种：{c}','Currency not supported yet: {c}'], noQuote:['还没有价格，请先刷新','No price yet — refresh first'],
+  realNote:['价格来自公开市场数据，可能延迟 15 分钟以上，仅用于虚拟交易与学习。只用虚拟资金，不会真实下单。','Public market data, possibly delayed 15+ min. Virtual money only — no real orders.'],
+  simMarket:['练习市场（虚构资产）','Practice market (made-up assets)'], day:['练习第 {n} 天','Day {n}'], next1:['下一天','Next day'], next21:['下一个月','Next month'],
+  marketNote:['价格为随机生成的虚构资产，不代表任何真实证券。','Randomly generated made-up assets, not real securities.'],
+  placeOrder:['买入 / 卖出（虚拟）','Buy / sell (virtual)'], investAccount:['投资账户','Investment account'], asset:['买什么','What'], side:['买还是卖','Buy or sell'], units:['份数','Units'], execute:['确认','Confirm'],
+  buy:['买入','Buy'], sell:['卖出','Sell'], realTag:['真实价格','Real'], simTag:['练习','Practice'],
+  quote:['单价 {p} · 合计 {t}（账户扣/入 {a}）','Price {p} · Total {t} (account {a})'],
+  qty:['份数','Units'], avgCost:['平均买入价','Avg cost'], value:['现在值','Value'], pnl:['赚了 / 亏了','Gain / loss'], cashBal:['账户里的现金','Cash'],
+  noInvestAcc:['请先在“我的账户”里新建一个投资账户','Create an investment account first'], noHoldings:['还没有投资','No investments yet'],
+  // money
+  projection:['钱生钱：坚持存下去会怎样','Money grows: what steady saving does'], projIntro:['从现在的家庭财富出发，每月存一点，看看多年以后。','Start from today’s family wealth, add a bit each month, and look ahead.'],
+  years:['多少年','Years'], monthlyIn:['每月存入（{c}）','Each month ({c})'], growthRate:['钱生钱速度（每年 %）','Growth per year (%)'], inflation:['物价上涨（每年 %）','Prices rise per year (%)'],
+  nominal:['到时候的金额','Future amount'], real:['相当于今天的钱','In today’s money'], contributed:['自己存进去的','What you put in'],
+  forecastNote:['每月末存入、收益继续生钱；不含税费，不保证收益。','Monthly deposits, growth reinvested; no tax or fees; nothing is guaranteed.'],
+  // me
+  baseCurrency:['显示币种','Display currency'], fxRates:['参考汇率（1 USD = ?）','Reference rates (1 USD = ?)'],
+  fxNote:['汇率仅用于换算显示与跨币种转存，可按需修改。','Used for display and cross-currency moves; edit as needed.'], fxResetBtn:['恢复默认','Reset to default'],
+  quoteSource:['价格数据来源','Price source'], quoteSourceNote:['WonderLegacy 价格服务地址，一般不需要修改。','Address of the WonderLegacy price service. Usually leave as is.'],
+  growthAssume:['计算假设','Assumptions'], growthAssumeNote:['用于“每月需要存多少”的计算。','Used for “how much a month” calculations.'], coffeeLbl:['一杯咖啡的价格（{c}）','Price of a coffee ({c})'],
+  backup:['备份与迁移','Backup'], backupNote:['数据只保存在当前浏览器。换设备或清理浏览器前请先导出。','Data lives only in this browser. Export before switching devices or clearing data.'],
+  exportBtn:['导出 JSON','Export JSON'], importBtn:['导入 JSON','Import JSON'], imported:['导入成功','Imported'], badFile:['文件格式不正确','Invalid file'],
+  danger:['删除数据','Delete data'], dataOwn:['你的家庭数据属于你：随时可以导出，也可以彻底删除。','Your family data is yours: export or delete it any time.'],
+  resetBtn:['清空全部本地数据','Erase all local data'], confirmReset:['确定清空所有数据？此操作不可撤销。','Erase all data? This cannot be undone.'], confirmDel:['确定删除？','Delete?'],
+  aboutTitle:['关于 WonderLegacy 与合规边界','About WonderLegacy & boundaries'],
+  ab1:['我们的目标不是教人变成富人，而是让普通家庭也能像管理家族财富一样，用心管理自己有限的资源：每一块钱都有使命，每一代人都被照顾。','Our goal is not to teach people to get rich, but to help ordinary families manage limited resources with the care of a family office: every dollar has a mission, every generation is looked after.'],
+  ab2:['不托管资金、不执行真实交易：所有金额都是虚拟数字，不连接银行或券商，不会转移任何真实资金。','No custody, no real trading: all amounts are virtual, nothing connects to banks or brokers, no real money moves.'],
+  ab3:['不提供投资、法律或税务建议：模拟、规划和“如果遇到困难”的结果只用于学习与家庭讨论。重要决定请咨询持牌专业人士。','No investment, legal or tax advice: results are for learning and family discussion. Consult licensed professionals for real decisions.'],
+  ab4:['家庭规则不是法律意义上的信托或遗嘱，不具有法律效力。','Family rules are not legal trusts or wills and have no legal effect.'],
+  ab5:['隐私：家庭数据只保存在你的浏览器里，我们的服务器看不到。查询价格时只会发送股票代码，不包含任何个人信息。','Privacy: family data stays in your browser; our servers never see it. Price lookups send only ticker symbols.'],
+  ab6:['我们不设交易排行榜、不强制签到、不用奖励刺激买卖。你的数据属于你：随时可以导出或彻底删除。','No trading leaderboards, no forced check-ins, no rewards for trading. Your data is yours: export or delete it any time.'],
+  roadmap:['产品路线图','Roadmap'], v12:['V1.2 已完成','Done in V1.2'], v13:['V1.3 已完成','Done in V1.3'], v14:['V1.4 已完成','Done in V1.4'], todo:['待开发','Planned'],
+  rmTree:['家庭树与家庭成员','Family tree & members'], rmDna:['家庭规则（Family DNA）','Family rules (Family DNA)'], rmLegacy:['100 年跨代财富模拟','100-year multi-generation simulation'],
+  rmStress:['如果遇到困难（压力测试）','Hard-times check (stress test)'], rmSimple:['三种模式与生活化界面','Three modes & plain-language interface'], rmCcy:['多币种支持','Multi-currency'], rmQuotes:['真实价格虚拟交易','Real prices, virtual trading'],
+  rmMission:['家庭使命、故事、信件与愿望','Mission, stories, letters & wishes'], rmAuto:['每月自动存钱、自动投资、股息再投资','Auto-save, auto-invest, dividend reinvestment'], rmDaily:['每日小知识、今日省钱、家庭报告','Daily tips, saved-today, family reports'],
+  rmAI:['AI 家庭财富助手','AI family wealth assistant'], rmCloud:['多成员云端协作','Multi-member cloud collaboration'], rmPartner:['正式信托机构合作','Partnerships with trust institutions'],
+  // errors
+  errPositive:['请输入大于 0 的金额','Enter an amount above 0'], errQty:['请输入正数，最多两位小数','Positive quantity, up to two decimals'],
+  errInsufficient:['钱不够：{a}','Not enough money: {a}'], errHoldings:['持有的份数不够','Not enough units'],
+  errSame:['两边不能是同一个账户','From and to must differ'], errName:['请输入名称','Enter a name'], errNeedAcc:['请先建立账户','Create an account first'],
+  errOwnerHas:['这位成员名下还有账户，请先改到其他成员名下','This member still owns accounts; reassign them first'], errLastMember:['至少保留一位成员','Keep at least one member'],
+  errHasTx:['该账户已有记录，只能归档','Account has entries; archive it instead'], errDelBreaks:['删除后会导致余额为负，无法删除','Deleting would make a balance negative'],
+  errYear:['年份不合理','Invalid year'], errLoop:['亲属关系不能形成循环','Relationships cannot form a loop'], errTitle:['请填写标题和内容','Add a title and text'],
+  saved:['已保存','Saved'], recorded:['已记下','Saved'], migrated:['已自动升级你的数据到新版','Your data was upgraded automatically'],
+  footer:['教育与规划用途。目标、家庭规则和模拟都使用虚拟数字，不是法律意义上的信托、529 账户或慈善基金，也不构成投资、法律或税务建议。请勿输入银行账号、证件号等敏感信息。','For education and planning. Goals, family rules and simulations use virtual numbers; they are not legal trusts, 529 accounts or charities, nor investment, legal or tax advice. Do not enter account or ID numbers.']
+};
+// 每日小知识（生活化、中立）
+const TIPS = [
+  ['钱生钱：如果每年增长 5%，大约 14 年钱会翻一倍（用 72 除以增长速度估算）。','Money grows: at 5% a year, money roughly doubles in about 14 years (divide 72 by the rate).'],
+  ['先给目标存钱，再花剩下的钱，比“月底剩多少存多少”更容易坚持。','Save for goals first, spend what’s left — easier than saving whatever remains at month’s end.'],
+  ['随时可以用的钱，常见建议是够 3–6 个月家庭开销。','A common guideline: keep 3–6 months of spending in money you can use any time.'],
+  ['每天省下 5 美元，一年就是 1,825 美元。','Saving $5 a day adds up to $1,825 a year.'],
+  ['不要把所有鸡蛋放在一个篮子里：分散在不同地方，起伏会小一些。','Don’t put all your eggs in one basket: spreading money out makes swings smaller.'],
+  ['物价每年都在上涨。今天的 100 元，20 年后可能只能买到今天 60 元左右的东西。','Prices rise every year: $100 today may buy only about $60 of today’s goods in 20 years.'],
+  ['市场短期会涨会跌，长期坚持往往比挑时机更重要。','Markets go up and down in the short term; staying the course usually matters more than timing.'],
+  ['给每一笔钱起个名字，比如“孩子上大学”，会让存钱更有动力。','Give money a name — like “college” — and saving feels more meaningful.'],
+  ['借钱的利息也会“钱生钱”，只是方向相反。先还高利息的欠款。','Debt interest compounds too — against you. Pay off high-interest debt first.'],
+  ['保险的作用是：万一出事，不至于失去已经拥有的一切。','Insurance is there so one bad event doesn’t take away everything you have.'],
+  ['和家人一起谈钱，不是为了算计，而是为了彼此照顾。','Talking about money as a family is about caring for each other, not counting.'],
+  ['基金就像一个大篮子，里面装了很多公司的股票或债券。','A fund is like a big basket holding many companies’ stocks or bonds.'],
+  ['每月固定存一点，比偶尔存一大笔更容易坚持。','Saving a little every month is easier to keep up than an occasional big sum.'],
+  ['孩子越早开始存教育金，每月需要存的就越少，因为钱有更长时间生钱。','Start a child’s fund early: more time to grow means smaller monthly amounts.'],
+  ['写下家庭的愿望和理念，比留下多少钱同样重要。','Writing down your family’s wishes and values matters as much as the money you leave.'],
+  ['费用看起来很小，但长期会吃掉不少收益。选择时留意每年要付多少费用。','Small fees add up over the years. Check how much you pay each year.'],
+  ['股息是公司把赚到的一部分钱分给持有股票的人。','A dividend is part of a company’s profit shared with its shareholders.'],
+  ['债券就像借钱给政府或公司，到期收回本金，中间拿利息。','A bond is like lending money to a government or company and getting interest back.'],
+  ['不确定的投资，先用虚拟资金练习，弄明白再说。','Not sure about an investment? Practice with virtual money first.'],
+  ['慈善不一定要很多钱：每年拿出一点点，坚持下去就是家庭的传统。','Giving doesn’t need to be big: a little each year can become a family tradition.'],
+  ['“如果遇到困难”比“能赚多少”更值得先想清楚。','Thinking through “what if hard times come” is worth doing before “how much can I earn”.']
+];
+const L = {
+  es:{home:'Inicio',goals:'Mis metas',ledger:'Ingresos y gastos',memory:'Recuerdos',me:'Yo',invest:'Mis inversiones',money:'El dinero crece',stress:'Si llegan tiempos difíciles',tree:'Árbol familiar',dna:'Reglas familiares',legacy:'Legado',myWealth:'Patrimonio familiar',save:'Guardar',cancel:'Cancelar',add:'Añadir',m_simple:'Simple',m_invest:'Invertir',m_family:'Familia'},
+  fr:{home:'Accueil',goals:'Mes objectifs',ledger:'Entrées et sorties',memory:'Souvenirs',me:'Moi',invest:'Mes placements',money:'L’argent grandit',stress:'En cas de coup dur',tree:'Arbre familial',dna:'Règles familiales',legacy:'Héritage',myWealth:'Patrimoine familial',save:'Enregistrer',cancel:'Annuler',add:'Ajouter',m_simple:'Simple',m_invest:'Investir',m_family:'Famille'},
+  de:{home:'Start',goals:'Meine Ziele',ledger:'Ein- & Ausgaben',memory:'Erinnerungen',me:'Ich',invest:'Meine Anlagen',money:'Geld wächst',stress:'Wenn es schwer wird',tree:'Stammbaum',dna:'Familienregeln',legacy:'Erbe',myWealth:'Familienvermögen',save:'Speichern',cancel:'Abbrechen',add:'Hinzufügen',m_simple:'Einfach',m_invest:'Anlegen',m_family:'Familie'},
+  pt:{home:'Início',goals:'Minhas metas',ledger:'Entradas e saídas',memory:'Memórias',me:'Eu',invest:'Meus investimentos',money:'Dinheiro cresce',stress:'Se vierem tempos difíceis',tree:'Árvore familiar',dna:'Regras da família',legacy:'Legado',myWealth:'Patrimônio familiar',save:'Salvar',cancel:'Cancelar',add:'Adicionar',m_simple:'Simples',m_invest:'Investir',m_family:'Família'},
+  ja:{home:'ホーム',goals:'目標',ledger:'収支',memory:'家族の記憶',me:'マイ',invest:'投資',money:'お金が育つ',stress:'もしもの時',tree:'家系図',dna:'家族のルール',legacy:'子孫に残す',myWealth:'家族の資産',save:'保存',cancel:'キャンセル',add:'追加',m_simple:'かんたん',m_invest:'投資',m_family:'家族'},
+  ko:{home:'홈',goals:'나의 목표',ledger:'수입·지출',memory:'가족의 기억',me:'나',invest:'나의 투자',money:'돈이 자라요',stress:'어려운 때가 오면',tree:'가계도',dna:'가족 규칙',legacy:'후손에게 남기기',myWealth:'가족 자산',save:'저장',cancel:'취소',add:'추가',m_simple:'간단',m_invest:'투자',m_family:'가족'},
+  ar:{home:'الرئيسية',goals:'أهدافي',ledger:'الدخل والمصروف',memory:'ذكريات العائلة',me:'أنا',invest:'استثماراتي',money:'المال ينمو',stress:'إذا جاءت الأوقات الصعبة',tree:'شجرة العائلة',dna:'قواعد العائلة',legacy:'الإرث',myWealth:'ثروة العائلة',save:'حفظ',cancel:'إلغاء',add:'إضافة',m_simple:'بسيط',m_invest:'استثمار',m_family:'عائلة'},
+  hi:{home:'होम',goals:'मेरे लक्ष्य',ledger:'आय-व्यय',memory:'परिवार की यादें',me:'मैं',invest:'मेरे निवेश',money:'पैसा बढ़ता है',stress:'मुश्किल समय में',tree:'वंश वृक्ष',dna:'परिवार के नियम',legacy:'विरासत',myWealth:'परिवार की संपत्ति',save:'सहेजें',cancel:'रद्द करें',add:'जोड़ें',m_simple:'सरल',m_invest:'निवेश',m_family:'परिवार'}
+};
+// 上线语言：中文、英文（完整词条）。其余语言的部分词条保留在 L 中，待完整翻译与母语审校后再开放。
+const LIVE_LANGS=['zh-CN','en'];
+let lang = localStorage.getItem(LANG_KEY) || 'zh-CN'; if(!LIVE_LANGS.includes(lang)) lang='en';
+function T(k, vars){
+  const e = I[k]; let s;
+  if(!e) s = k; else if(lang==='zh-CN') s = e[0]; else s = (L[lang] && L[lang][k]) || e[1];
+  if(vars) for(const [a,b] of Object.entries(vars)) s = s.split('{'+a+'}').join(b);
+  return s;
+}
+
+/* ---------------------------- helpers ---------------------------- */
+const uid = () => Math.random().toString(36).slice(2,10) + Date.now().toString(36).slice(-4);
+const r2 = n => Math.round((n + Number.EPSILON) * 100) / 100;
+const pad2 = n => String(n).padStart(2,'0');
+const today = () => { const d=new Date(); return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate()); };
+const thisMonth = () => today().slice(0,7);
+const YEAR = new Date().getFullYear();
+const num = (v, d=0) => { const n=Number(v); return Number.isFinite(n)?n:d; };
+const clamp = (v,a,b) => Math.min(b,Math.max(a,v));
+const nextMonth = m => { let [y,mo]=m.split('-').map(Number); mo++; if(mo>12){mo=1;y++;} return y+'-'+pad2(mo); };
+const prevMonth = m => { let [y,mo]=m.split('-').map(Number); mo--; if(mo<1){mo=12;y--;} return y+'-'+pad2(mo); };
+function money(n, ccy, compact, whole){
+  ccy = ccy || state.base;
+  if(state && state.ui && state.ui.hide && maskOn) return '••••';
+  try{ return Number(n).toLocaleString(lang,{style:'currency',currency:ccy,...(compact?{notation:'compact',maximumFractionDigits:1}:{}),...(whole?{maximumFractionDigits:0,minimumFractionDigits:0}:{})}); }catch{ return ccy+' '+Number(n).toFixed(2); }
+}
+let maskOn=false; // 只在首页金额上启用隐藏
+function h(tag, attrs, ...kids){
+  const el = document.createElement(tag);
+  if(attrs) for(const [k,v] of Object.entries(attrs)){
+    if(v==null || v===false) continue;
+    if(k==='class') el.className=v; else if(k==='style') el.style.cssText=v;
+    else if(k.startsWith('on')) el[k]=v; else if(k==='value') el.value=v; else if(k==='checked') el.checked=!!v; else el.setAttribute(k,v);
+  }
+  for(const c of kids.flat(Infinity)) if(c!=null && c!==false) el.append(c instanceof Node ? c : String(c));
+  return el;
+}
+function opts(el, items, keep=true){
+  const old = el.value;
+  el.replaceChildren(...items.map(([v,l]) => new Option(l, v)));
+  if(keep && items.some(x => x[0]===old)) el.value = old;
+}
+function setMsg(id, text, ok){ const el=$(id); if(!el) return; el.textContent=text||''; el.classList.toggle('ok', !!ok); }
+function sentence(tpl, inputs){ return tpl.split(/(\{[abc]\})/).map(p=>{const m=p.match(/^\{([abc])\}$/); return m?inputs[m[1]]:p;}); }
+const field = (label, input) => h('div',null,h('label',null,label),input);
+
+/* ---------------------------- state ---------------------------- */
+function freshMarket(){ const prices={}, hist={}; for(const k of Object.keys(SIM_ASSETS)){ prices[k]=100; hist[k]=[100]; } return {day:0, prices, hist}; }
+function freshDna(){
+  return {fund:100000, buckets:DNA_DEFAULT.map(([key,pct])=>({id:uid(),key,name:'',pct})),
+    rules:{edu:{on:true,a:18,b:25000,c:4},med:{on:true,a:20000,b:1},care:{on:true,a:12000,b:10},give:{on:true,a:10},contrib:{on:true,a:2000,b:30}},
+    mission:'', values:[], stories:[]};
+}
+function freshSim(){ return {start:'dna',custom:100000,years:100,ret:6,vol:14,infl:2.5,gap:30,kids:1.8,g1:'',g1Birth:'',contrib:1200,contribYears:20}; }
+function freshStress(){ return {mode:'custom',assets:100000,stock:60,monthly:3000,items:[{id:'market',on:false,p:30},{id:'job',on:false,p:6},{id:'parents',on:false,p:15000},{id:'college',on:false,p:25000},{id:'repair',on:false,p:10000},{id:'car',on:false,p:8000}]}; }
+function fresh(){
+  const me = uid();
+  const s = {version:4, base:'USD', fx:{...FX_DEFAULT}, members:[{id:me,name:'',role:'self',birth:'',parents:[],spouse:'',wish:''}], accounts:[], tx:[], market:freshMarket(),
+    dna:freshDna(), sim:freshSim(), stress:freshStress(), quotes:{}, watch:['VOO','AAPL','0700.HK','600519.SS'], quoteApi:QUOTE_API_DEFAULT,
+    plans:[], letters:[], wishes:[], drip:true, divDone:{}, planRate:5, coffee:5, ui:{tab:'home',mode:'simple',hide:false,report:'year'}};
+  s.accounts.push({id:uid(),name:'',type:'bank',ccy:'USD',owner:me,created:today()});
+  s.accounts.push({id:uid(),name:'',type:'invest',ccy:'USD',owner:me,created:today()});
+  return s;
+}
+function migrateV1(v1){
+  const s = fresh(); s.accounts=[]; const me=s.members[0].id, d=today();
+  const cash={id:uid(),name:'',type:'cash',ccy:'USD',owner:me,created:d}; s.accounts.push(cash);
+  if(v1.cash>0) s.tx.push({id:uid(),seq:1,date:d,type:'opening',acc:cash.id,amt:r2(v1.cash),note:'V1.1'});
+  for(const p of ['education','parents','legacy','giving']){
+    const a={id:uid(),name:'',type:'goal',ccy:'USD',owner:me,purpose:p,benef:'',target:0,year:'',created:d}; s.accounts.push(a);
+    const v=v1.funds && Number(v1.funds[p]); if(v>0) s.tx.push({id:uid(),seq:s.tx.length+1,date:d,type:'opening',acc:a.id,amt:r2(v),note:'V1.1'});
+  }
+  const inv={id:uid(),name:'',type:'invest',ccy:'USD',owner:me,created:d}; s.accounts.push(inv);
+  if(v1.prices) for(const k of ['INDEX','BOND','GROWTH']) if(Number.isFinite(v1.prices[k])){ s.market.prices[k]=v1.prices[k]; s.market.hist[k]=[v1.prices[k]]; }
+  s.market.day = v1.day||0;
+  if(v1.positions) for(const [k,q] of Object.entries(v1.positions)) if(q>0 && SIM_ASSETS[k]){
+    const p=s.market.prices[k]; s.tx.push({id:uid(),seq:s.tx.length+1,date:d,type:'buy',acc:inv.id,asset:k,qty:q,price:p,amt:r2(q*p),noCash:true,note:'V1.1'});
+  }
+  return s;
+}
+let state, upgraded=false;
+function load(){
+  try{ const raw=localStorage.getItem(KEY); if(raw){ const s=JSON.parse(raw); if(valid(s)){ if(s.version<4) upgraded=true; return normalize(s); } } }catch{}
+  try{ const old=JSON.parse(localStorage.getItem(OLD_KEY)); if(old && typeof old==='object' && 'cash' in old){ upgraded=true; return migrateV1(old); } }catch{}
+  return fresh();
+}
+function valid(s){ return s && [2,3,4].includes(s.version) && Array.isArray(s.members) && Array.isArray(s.accounts) && Array.isArray(s.tx) && s.members.length>0; }
+function normalize(s){
+  const oldVersion=s.version;
+  s.version=4;
+  s.fx = {...FX_DEFAULT, ...(s.fx||{})};
+  if(!CURRENCIES.includes(s.base)) s.base='USD';
+  s.market = s.market||freshMarket(); s.market.prices=s.market.prices||{}; s.market.hist=s.market.hist||{};
+  for(const k of Object.keys(SIM_ASSETS)){ if(!Number.isFinite(s.market.prices[k])) s.market.prices[k]=100; if(!Array.isArray(s.market.hist[k])) s.market.hist[k]=[s.market.prices[k]]; }
+  for(const m of s.members){ m.parents=Array.isArray(m.parents)?m.parents:[]; m.spouse=m.spouse||''; m.wish=m.wish||''; }
+  const firstDate=s.tx.reduce((a,t)=>t.date<a?t.date:a,today());
+  for(const a of s.accounts) if(!a.created) a.created=firstDate;
+  const d=freshDna(); s.dna={...d,...(s.dna||{})}; s.dna.rules={...d.rules,...(s.dna.rules||{})};
+  for(const k of Object.keys(d.rules)) s.dna.rules[k]={...d.rules[k],...s.dna.rules[k]};
+  if(!Array.isArray(s.dna.buckets)) s.dna.buckets=d.buckets; if(!Array.isArray(s.dna.values)) s.dna.values=[]; if(!Array.isArray(s.dna.stories)) s.dna.stories=[];
+  for(const st of s.dna.stories) st.kind=st.kind||'story';
+  s.sim={...freshSim(),...(s.sim||{})};
+  const st=freshStress(); s.stress={...st,...(s.stress||{})}; if(!Array.isArray(s.stress.items)) s.stress.items=st.items;
+  s.quotes=s.quotes&&typeof s.quotes==='object'?s.quotes:{};
+  s.watch=Array.isArray(s.watch)?s.watch:['VOO','AAPL'];
+  s.quoteApi=s.quoteApi||QUOTE_API_DEFAULT;
+  for(const k of ['plans','letters','wishes']) if(!Array.isArray(s[k])) s[k]=[];
+  if(typeof s.drip!=='boolean') s.drip=true; if(!s.divDone||typeof s.divDone!=='object') s.divDone={};
+  s.planRate=num(s.planRate,5); s.coffee=num(s.coffee,5);
+  s.ui = s.ui||{};
+  // 老用户已经在用高级功能，升级后默认进入家族模式
+  if(!MODES.includes(s.ui.mode)) s.ui.mode = oldVersion<4 ? 'family' : 'simple';
+  if(!s.ui.report) s.ui.report='year';
+  const map={overview:'home',plan:'money',settings:'me'}; if(map[s.ui.tab]) s.ui.tab=map[s.ui.tab];
+  return s;
+}
+const save = () => { try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch{} };
+
+/* ---------------------------- ledger engine ---------------------------- */
+const fx = (amt, from, to) => from===to ? amt : amt / (state.fx[from]||1) * (state.fx[to]||1);
+const acc = id => state.accounts.find(a => a.id===id);
+const mem = id => state.members.find(m => m.id===id);
+const nextSeq = () => state.tx.reduce((a,t)=>Math.max(a,t.seq||0),0)+1;
+const isSim = k => !!SIM_ASSETS[k];
+const assetCcy = k => isSim(k) ? SIM_ASSETS[k].ccy : (state.quotes[k]?.ccy || 'USD');
+function assetPrice(k){ return isSim(k) ? state.market.prices[k] : state.quotes[k]?.price; }
+function assetPrev(k){ if(isSim(k)){ const hs=state.market.hist[k]; return hs.length>1?hs.at(-2):hs[0]; } return state.quotes[k]?.prev; }
+function sortedTx(){ return [...state.tx].sort((a,b)=> a.date<b.date?-1:a.date>b.date?1:(a.seq||0)-(b.seq||0)); }
+const isFuture = t => t.date > today();
+function postedTx(){ const d=today(); return sortedTx().filter(t=>t.date<=d); }
+// 校验：今天的余额，以及把未来记录全部算进去之后的余额，都不能为负
+function violation(){ return firstViolation(compute()) || firstViolation(compute(sortedTx())); }
+function compute(txs){
+  const bal={}, pos={};
+  for(const a of state.accounts){ bal[a.id]=0; pos[a.id]={}; }
+  for(const t of (txs||postedTx())){
+    if(!(t.acc in bal)) continue;
+    switch(t.type){
+      case 'opening': case 'income': bal[t.acc]+=t.amt; break;
+      case 'expense': bal[t.acc]-=t.amt; break;
+      case 'transfer': bal[t.acc]-=t.amt; if(t.to in bal) bal[t.to]+=t.toAmt; break;
+      case 'buy': { if(!t.noCash) bal[t.acc]-=t.amt; const p=pos[t.acc][t.asset]||(pos[t.acc][t.asset]={qty:0,cost:0}); p.qty+=t.qty; p.cost+=t.amt; break; }
+      case 'sell': { bal[t.acc]+=t.amt; const p=pos[t.acc][t.asset]||(pos[t.acc][t.asset]={qty:0,cost:0}); const avg=p.qty>0?p.cost/p.qty:0; p.qty-=t.qty; p.cost-=avg*t.qty; if(Math.abs(p.qty)<1e-9){p.qty=0;p.cost=0;} break; }
+    }
+  }
+  for(const k in bal) bal[k]=r2(bal[k]);
+  return {bal,pos};
+}
+function posValue(a, k, p){ const pr=assetPrice(k); return Number.isFinite(pr) ? fx(p.qty*pr, assetCcy(k), a.ccy) : p.cost; }
+function accValue(a, c){ let v=c.bal[a.id]||0; for(const [k,p] of Object.entries(c.pos[a.id]||{})) if(p.qty>0) v+=posValue(a,k,p); return v; }
+function firstViolation(c){
+  for(const a of state.accounts){
+    if(a.type!=='liability' && c.bal[a.id] < -0.005) return a;
+    for(const p of Object.values(c.pos[a.id]||{})) if(p.qty < -1e-9) return a;
+  }
+  return null;
+}
+function tryAdd(t){ t.id=uid(); t.seq=nextSeq(); state.tx.push(t); const bad=violation(); if(bad){ state.tx.pop(); return bad; } save(); return null; }
+function tryAddMany(list){
+  const n=state.tx.length; let s=nextSeq();
+  for(const t of list){ t.id=uid(); t.seq=s++; state.tx.push(t); }
+  const bad=violation(); if(bad){ state.tx.length=n; return bad; }
+  save(); return null;
+}
+
+/* ---------------------------- naming ---------------------------- */
+const memberName = m => m ? (m.name || (m.role==='self'?T('me_'):T('r_'+m.role))) : T('none');
+const bucketName = b => b.key==='custom' ? (b.name||T('p_custom')) : T('p_'+b.key);
+function accName(a){
+  if(!a) return '—';
+  if(a.name) return a.name;
+  const base = a.type==='goal' ? T('p_'+(a.purpose||'custom')) : a.type==='bank'||a.type==='cash' ? T('hLiquid') : T('a_'+a.type);
+  const o=mem(a.owner); const self=o && o.role==='self';
+  return base + (self||!o ? '' : ' · '+memberName(o)) + (a.ccy!==state.base?' ('+a.ccy+')':'');
+}
+const catName = c => c ? T('c_'+c) : '';
+const ageOf = m => m && m.birth ? YEAR - m.birth : null;
+const selfMember = () => state.members.find(m=>m.role==='self') || state.members[0];
+const goalsList = () => state.accounts.filter(a=>a.type==='goal'&&!a.archived);
+const liquidAcc = () => state.accounts.find(a=>(a.type==='bank'||a.type==='cash')&&!a.archived&&a.ccy===state.base) || state.accounts.find(a=>(a.type==='bank'||a.type==='cash')&&!a.archived);
+function ensureLiquid(){ let a=liquidAcc(); if(!a){ a={id:uid(),name:'',type:'bank',ccy:state.base,owner:selfMember().id,created:today()}; state.accounts.push(a); } return a; }
+function ensureInvest(){ let a=state.accounts.find(a=>a.type==='invest'&&!a.archived); if(!a){ a={id:uid(),name:'',type:'invest',ccy:state.base,owner:selfMember().id,created:today()}; state.accounts.push(a); } return a; }
+
+/* ---------------------------- goal math ---------------------------- */
+// 按月存入、名义月利率 = 年率/12
+function monthlyNeed(target, current, months, ratePct){
+  const i=(ratePct/100)/12, n=Math.max(1,Math.round(months));
+  if(current>=target) return 0;
+  if(i===0) return (target-current)/n;
+  const g=Math.pow(1+i,n); return Math.max(0,(target-current*g)*i/(g-1));
+}
+function goalNeed(a,c){
+  if(!(a.target>0)) return null;
+  const cm=new Date().getMonth()+1, cur=accValue(a,c), months=a.year?Math.max(1,(a.year-YEAR)*12+((a.month||cm)-cm)):12;
+  const m=monthlyNeed(a.target,cur,months,state.planRate);
+  return {cur,m,d:m*12/365,pct:Math.min(100,cur/a.target*100)};
+}
+
+/* ---------------------------- plans (auto-save / auto-invest) ---------------------------- */
+function execPlan(p, date){
+  const to=acc(p.to); if(!to) return 'gone';
+  if(p.kind==='invest'){
+    const a=to, k=p.asset, pr=assetPrice(k), ac=assetCcy(k);
+    if(!Number.isFinite(pr)||!(ac in state.fx)) return 'noprice';
+    const per=fx(pr,ac,a.ccy), qty=Math.floor(p.amt/per*100)/100;
+    if(qty<=0) return 'small';
+    const bad=tryAdd({type:'buy',date,acc:a.id,asset:k,qty,price:pr,amt:r2(qty*per),mem:a.owner,real:!isSim(k),note:T('autoInvestTitle')});
+    return bad?'nocash':'ok';
+  }
+  if(p.from){
+    const f=acc(p.from); if(!f) return 'gone';
+    const toAmt=r2(fx(p.amt,f.ccy,to.ccy));
+    return tryAdd({type:'transfer',date,acc:f.id,to:to.id,amt:p.amt,toAmt,rate:+(toAmt/p.amt).toFixed(6),note:T('autoSaveTitle')})?'nocash':'ok';
+  }
+  return tryAdd({type:'income',date,acc:to.id,amt:r2(fx(p.amt,state.base,to.ccy)),cat:'autoSave',note:T('autoSaveTitle')})?'fail':'ok';
+}
+function runPlans(){
+  const cm=thisMonth(), d=new Date().getDate(); let ran=0;
+  for(const p of state.plans){
+    if(p.paused) continue;
+    let m=nextMonth(p.last), guard=0;
+    while((m<cm || (m===cm && d>=p.day)) && guard++<24){
+      p.result=execPlan(p, m+'-'+pad2(Math.min(p.day,28))); p.last=m; m=nextMonth(m); ran++;
+    }
+  }
+  if(ran) save(); return ran;
+}
+function addPlan(p){ const d=new Date().getDate(); p.id=uid(); p.day=clamp(Math.round(num(p.day,Math.min(d,28))),1,28); p.last = d>=p.day ? thisMonth() : prevMonth(thisMonth()); state.plans.push(p); save(); }
+
+/* ---------------------------- tabs & modes ---------------------------- */
+const visibleTabs = () => MODE_TABS[state.ui.mode]||MODE_TABS.simple;
+function showTab(tab){
+  state.ui.tab=tab; save();
+  document.querySelectorAll('[data-tab]').forEach(el=>el.classList.toggle('hide', el.dataset.tab!==tab));
+  renderTabs(); render(); window.scrollTo({top:0});
+  if(tab==='invest') autoRefreshQuotes();
+}
+function renderTabs(){
+  const v=visibleTabs(); const cur=state.ui.tab;
+  $('tabs').replaceChildren(...v.map(k=>h('button',{class:cur===k?'on':'',onclick:()=>showTab(k)},T(k))), ...(v.includes(cur)?[]:[h('button',{class:'on'},T(cur))]));
+}
+function setMode(m){ state.ui.mode=m; if(!visibleTabs().includes(state.ui.tab) && !['report','accounts'].includes(state.ui.tab)) state.ui.tab='home'; save(); renderTabs(); showTab(state.ui.tab); }
+
+/* ---------------------------- render ---------------------------- */
+function render(){
+  document.documentElement.lang=lang; document.documentElement.dir = lang==='ar'?'rtl':'ltr';
+  $('lang').value=lang;
+  document.querySelectorAll('[data-t]').forEach(el=>el.textContent=T(el.dataset.t));
+  document.querySelectorAll('[data-tp]').forEach(el=>el.placeholder=T(el.dataset.tp));
+  document.querySelectorAll('[data-pro]').forEach(el=>el.textContent=T(el.dataset.pro));
+  const c=compute(), tab=state.ui.tab;
+  const R={home:renderHome,goals:renderGoals,report:renderReport,memory:renderMemory,tree:renderTree,dna:renderDna,legacy:renderLegacy,stress:renderStress,accounts:renderAccounts,ledger:renderLedger,invest:renderInvest,money:renderMoney,me:renderMe}[tab];
+  (R||renderHome)(c);
+}
+function totals(c){
+  const t={net:0,liquid:0,invest:0,goal:0,liab:0,byType:{},byCcy:{}};
+  for(const a of state.accounts){
+    const vLocal=accValue(a,c), v=fx(vLocal,a.ccy,state.base);
+    t.net+=v;
+    if(a.type==='cash'||a.type==='bank') t.liquid+=v; else if(a.type==='invest') t.invest+=v; else if(a.type==='goal') t.goal+=v; else if(a.type==='liability') t.liab+=v;
+    t.byCcy[a.ccy]=(t.byCcy[a.ccy]||0)+vLocal;
+  }
+  return t;
+}
+function todayChange(c){
+  let v=0;
+  for(const a of state.accounts) for(const [k,p] of Object.entries(c.pos[a.id]||{})){ if(p.qty<=0) continue; const pr=assetPrice(k), pv=assetPrev(k); if(Number.isFinite(pr)&&Number.isFinite(pv)) v+=fx(p.qty*(pr-pv),assetCcy(k),state.base); }
+  return v;
+}
+function hasPositions(c){ return state.accounts.some(a=>Object.values(c.pos[a.id]||{}).some(p=>p.qty>0)); }
+function barList(items){
+  const pos=items.filter(x=>x[1]>0), sum=pos.reduce((a,x)=>a+x[1],0);
+  if(!items.length) return h('p',{class:'muted'},T('noEntries'));
+  return h('div',null,
+    sum>0 ? h('div',{class:'bar'},pos.map(x=>h('span',{style:`width:${x[1]/sum*100}%;background:${x[2]}`}))) : null,
+    h('div',{style:'margin-top:8px'}, items.map(x=>h('div',{class:'row'},h('div',{class:'l'},h('i',{class:'dot',style:'background:'+x[2]}),x[0]),h('div',{class:'r'+(x[1]<0?' neg':'')},x[3]||money(x[1]), sum>0&&x[1]>0?h('small',null,' · '+Math.round(x[1]/sum*100)+'%'):null)))));
+}
+// 时间段内为目标存下的钱（流入目标账户）
+function periodStats(from, to){
+  let saved=0, inc=0, exp=0, giveIn=0;
+  for(const t of state.tx){
+    if(t.date<from||t.date>to||isFuture(t)) continue;
+    const a=acc(t.acc); if(!a) continue;
+    if(t.type==='income'&&a.type!=='goal'&&t.cat!=='investIncome') inc+=fx(t.amt,a.ccy,state.base);
+    if(t.type==='expense') exp+=fx(t.amt,a.ccy,state.base);
+    let inGoal=0, g=null;
+    if((t.type==='income'||t.type==='opening')&&a.type==='goal'){ inGoal=fx(t.amt,a.ccy,state.base); g=a; }
+    if(t.type==='transfer'){ const b=acc(t.to); if(b&&b.type==='goal'&&a.type!=='goal'){ inGoal=fx(t.toAmt,b.ccy,state.base); g=b; } }
+    saved+=inGoal; if(g&&g.purpose==='giving') giveIn+=inGoal;
+  }
+  return {saved,inc,exp,giveIn};
+}
+function weekStart(){ const d=new Date(); const day=(d.getDay()+6)%7; d.setDate(d.getDate()-day); return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate()); }
+
+/* ---------- home ---------- */
+function renderHome(c){
+  const t=totals(c);
+  $('modeSeg').replaceChildren(...MODES.map(m=>h('button',{class:state.ui.mode===m?'on':'',onclick:()=>setMode(m)},T('m_'+m))));
+  $('modeDesc').textContent=T('md_'+state.ui.mode);
+  $('heroMission').replaceChildren(state.dna.mission?h('div',{class:'mission'},state.dna.mission):'');
+  maskOn=true;
+  $('eye').textContent=state.ui.hide?'🙈':'👁';
+  $('netWorth').textContent=money(t.net);
+  const tiles=[['hLiquid',t.liquid],['hGoals',t.goal]];
+  if(state.ui.mode!=='simple'||t.invest) tiles.push(['hInvest',t.invest]);
+  if(hasPositions(c)) { const ch=todayChange(c); tiles.push(['hToday',ch,true]); }
+  if(t.liab) tiles.push(['hDebt',t.liab]);
+  $('heroTiles').replaceChildren(...tiles.map(([k,v,sign])=>h('div',{class:'tile'},h('small',null,T(k)),h('b',null,(sign&&v>0&&!state.ui.hide?'+':'')+money(v)))));
+  maskOn=false;
+  $('quickStart').classList.toggle('hide', state.tx.length>0);
+  // 宫格
+  const apps=[
+    ['💰','a_add',()=>dlgAddMoney()],
+    ['🎓','t_education',()=>dlgWizard('education')],
+    ['👵','t_parents',()=>dlgWizard('parents')],
+    ['🛟','t_emergency',()=>dlgWizard('emergency')],
+    ['📅','a_auto',()=>showTab('goals')],
+    ['☕','a_daily',()=>dlgDaily()],
+    ['📊','a_report',()=>showTab('report')],
+    ['💌','a_letter',()=>showTab('memory')],
+    ['✍️','a_record',()=>showTab('ledger')],
+    ['🎯','a_more',()=>showTab('goals')]
+  ];
+  if(state.ui.mode!=='simple') apps.push(['📈','invest',()=>showTab('invest')],['🌱','money',()=>showTab('money')],['⛈️','stress',()=>showTab('stress')]);
+  if(state.ui.mode==='family') apps.push(['🌳','tree',()=>showTab('tree')],['🧬','dna',()=>showTab('dna')],['🕰️','legacy',()=>showTab('legacy')]);
+  $('apps').replaceChildren(...apps.map(([ic,k,fn])=>h('button',{class:'app',onclick:fn},h('i',null,ic),T(k))));
+  // 今天
+  const doy=Math.floor((Date.now()-new Date(YEAR,0,0))/864e5), tip=TIPS[doy%TIPS.length];
+  const ms=periodStats(thisMonth()+'-01','9999'), dailyM=state.tx.filter(x=>x.cat==='dailySave'&&x.date.startsWith(thisMonth())).reduce((s,x)=>{const a=acc(x.acc);return s+(a?fx(x.amt,a.ccy,state.base):0);},0);
+  const box=[h('div',{class:'row'},h('div',{class:'l'},h('small',null,'💡 '+T('tipTitle')),h('div',null,lang==='zh-CN'?tip[0]:tip[1])))];
+  const fut=state.tx.filter(isFuture);
+  if(fut.length){ const nx=fut.reduce((a,t)=>t.date<a?t.date:a,'9999'); box.push(h('div',{class:'row'},h('div',{class:'l'},'📅 '+T('futureNote',{n:fut.length,d:nx})),h('div',{class:'r'},h('button',{class:'alt mini',onclick:()=>showTab('ledger')},T('ledger'))))); }
+  box.push(h('div',{class:'row'},h('div',{class:'l'},T('dailyAsk'),dailyM>0?h('div',null,h('small',{class:'ok'},T('dailyMonth',{a:money(dailyM),n:Math.floor(dailyM/fx(state.coffee,'USD',state.base))}))):null),h('div',{class:'r'},h('button',{class:'alt mini',onclick:()=>dlgDaily()},'☕ '+T('dailyBtn')))));
+  if(hasPositions(c)){ const ch=todayChange(c); box.push(h('div',{class:'row'},h('div',{class:'l'},T('todayInv',{a:(ch>0?'+':'')+money(ch)}),h('div',null,h('small',null,T('todayInvNote')))))); }
+  $('todayBox').replaceChildren(...box);
+  // 目标
+  const gs=goalsList();
+  $('homeGoals').replaceChildren(...(gs.length?gs.slice(0,4).map(a=>goalCard(a,c,true)):[h('p',{class:'muted'},T('noGoalsYet'))]));
+  // 钱在哪里
+  const types=[['hLiquid',t.liquid,'#3d7fb5'],['hGoals',t.goal,'#23654f'],['hInvest',t.invest,'#c9962b']];
+  if(t.liab) types.push(['hDebt',t.liab,'#b03a24']);
+  const ccyRows=Object.keys(t.byCcy).length>1?Object.entries(t.byCcy).map(([ccy,v])=>h('small',{class:'chip gray'},money(v,ccy))):[];
+  $('whereMoney').replaceChildren(barList(types.filter(x=>x[1]).map(([k,v,col])=>[T(k),v,col])), ccyRows.length?h('div',{style:'margin-top:6px'},ccyRows):null);
+  // 本周
+  const w=periodStats(weekStart(),'9999');
+  $('homeWeek').replaceChildren(h('div',{class:'grid tight'},
+    h('div',{class:'tile'},h('small',null,T('wkSaved')),h('b',{class:'pos'},money(w.saved))),
+    h('div',{class:'tile'},h('small',null,T('wkIn')),h('b',null,money(w.inc))),
+    h('div',{class:'tile'},h('small',null,T('wkOut')),h('b',null,money(w.exp)))));
+}
+$('eye').onclick=()=>{ state.ui.hide=!state.ui.hide; save(); render(); };
+$('homeNewGoal').onclick=()=>showTab('goals');
+$('homeReport').onclick=()=>showTab('report');
+$('qsBtn').onclick=()=>{
+  const bank=ensureLiquid();
+  tryAdd({type:'income',date:today(),acc:bank.id,amt:r2(fx(100,'USD',bank.ccy)),cat:'otherIncome',note:'$100 start'});
+  render(); dlgWizard('education');
+};
+
+/* ---------- goal cards ---------- */
+function goalCard(a,c,compact){
+  const n=goalNeed(a,c), cur=accValue(a,c), ic=P_ICON[a.purpose]||'✨';
+  const plan=state.plans.find(p=>p.kind!=='invest'&&p.to===a.id&&!p.paused);
+  return h('div',{class:'goal'},
+    h('div',{class:'top'},h('div',null,h('span',{class:'emoji'},ic),h('b',null,accName(a)),a.benef?h('span',{class:'chip'},T('forWhom',{w:memberName(mem(a.benef))})):null,a.year?h('span',{class:'chip gray'},T('byYear',{y:a.year})):null),
+      h('div',null,h('b',null,money(cur,a.ccy)),a.target>0?h('small',null,' / '+money(a.target,a.ccy,false,true)):null)),
+    a.target>0?h('div',{class:'bar',style:'margin-top:8px'},h('span',{style:`width:${n.pct}%;background:var(--brand)`})):null,
+    a.target>0?h('div',{class:'need'},n.m<=0?T('goalDone'):T('needLine',{m:money(n.m,a.ccy,false,true),d:money(n.d,a.ccy),y:a.year||YEAR+1}),
+      plan?h('div',null,h('small',{class:'ok'},'📅 '+T('planSave',{d:plan.day,a:money(plan.amt),g:accName(a)}))):null):null,
+    compact?null:h('div',null,
+      h('button',{class:'mini',onclick:()=>dlgAddMoney(a.id)},T('saveOnce')),
+      h('button',{class:'alt mini',onclick:()=>dlgAuto(a.id)},T('setAuto')),
+      h('button',{class:'alt mini',onclick:()=>dlgAdjust(a.id)},T('adjust'))));
+}
+function renderGoals(c){
+  $('goalTemplates').replaceChildren(...TEMPLATES.map(([p])=>h('button',{class:'app',onclick:()=>dlgWizard(p)},h('i',null,P_ICON[p]),T('t_'+p))));
+  const gs=goalsList();
+  $('goalList').replaceChildren(...(gs.length?gs.map(a=>goalCard(a,c,false)):[h('p',{class:'muted'},T('noGoalsYet'))]));
+  $('planList').replaceChildren(...(state.plans.length?state.plans.map(p=>{
+    const to=acc(p.to);
+    const txt=p.kind==='invest'?T('planInvest',{d:p.day,a:money(p.amt,to?.ccy),s:p.asset,g:accName(to)}):T('planSave',{d:p.day,a:money(p.amt),g:accName(to)});
+    return h('div',{class:'row'},h('div',{class:'l'},(p.kind==='invest'?'📈 ':'📅 ')+txt,p.paused?h('span',{class:'chip gray'},T('paused')):null),
+      h('div',{class:'r'},h('button',{class:'alt mini',onclick:()=>{p.paused=!p.paused; if(!p.paused){ const d=new Date().getDate(); p.last=d>=p.day?thisMonth():prevMonth(thisMonth()); } save(); render();}},p.paused?T('resume'):T('pause')),
+        h('button',{class:'danger mini',onclick:()=>{if(confirm(T('confirmDel'))){state.plans=state.plans.filter(x=>x!==p);save();render();}}},'×')));
+  }):[h('p',{class:'muted'},T('noPlans'))]));
+}
+
+/* ---------- dialogs ---------- */
+function openDlg(...content){ $('dlgBody').replaceChildren(...content); $('dlg').showModal(); }
+function closeDlg(){ $('dlg').close(); render(); }
+$('dlg').addEventListener('click',e=>{ if(e.target===$('dlg')) closeDlg(); });
+const dlgButtons = (okText, onOk) => h('div',{style:'display:flex;gap:8px;margin-top:14px'},h('button',{class:'big',style:'margin:0',onclick:onOk},okText),h('button',{class:'alt',style:'margin:0',onclick:closeDlg},T('cancel')));
+
+// 三个问题建立目标
+function dlgWizard(purpose){
+  const tpl=TEMPLATES.find(x=>x[0]===purpose)||TEMPLATES.at(-1);
+  const amt=h('input',{type:'number',min:'0',step:'500',value:String(Math.round(fx(tpl[1],'USD',state.base)))});
+  const yrs=h('input',{type:'number',min:'1',max:'80',step:'1',value:String(tpl[2])});
+  const have=h('input',{type:'number',min:'0',step:'100',value:'0'});
+  const who=h('select'); opts(who,[['',T('none')],...state.members.map(m=>[m.id,memberName(m)])]);
+  if(purpose==='education'){ const kid=state.members.find(m=>m.role==='child'); if(kid) who.value=kid.id; }
+  if(purpose==='parents'){ const p=state.members.find(m=>m.role==='parent'); if(p) who.value=p.id; }
+  const name=h('input',{maxlength:'30',value:purpose==='custom'?'':''});
+  const auto=h('input',{type:'checkbox',checked:true});
+  const res=h('div',{class:'result'});
+  const upd=()=>{
+    const T1=num(amt.value), n=num(yrs.value,1)*12, H=num(have.value);
+    const m=monthlyNeed(T1,H,n,state.planRate), d=m*12/365, cups=d/fx(state.coffee,'USD',state.base);
+    res.replaceChildren(...(m<=0?[h('b',null,T('already'))]:[
+      h('small',null,T('perMonth')),h('div',null,h('b',null,money(m,null,false,true)),T('perMonthSuffix')),
+      h('div',null,T('perDay',{a:money(d)})),
+      h('div',null,h('small',null,T('coffee',{n:cups<1?cups.toFixed(1):Math.round(cups*10)/10})))]),
+      h('div',{style:'margin-top:8px'},h('small',null,T('assume',{r:state.planRate}))));
+  };
+  [amt,yrs,have].forEach(x=>x.oninput=upd); upd();
+  openDlg(h('h2',null,P_ICON[purpose]+' '+T('w_'+purpose)),
+    purpose==='custom'?field(T('qName'),name):null,
+    h('div',{class:'q'},T(purpose==='education'?'q1_education':'q1')),h('div',{style:'display:flex;gap:8px;align-items:center'},amt,h('span',null,state.base)),
+    h('div',{class:'q'},T('q2')),h('div',{style:'display:flex;gap:8px;align-items:center'},yrs,h('span',null,T('yearsUnit'))),
+    h('div',{class:'q'},T('q3')),h('div',{style:'display:flex;gap:8px;align-items:center'},have,h('span',null,state.base)),
+    res,
+    h('details',null,h('summary',null,T('qWho')),who),
+    h('label',{style:'display:flex;gap:6px;align-items:center;margin-top:12px;color:var(--ink)'},auto,T('autoCheck')),
+    h('p',{class:'msg',id:'wzMsg'}),
+    dlgButtons(T('createGoal'),()=>{
+      const T1=r2(num(amt.value)), Y=Math.round(num(yrs.value)), H=r2(num(have.value));
+      if(!(T1>0)) return setMsg('wzMsg',T('errPositive'));
+      if(!(Y>=1)) return setMsg('wzMsg',T('errYear'));
+      const g={id:uid(),name:purpose==='custom'?(name.value.trim()||T('p_custom')):'',type:'goal',ccy:state.base,owner:selfMember().id,purpose,benef:who.value,target:T1,year:YEAR+Y,month:new Date().getMonth()+1,created:today()};
+      state.accounts.push(g);
+      if(H>0) state.tx.push({id:uid(),seq:nextSeq(),date:today(),type:'opening',acc:g.id,amt:H,note:T('q3').replace(/^3\.\s*/,'')});
+      const m=monthlyNeed(T1,H,Y*12,state.planRate);
+      if(auto.checked && m>0) addPlan({kind:'save',to:g.id,from:'',amt:Math.ceil(m)});
+      save(); closeDlg(); showTab('goals');
+    }));
+}
+function dlgAddMoney(goalId){
+  const to=h('select'); opts(to,[[ensureLiquid().id,T('hLiquid')],...goalsList().map(a=>[a.id,(P_ICON[a.purpose]||'')+' '+accName(a)])]);
+  if(goalId) to.value=goalId;
+  const amt=h('input',{type:'number',min:'0',step:'10',value:'100'});
+  const src=h('select'); const liq=liquidAcc();
+  opts(src,[['new',T('srcNew')],...(liq?[[liq.id,T('hLiquid')+' · '+money(compute().bal[liq.id],liq.ccy)]]:[])]);
+  const syncSrc=()=>{ src.parentElement.classList.toggle('hide', to.value===liq?.id); }; to.onchange=syncSrc;
+  const srcWrap=field(T('addMoneyFrom'),src);
+  openDlg(h('h2',null,'💰 '+T('addMoneyTitle')), field(T('addMoneyTo'),to), field(T('addMoneyAmt',{c:state.base}),amt), srcWrap, h('p',{class:'msg',id:'amMsg'}),
+    dlgButtons(T('saveOnce'),()=>{
+      const v=r2(num(amt.value)); if(!(v>0)) return setMsg('amMsg',T('errPositive'));
+      const target=acc(to.value);
+      let bad;
+      if(target.type==='goal' && src.value!=='new'){ const f=acc(src.value); const toAmt=r2(fx(v,f.ccy,target.ccy)); bad=tryAdd({type:'transfer',date:today(),acc:f.id,to:target.id,amt:v,toAmt,rate:+(toAmt/v).toFixed(6)}); }
+      else bad=tryAdd({type:'income',date:today(),acc:target.id,amt:r2(fx(v,state.base,target.ccy)),cat:'otherIncome'});
+      if(bad) return setMsg('amMsg',T('errInsufficient',{a:accName(bad)}));
+      closeDlg();
+    }));
+  syncSrc();
+}
+function dlgDaily(){
+  const gs=goalsList(); if(!gs.length) return dlgWizard('education');
+  const to=h('select'); opts(to,gs.map(a=>[a.id,(P_ICON[a.purpose]||'')+' '+accName(a)]));
+  const amt=h('input',{type:'number',min:'0',step:'1',value:String(r2(fx(state.coffee,'USD',state.base)))});
+  openDlg(h('h2',null,'☕ '+T('dailyTitle')),h('p',{class:'muted'},T('dailyAsk')), field(T('dailyAmt',{c:state.base}),amt), field(T('dailyTo'),to), h('p',{class:'msg',id:'dsMsg'}),
+    dlgButtons(T('dailyBtn'),()=>{
+      const v=r2(num(amt.value)); if(!(v>0)) return setMsg('dsMsg',T('errPositive'));
+      const g=acc(to.value); tryAdd({type:'income',date:today(),acc:g.id,amt:r2(fx(v,state.base,g.ccy)),cat:'dailySave'}); closeDlg();
+    }));
+}
+function dlgAuto(goalId){
+  const g=acc(goalId), c=compute(), n=goalNeed(g,c);
+  const amt=h('input',{type:'number',min:'1',step:'10',value:String(n&&n.m>0?Math.ceil(n.m):100)});
+  const day=h('input',{type:'number',min:'1',max:'28',value:String(Math.min(new Date().getDate(),28))});
+  const src=h('select'); const liq=liquidAcc(); opts(src,[['',T('srcNew')],...(liq?[[liq.id,T('hLiquid')]]:[])]);
+  openDlg(h('h2',null,'📅 '+T('autoSaveTitle')),h('p',null,(P_ICON[g.purpose]||'')+' '+accName(g)),h('small',null,T('autoSaveHint')),
+    field(T('amountMonthly',{c:state.base}),amt), field(T('dayOfMonth'),day), field(T('from'),src), h('p',{class:'msg',id:'apMsg'}),
+    dlgButtons(T('setAuto'),()=>{
+      const v=r2(num(amt.value)); if(!(v>0)) return setMsg('apMsg',T('errPositive'));
+      addPlan({kind:'save',to:g.id,from:src.value,amt:v,day:num(day.value)}); closeDlg();
+    }));
+}
+function dlgAdjust(goalId){
+  const g=acc(goalId);
+  const tgt=h('input',{type:'number',min:'0',step:'500',value:String(g.target||0)});
+  const yr=h('input',{type:'number',min:String(YEAR),max:'2200',value:String(g.year||YEAR+5)});
+  const who=h('select'); opts(who,[['',T('none')],...state.members.map(m=>[m.id,memberName(m)])]); who.value=g.benef||'';
+  const nm=h('input',{maxlength:'30',value:g.name||'',placeholder:accName(g)});
+  openDlg(h('h2',null,T('adjustTitle')), field(T('name'),nm), field(T('targetAmount')+' ('+g.ccy+')',tgt), field(T('targetYear'),yr), field(T('beneficiary'),who),h('small',{class:'term'},T('proBenef')),
+    h('div',{style:'display:flex;gap:8px;margin-top:14px'},
+      h('button',{class:'big',style:'margin:0',onclick:()=>{ g.target=r2(Math.max(0,num(tgt.value))); g.year=Math.round(num(yr.value,g.year)); g.benef=who.value; g.name=nm.value.trim(); save(); closeDlg(); }},T('save')),
+      h('button',{class:'alt',style:'margin:0',onclick:()=>{ g.archived=true; save(); closeDlg(); }},T('archive'))));
+}
+
+/* ---------- report ---------- */
+function renderReport(c){
+  const P=state.ui.report;
+  $('reportSeg').replaceChildren(...['week','month','year'].map(k=>h('button',{class:P===k?'on':'',onclick:()=>{state.ui.report=k;save();render();}},T('r_'+k))));
+  const from = P==='week'?weekStart():P==='month'?thisMonth()+'-01':YEAR+'-01-01';
+  const st=periodStats(from,'9999');
+  const goalsMade=state.accounts.filter(a=>a.type==='goal'&&a.created>=from).length;
+  const allGoals=goalsList();
+  const edu=allGoals.filter(a=>a.purpose==='education'&&a.target>0); const eduCur=edu.reduce((s,a)=>s+fx(accValue(a,c),a.ccy,state.base),0), eduT=edu.reduce((s,a)=>s+fx(a.target,a.ccy,state.base),0);
+  const give=allGoals.filter(a=>a.purpose==='giving').reduce((s,a)=>s+fx(accValue(a,c),a.ccy,state.base),0);
+  const title = P==='year'?T('rTitleYear',{y:YEAR}):P==='month'?T('rTitleMonth',{m:new Date().toLocaleDateString(lang,{year:'numeric',month:'long'})}):T('rTitleWeek');
+  const stats=[[T('rSaved'),money(st.saved)],[T('rGoals'),String(goalsMade)]];
+  if(eduT>0) stats.push([T('rEdu'),Math.round(eduCur/eduT*100)+'%']);
+  if(give>0||P==='year') stats.push([T('rGive'),money(give)]);
+  $('reportCard').replaceChildren(h('small',null,'WonderLegacy'),h('div',{class:'big'},title),h('div',{class:'muted'},T('rSub')),
+    h('div',{style:'margin-top:10px'},stats.map(([k,v])=>h('div',{class:'stat'},h('span',null,k),h('b',null,v)))),
+    h('div',{class:'closing'},P==='year'?T('rClosing'):T('rClosingP')),
+    state.dna.mission?h('div',{class:'mission',style:'margin-top:10px'},state.dna.mission):null,
+    h('div',{style:'margin-top:12px'},h('small',null,T('rFooter'))));
+  const newMem=state.dna.stories.filter(s=>s.date>=from).length+state.letters.filter(l=>(l.created||'')>=from).length;
+  const t=totals(c);
+  $('reportDetail').replaceChildren(h('div',{class:'grid tight'},
+    h('div',{class:'tile'},h('small',null,T('rIncome')),h('b',null,money(st.inc))),
+    h('div',{class:'tile'},h('small',null,T('rExpense')),h('b',null,money(st.exp))),
+    t.invest?h('div',{class:'tile'},h('small',null,T('rInvest')),h('b',null,money(t.invest))):null,
+    h('div',{class:'tile'},h('small',null,T('rStories')),h('b',null,String(newMem)))),
+    h('h3',null,T('rGoalsList')), ...allGoals.map(a=>goalCard(a,c,true)));
+}
+$('printReport').onclick=()=>window.print();
+
+/* ---------- memory ---------- */
+function memberOpts(withNone){ return [...(withNone?[['',T('none')]]:[]), ...state.members.map(m=>[m.id,memberName(m)])]; }
+function renderMemory(){
+  const d=state.dna;
+  if(document.activeElement!==$('mission')) $('mission').value=d.mission;
+  $('values').replaceChildren(...d.values.map((v,i)=>h('span',{class:'chip gold',style:'margin:0 6px 6px 0;cursor:pointer',title:T('remove'),onclick:()=>{d.values.splice(i,1);save();render();}},v+' ×')));
+  // letters
+  opts($('lTo'),memberOpts(false)); opts($('lFrom'),memberOpts(false));
+  if(!$('lTo').dataset.init){ const kid=state.members.find(m=>m.role==='child'); if(kid) $('lTo').value=kid.id; $('lFrom').value=selfMember().id; $('lTo').dataset.init=1; }
+  if(!$('lOpen').value){ const k=mem($('lTo').value); $('lOpen').value=k&&k.birth?k.birth+18:YEAR+10; }
+  $('letters').replaceChildren(...(state.letters.length?state.letters.map(l=>{
+    const due=YEAR>=l.open, canRead=due||l.openedEarly;
+    const body=h('div',{class:'hide',style:'white-space:pre-wrap;margin-top:8px'},canRead?l.text:'');
+    const btn=canRead
+      ? h('button',{class:'alt mini',onclick:()=>{ const hid=body.classList.toggle('hide'); btn.textContent=hid?T('readNow'):T('hideLetter'); }},T('readNow'))
+      : h('button',{class:'alt mini',onclick:()=>{ if(confirm(T('openEarlyConfirm',{y:l.open}))){ l.openedEarly=today(); save(); render(); } }},'🔒 '+T('waitYears',{n:l.open-YEAR}));
+    return h('div',{class:'letter'},h('div',{style:'display:flex;justify-content:space-between;gap:8px'},h('div',null,h('b',null,l.title||'—'),h('div',null,h('small',null,T('sealed',{to:memberName(mem(l.to)),y:l.open})+' · '+memberName(mem(l.from))+(l.openedEarly&&!due?' · '+T('openedEarly',{d:l.openedEarly}):'')))),
+      h('div',null,btn,h('button',{class:'danger mini',onclick:()=>{if(confirm(T('confirmDel'))){state.letters=state.letters.filter(x=>x!==l);save();render();}}},'×'))),body);
+  }):[h('p',{class:'muted'},T('noLetters'))]));
+  // wishes
+  opts($('wWho'),memberOpts(true)); opts($('wGoal'),[['',T('none')],...goalsList().map(a=>[a.id,accName(a)])]);
+  $('wishes').replaceChildren(...(state.wishes.length?state.wishes.map(w=>h('div',{class:'row'},
+    h('div',{class:'l'},h('input',{type:'checkbox',checked:w.done,onchange:e=>{w.done=e.target.checked;save();render();}}),h('span',{style:w.done?'text-decoration:line-through;color:var(--muted)':''},w.text),
+      w.who?h('span',{class:'chip'},memberName(mem(w.who))):null,w.goal&&acc(w.goal)?h('span',{class:'chip gold'},(P_ICON[acc(w.goal).purpose]||'')+' '+accName(acc(w.goal))):null),
+    h('div',{class:'r'},h('button',{class:'danger mini',onclick:()=>{state.wishes=state.wishes.filter(x=>x!==w);save();render();}},'×')))):[h('p',{class:'muted'},T('noWishes'))]));
+  // stories
+  opts($('sKind'),[['story',T('k_story')],['giving',T('k_giving')],['principle',T('k_principle')]]);
+  opts($('sMem'), memberOpts(true));
+  if(!$('sDate').value) $('sDate').value=today();
+  const kicon={story:'📖',giving:'💝',principle:'🏮'};
+  $('stories').replaceChildren(...(d.stories.length?[...d.stories].sort((a,b)=>a.date<b.date?1:-1).map(s=>h('div',{class:'story'},
+    h('div',{style:'display:flex;justify-content:space-between;gap:8px'},h('b',null,(kicon[s.kind]||'📖')+' '+s.title),h('span',null,h('small',null,T('k_'+(s.kind||'story'))+' · '+s.date+(s.mem?' · '+memberName(mem(s.mem)):'')),h('button',{class:'danger mini',onclick:()=>{if(confirm(T('confirmDel'))){d.stories=d.stories.filter(x=>x.id!==s.id);save();render();}}},'×'))),
+    h('p',{style:'margin:6px 0 0;white-space:pre-wrap'},s.text))):[h('p',{class:'muted'},T('noStories'))]));
+}
+$('mission').oninput=e=>{ state.dna.mission=e.target.value; save(); };
+$('valueAdd').onclick=()=>{ const v=$('valueIn').value.trim(); if(v&&!state.dna.values.includes(v)&&state.dna.values.length<12){ state.dna.values.push(v); save(); } $('valueIn').value=''; render(); };
+$('valueIn').onkeydown=e=>{ if(e.key==='Enter') $('valueAdd').click(); };
+$('lTo').onchange=()=>{ const k=mem($('lTo').value); $('lOpen').value=k&&k.birth?k.birth+18:YEAR+10; };
+$('lAdd').onclick=()=>{
+  const title=$('lTitle').value.trim(), text=$('lText').value.trim(), y=Math.round(num($('lOpen').value));
+  if(!title||!text) return setMsg('lMsg',T('errTitle')); if(y<2000||y>2200) return setMsg('lMsg',T('errYear'));
+  state.letters.push({id:uid(),to:$('lTo').value,from:$('lFrom').value,open:y,title,text,created:today()});
+  $('lTitle').value=''; $('lText').value=''; save(); setMsg('lMsg',T('saved'),true); render();
+};
+$('wAdd').onclick=()=>{ const t=$('wText').value.trim(); if(!t) return; state.wishes.push({id:uid(),text:t,who:$('wWho').value,goal:$('wGoal').value,done:false}); $('wText').value=''; save(); render(); };
+$('sAdd').onclick=()=>{
+  const title=$('sTitle').value.trim(), text=$('sText').value.trim();
+  if(!title||!text) return setMsg('sMsg2',T('errTitle'));
+  state.dna.stories.push({id:uid(),kind:$('sKind').value,title,text,date:$('sDate').value||today(),mem:$('sMem').value});
+  $('sTitle').value=''; $('sText').value=''; save(); setMsg('sMsg2',T('saved'),true); render();
+};
+
+/* ---------- family tree ---------- */
+function generations(){
+  const lv={}, busy=new Set();
+  const level=m=>{
+    if(lv[m.id]!=null) return lv[m.id];
+    if(busy.has(m.id)) return ROLE_LEVEL[m.role]||0;
+    busy.add(m.id);
+    const ps=m.parents.map(mem).filter(Boolean); let v;
+    if(ps.length) v=Math.max(...ps.map(level))+1;
+    else { const sp=m.spouse&&mem(m.spouse); v = sp && (sp.parents.length || sp.role!=='spouse') && !busy.has(sp.id) ? level(sp) : (ROLE_LEVEL[m.role]||0); }
+    busy.delete(m.id); lv[m.id]=v; return v;
+  };
+  state.members.forEach(level);
+  const min=Math.min(...Object.values(lv)); for(const k in lv) lv[k]-=min;
+  return lv;
+}
+function createsLoop(id, parents){ const seen=new Set(), stack=[...parents]; while(stack.length){ const p=stack.pop(); if(p===id) return true; if(seen.has(p)) continue; seen.add(p); const m=mem(p); if(m) stack.push(...m.parents); } return false; }
+let editingMember=null;
+function renderTree(c){
+  const lv=generations(), maxG=Math.max(0,...Object.values(lv)); const rows=[]; let prevOrder={};
+  for(let g=0; g<=maxG; g++){
+    let ms=state.members.filter(m=>lv[m.id]===g); if(!ms.length) continue;
+    const key=m=>{ const ps=m.parents.filter(p=>p in prevOrder); return ps.length?ps.reduce((a,p)=>a+prevOrder[p],0)/ps.length:(m.spouse&&mem(m.spouse)?.parents.some(p=>p in prevOrder)?999:500); };
+    ms.sort((a,b)=>key(a)-key(b));
+    const used=new Set(), groups=[];
+    for(const m of ms){ if(used.has(m.id)) continue; used.add(m.id); const sp=m.spouse&&ms.find(x=>x.id===m.spouse&&!used.has(x.id)); if(sp){ used.add(sp.id); groups.push(m.parents.length||!sp.parents.length?[m,sp]:[sp,m]); } else groups.push([m]); }
+    const order={}; let i=0; groups.flat().forEach(m=>order[m.id]=i++); prevOrder=order;
+    rows.push(h('div',{class:'gen'},h('span',{class:'genLabel'},T('gen',{n:g+1})),groups.map(gr=>h('div',{class:'couple'},gr.map((m,j)=>[j?h('span',{class:'amp'},'♥'):null,personCard(m,c)])))));
+  }
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  $('tree').replaceChildren(svg,...rows); requestAnimationFrame(drawTreeLines);
+  opts($('mRole'), ROLES.map(r=>[r,T('r_'+r)]));
+  const others=[['',T('none')],...state.members.filter(m=>m.id!==editingMember).map(m=>[m.id,memberName(m)])];
+  opts($('mP1'),others); opts($('mP2'),others); opts($('mSpouse'),others);
+  $('memberFormTitle').textContent = editingMember?T('editMember'):T('addMember');
+  $('mSave').textContent = editingMember?T('save'):T('add');
+  $('mCancel').classList.toggle('hide',!editingMember); $('mDelete').classList.toggle('hide',!editingMember);
+  $('memberList').replaceChildren(...state.members.map((m,i)=>{
+    const owned=state.accounts.filter(a=>a.owner===m.id), total=owned.reduce((s,a)=>s+fx(accValue(a,c),a.ccy,state.base),0);
+    const ben=state.accounts.filter(a=>a.type==='goal'&&a.benef===m.id);
+    return h('div',{class:'row'},
+      h('div',{class:'l'},h('i',{class:'dot',style:'background:'+COLORS[i%COLORS.length]}),h('b',null,memberName(m)),h('span',{class:'chip'},T('r_'+m.role)),m.birth?h('span',{class:'chip gray'},T('age',{n:ageOf(m)})):null,
+        ben.length?h('div',null,h('small',null,T('benefits')+': '+ben.map(accName).join('、'))):null,
+        m.wish?h('div',null,h('small',{style:'font-style:italic'},'“'+m.wish+'”')):null),
+      h('div',{class:'r'},h('div',null,money(total)),h('button',{class:'alt mini',onclick:()=>editMember(m.id)},T('edit'))));
+  }));
+}
+function personCard(m,c){
+  const total=state.accounts.filter(a=>a.owner===m.id).reduce((s,a)=>s+fx(accValue(a,c),a.ccy,state.base),0), age=ageOf(m);
+  return h('div',{class:'person'+(m.role==='self'?' self':''),'data-id':m.id,onclick:()=>editMember(m.id)},h('b',null,memberName(m)),h('small',null,T('r_'+m.role)+(age!=null?' · '+T('age',{n:age}):'')),total?h('small',null,money(total,null,true)):null);
+}
+function drawTreeLines(){
+  const box=$('tree'); const svg=box.querySelector('svg'); if(!svg||box.offsetParent===null) return;
+  const B=box.getBoundingClientRect(); svg.setAttribute('width',box.scrollWidth); svg.setAttribute('height',box.scrollHeight);
+  const rect=id=>{ const el=box.querySelector(`.person[data-id="${id}"]`); if(!el) return null; const r=el.getBoundingClientRect(); return {x:r.left-B.left+box.scrollLeft+r.width/2,top:r.top-B.top,bot:r.bottom-B.top}; };
+  const paths=[];
+  for(const m of state.members){ const ch=rect(m.id); if(!ch) continue; const ps=m.parents.map(rect).filter(Boolean); if(!ps.length) continue;
+    const x0=ps.reduce((a,p)=>a+p.x,0)/ps.length, y0=Math.max(...ps.map(p=>p.bot)), ym=(y0+ch.top)/2; paths.push(`M${x0},${y0} V${ym} H${ch.x} V${ch.top}`); }
+  svg.innerHTML=paths.map(d=>`<path d="${d}" fill="none" stroke="#9fb3a8" stroke-width="1.5"/>`).join('');
+}
+window.addEventListener('resize',()=>{ if(state.ui.tab==='tree') drawTreeLines(); });
+function editMember(id){
+  const m=mem(id); editingMember=id; render();
+  $('mName').value=m.name; $('mRole').value=m.role; $('mBirth').value=m.birth||'';
+  $('mP1').value=m.parents[0]||''; $('mP2').value=m.parents[1]||''; $('mSpouse').value=m.spouse||''; $('mWish').value=m.wish||'';
+  $('mName').scrollIntoView({behavior:'smooth',block:'center'});
+}
+function clearMemberForm(){ editingMember=null; for(const id of ['mName','mBirth','mWish','mP1','mP2','mSpouse']) $(id).value=''; }
+$('mSave').onclick=()=>{
+  const name=$('mName').value.trim(), role=$('mRole').value, b=$('mBirth').value.trim();
+  if(!name && role!=='self') return setMsg('mMsg',T('errName'));
+  if(b && (!/^\d{4}$/.test(b) || +b<1900 || +b>YEAR+1)) return setMsg('mMsg',T('errYear'));
+  const parents=[...new Set([$('mP1').value,$('mP2').value].filter(Boolean))], spouse=$('mSpouse').value, id=editingMember||uid();
+  if(createsLoop(id,parents) || (spouse&&parents.includes(spouse))) return setMsg('mMsg',T('errLoop'));
+  const data={name,role,birth:b?+b:'',parents,spouse,wish:$('mWish').value.trim()};
+  let m=mem(id);
+  if(m){ if(m.spouse && m.spouse!==spouse){ const old=mem(m.spouse); if(old&&old.spouse===id) old.spouse=''; } Object.assign(m,data); }
+  else { m={id,...data}; state.members.push(m); }
+  if(spouse){ const sp=mem(spouse); if(sp){ if(sp.spouse&&sp.spouse!==id){ const x=mem(sp.spouse); if(x) x.spouse=''; } sp.spouse=id; } }
+  clearMemberForm(); save(); setMsg('mMsg',T('saved'),true); render();
+};
+$('mCancel').onclick=()=>{clearMemberForm();setMsg('mMsg','');render();};
+$('mDelete').onclick=()=>{
+  const id=editingMember; if(!id) return;
+  if(state.members.length<=1) return setMsg('mMsg',T('errLastMember'));
+  if(state.accounts.some(a=>a.owner===id)) return setMsg('mMsg',T('errOwnerHas'));
+  if(!confirm(T('confirmDel'))) return;
+  state.members=state.members.filter(m=>m.id!==id);
+  for(const m of state.members){ m.parents=m.parents.filter(p=>p!==id); if(m.spouse===id) m.spouse=''; }
+  for(const a of state.accounts) if(a.benef===id) a.benef='';
+  for(const t of state.tx) if(t.mem===id) t.mem='';
+  for(const s of state.dna.stories) if(s.mem===id) s.mem='';
+  for(const w of state.wishes) if(w.who===id) w.who='';
+  state.letters=state.letters.filter(l=>l.to!==id&&l.from!==id);
+  clearMemberForm(); save(); setMsg('mMsg',''); render();
+};
+
+/* ---------- family rules (DNA) ---------- */
+const dnaSum = () => Math.round(state.dna.buckets.reduce((a,b)=>a+num(b.pct),0)*10)/10;
+function renderDna(){
+  const d=state.dna;
+  $('dnaFundLabel').textContent=T('dnaFund',{c:state.base});
+  if(document.activeElement!==$('dnaFund')) $('dnaFund').value=d.fund;
+  renderBuckets(); renderDnaStatus();
+  const c=compute();
+  opts($('dnaFrom'), state.accounts.filter(a=>!a.archived&&(a.type==='cash'||a.type==='bank')).map(a=>[a.id,accName(a)+' · '+money(c.bal[a.id],a.ccy)]));
+  const from=acc($('dnaFrom').value);
+  $('dnaAmtLabel').textContent=T('dnaAmt',{c:from?from.ccy:state.base});
+  renderDnaPreview();
+  const R=d.rules;
+  const inp=(rule,key,step,min,max)=>h('input',{type:'number',step:String(step),min:String(min),max:String(max),value:String(R[rule][key]),oninput:e=>{const v=num(e.target.value,NaN); if(Number.isFinite(v)){R[rule][key]=clamp(v,min,max);save();}}});
+  const moneyInp=(rule,key)=>h('span',null,inp(rule,key,500,0,1e9),' '+state.base);
+  const ruleRow=(rule,tpl,ins)=>h('div',{class:'rule'},h('input',{type:'checkbox',checked:R[rule].on,style:'margin-top:8px',onchange:e=>{R[rule].on=e.target.checked;save();}}),h('div',null,sentence(T(tpl),ins)));
+  $('rules').replaceChildren(
+    ruleRow('edu','ruleEdu',{a:inp('edu','a',1,14,30),b:moneyInp('edu','b'),c:inp('edu','c',1,1,10)}),
+    ruleRow('med','ruleMed',{a:moneyInp('med','a'),b:inp('med','b',0.5,0,10)}),
+    ruleRow('care','ruleCare',{a:moneyInp('care','a'),b:inp('care','b',1,0,50)}),
+    ruleRow('give','ruleGive',{a:inp('give','a',1,0,100)}),
+    ruleRow('contrib','ruleContrib',{a:moneyInp('contrib','a'),b:inp('contrib','b',1,0,50)}),
+    h('div',{class:'rule'},h('span',{style:'width:20px;text-align:center'},'∞'),h('div',null,T('ruleReinvest'))));
+}
+function renderBuckets(){
+  const d=state.dna;
+  $('buckets').replaceChildren(...d.buckets.map((b,i)=>{
+    const amt=h('span',{class:'amt'},money(d.fund*num(b.pct)/100));
+    const nameEl = b.key==='custom' ? h('input',{value:b.name,placeholder:T('bucketName'),maxlength:'24',oninput:e=>{b.name=e.target.value;save();}}) : h('b',null,h('i',{class:'dot',style:'background:'+COLORS[i%COLORS.length]}),bucketName(b));
+    const pctIn=h('input',{type:'number',min:'0',max:'100',step:'1',value:String(b.pct)}), rng=h('input',{type:'range',class:'rng',min:'0',max:'100',step:'1',value:String(b.pct)});
+    const upd=v=>{ b.pct=clamp(Math.round(num(v)),0,100); pctIn.value=b.pct; rng.value=b.pct; amt.textContent=money(d.fund*b.pct/100); save(); renderDnaStatus(); renderDnaPreview(); };
+    pctIn.oninput=e=>upd(e.target.value); rng.oninput=e=>upd(e.target.value);
+    return h('div',{class:'bucket'},nameEl,rng,h('span',null,pctIn),amt,h('button',{class:'danger mini',style:'margin:0',title:T('del'),onclick:()=>{d.buckets.splice(i,1);save();render();}},'×'));
+  }));
+}
+function renderDnaStatus(){
+  const s=dnaSum(), el=$('dnaStatus'); el.className='status '+(s===100?'good':'bad');
+  el.textContent = s===100?T('dnaBalanced'):s>100?T('dnaOver',{p:+(s-100).toFixed(1)}):T('dnaUnder',{p:+(100-s).toFixed(1)});
+  $('dnaApply').disabled = s!==100;
+}
+function goalForBucket(b, ccy){
+  const match=a=>a.type==='goal'&&!a.archived&&a.ccy===ccy&&(b.key==='custom'?a.purpose==='custom'&&a.name===(b.name||T('p_custom')):a.purpose===b.key);
+  return state.accounts.find(a=>match(a)&&!a.name) || state.accounts.find(match);
+}
+function splitDna(amt){ const bs=state.dna.buckets.filter(b=>b.pct>0); let left=r2(amt); return bs.map((b,i)=>{ const v=i===bs.length-1?left:r2(amt*b.pct/100); left=r2(left-v); return [b,v]; }).filter(x=>x[1]>0); }
+function renderDnaPreview(){
+  const from=acc($('dnaFrom').value), amt=num($('dnaAmt').value);
+  if(!from||amt<=0||dnaSum()!==100){ $('dnaPreview').replaceChildren(); return; }
+  $('dnaPreview').replaceChildren(...splitDna(amt).map(([b,v])=>h('div',{class:'row'},h('div',{class:'l'},(P_ICON[b.key]||'✨')+' '+bucketName(b),goalForBucket(b,from.ccy)?null:h('span',{class:'chip gray'},'+ '+T('add'))),h('div',{class:'r'},money(v,from.ccy)))));
+}
+function applyDna(from, amt){
+  const list=[];
+  for(const [b,v] of splitDna(amt)){
+    let g=goalForBucket(b,from.ccy);
+    if(!g){ g={id:uid(),name:b.key==='custom'?(b.name||T('p_custom')):'',type:'goal',ccy:from.ccy,owner:selfMember().id,purpose:b.key,benef:'',target:0,year:'',created:today()}; state.accounts.push(g); }
+    list.push({type:'transfer',date:today(),acc:from.id,to:g.id,amt:v,toAmt:v,rate:1,note:T('dna')});
+  }
+  return [tryAddMany(list),list.length];
+}
+$('dnaFund').oninput=e=>{ const v=num(e.target.value,NaN); if(Number.isFinite(v)&&v>=0){ state.dna.fund=v; save(); renderBuckets(); } };
+$('addBucket').onclick=()=>{ state.dna.buckets.push({id:uid(),key:'custom',name:'',pct:0}); save(); render(); };
+$('dnaDefault').onclick=()=>{ state.dna.buckets=DNA_DEFAULT.map(([key,pct])=>({id:uid(),key,name:'',pct})); save(); render(); };
+$('dnaFrom').onchange=()=>render(); $('dnaAmt').oninput=renderDnaPreview;
+$('dnaApply').onclick=()=>{
+  const from=acc($('dnaFrom').value), amt=r2(num($('dnaAmt').value));
+  if(!from) return setMsg('dnaMsg',T('errNeedAcc')); if(amt<=0) return setMsg('dnaMsg',T('errPositive')); if(dnaSum()!==100) return setMsg('dnaMsg',T('dnaNeedBalance'));
+  const nAcc=state.accounts.length; const [bad,n]=applyDna(from,amt);
+  if(bad){ state.accounts.length=nAcc; return setMsg('dnaMsg',T('errInsufficient',{a:accName(bad)})); }
+  save(); setMsg('dnaMsg',T('dnaDone',{n}),true); render();
+};
+
+/* ---------- legacy simulation ---------- */
+function rngF(seed){ let s=seed>>>0||1; return ()=>{ s^=s<<13; s>>>=0; s^=s>>>17; s^=s<<5; s>>>=0; return s/4294967296; }; }
+function gaussR(r){ let u=0,v=0; while(!u)u=r(); while(!v)v=r(); return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v); }
+function simDefaults(){
+  const lv=generations(), maxG=Math.max(0,...Object.values(lv)), youngest=state.members.filter(m=>lv[m.id]===maxG);
+  const kids=youngest.filter(m=>m.role==='child'||(m.parents.length&&lv[m.id]>0));
+  if(kids.length){ const bs=kids.map(m=>m.birth).filter(Boolean); return {g1:kids.length,g1Birth:bs.length?Math.round(bs.reduce((a,b)=>a+b,0)/bs.length):YEAR}; }
+  const me=selfMember(); return {g1:2,g1Birth:me.birth?Math.max(YEAR,me.birth+30):YEAR+2};
+}
+function simParams(){
+  const S=state.sim, d=simDefaults(), c=compute();
+  const start = S.start==='net' ? Math.max(0,totals(c).net) : S.start==='custom' ? num(S.custom) : num(state.dna.fund);
+  return {start, years:clamp(Math.round(num(S.years,100)),10,150), ret:num(S.ret,6)/100, vol:num(S.vol,14)/100, infl:num(S.infl,2.5)/100,
+    gap:clamp(num(S.gap,30),18,45), kids:clamp(num(S.kids,1.8),0,5), g1:S.g1!==''?Math.max(1,num(S.g1,d.g1)):d.g1, g1Birth:S.g1Birth!==''?num(S.g1Birth,d.g1Birth):d.g1Birth,
+    contrib:num(S.contrib), contribYears:num(S.contribYears), R:state.dna.rules};
+}
+function runPath(P, rnd){
+  const gens=[]; for(let g=0; g<8; g++){ const by=P.g1Birth+g*P.gap; if(by>YEAR+P.years) break; gens.push({g:g+1,birth:by,count:P.g1*Math.pow(P.kids,g),edu:0,med:0,contrib:0,fundAtBirth:null}); }
+  let F=P.start, give=0, edu=0, dep=null, short=0; const path=[F]; const realMu=(1+P.ret)/(1+P.infl)-1;
+  for(let y=0; y<P.years; y++){
+    const yr=YEAR+y; let r;
+    if(rnd){ const s2=Math.log(1+P.vol*P.vol/Math.pow(1+P.ret,2)); const nominal=Math.exp(Math.log(1+P.ret)-s2/2+Math.sqrt(s2)*gaussR(rnd))-1; r=(1+nominal)/(1+P.infl)-1; } else r=realMu;
+    let out=0, inn=0;
+    if(y<P.contribYears) inn+=P.contrib;
+    if(P.R.care.on && y<P.R.care.b) out+=P.R.care.a;
+    for(const G of gens){
+      const age=yr-G.birth; if(age===0 && G.fundAtBirth==null) G.fundAtBirth=F; if(age<0) continue;
+      if(P.R.edu.on && age>=P.R.edu.a && age<P.R.edu.a+P.R.edu.c){ const v=G.count*P.R.edu.b; out+=v; G.edu+=v; edu+=v; }
+      if(P.R.contrib.on && age>=22 && age<22+P.R.contrib.b){ const v=G.count*P.R.contrib.a; inn+=v; G.contrib+=v; }
+      if(P.R.med.on && age>=40 && age<80){ const v=G.count*P.R.med.b/40*P.R.med.a; out+=v; G.med+=v; }
+    }
+    const gain=F*r; let g=0; if(P.R.give.on && gain>0){ g=gain*P.R.give.a/100; give+=g; }
+    F=F+gain-g+inn-out; if(F<0){ if(dep==null) dep=y+1; short+=-F; F=0; }
+    path.push(F);
+  }
+  return {path,give,edu,dep,gens,short};
+}
+function renderLegacy(){
+  const S=state.sim, d=simDefaults();
+  opts($('simStart'),[['dna',T('sDna')],['net',T('sNet')],['custom',T('sCustom')]]); $('simStart').value=S.start;
+  $('simCustomWrap').classList.toggle('hide',S.start!=='custom');
+  $('simCustomLabel').textContent=T('simCustom',{c:state.base}); $('simContribLabel').textContent=T('simContrib',{c:state.base});
+  const set=(id,v,ph)=>{ const el=$(id); if(document.activeElement!==el) el.value=v; if(ph!=null) el.placeholder=ph; };
+  set('simCustom',S.custom); set('simYears',S.years); set('simRet',S.ret); set('simVol',S.vol); set('simInfl',S.infl); set('simGap',S.gap); set('simKids',S.kids);
+  set('simG1',S.g1,String(d.g1)); set('simG1Birth',S.g1Birth,String(d.g1Birth)); set('simContrib',S.contrib); set('simContribYears',S.contribYears);
+  const R=state.dna.rules, names={edu:T('p_education'),med:T('p_medical'),care:T('p_parents'),give:T('p_giving'),contrib:T('gContrib')};
+  const on=Object.keys(names).filter(k=>R[k].on);
+  $('simRulesNote').textContent = on.length?T('simRulesOn',{r:on.map(k=>names[k]).join('、')}):T('simRulesNone');
+  runLegacy();
+}
+let legacyTimer=null;
+function runLegacy(){
+  const P=simParams(), det=runPath(P,null), N=500, rnd=rngF(20261124), paths=[], gives=[], edus=[]; let survive=0;
+  for(let i=0;i<N;i++){ const r=runPath(P,rnd); paths.push(r.path); gives.push(r.give); edus.push(r.edu); if(r.dep==null) survive++; }
+  const q=(arr,p)=>{ const s=[...arr].sort((a,b)=>a-b); return s[Math.min(s.length-1,Math.floor(p*s.length))]; };
+  const Y=P.years, p10=[],p50=[],p90=[];
+  for(let y=0;y<=Y;y++){ const col=paths.map(p=>p[y]); p10.push(q(col,.1)); p50.push(q(col,.5)); p90.push(q(col,.9)); }
+  $('simTiles').replaceChildren(
+    h('div',{class:'tile'},h('small',null,T('simEnd',{y:Y})),h('b',null,money(p50[Y],null,true))),
+    h('div',{class:'tile'},h('small',null,T('simRange')),h('b',null,money(p10[Y],null,true)+' / '+money(p90[Y],null,true))),
+    h('div',{class:'tile'},h('small',null,T('simSurvive',{y:Y})),h('b',{class:survive/N>.8?'pos':survive/N>.5?'warn':'neg'},Math.round(survive/N*100)+'%')),
+    h('div',{class:'tile'},h('small',null,T('simEduTotal')),h('b',null,money(q(edus,.5),null,true))),
+    h('div',{class:'tile'},h('small',null,T('simGive')),h('b',null,money(q(gives,.5),null,true))));
+  drawSim(P,p10,p50,p90,det);
+  $('simGens').replaceChildren(h('table',null,
+    h('thead',null,h('tr',null,...['gCol','gBirth','gCount','gFundAtBirth','gEdu','gMed','gContrib'].map(k=>h('th',null,T(k))))),
+    h('tbody',null,det.gens.map(G=>h('tr',null,h('td',null,'G'+G.g),h('td',null,String(Math.round(G.birth))),h('td',null,G.count<10?G.count.toFixed(1):Math.round(G.count)),
+      h('td',null,G.fundAtBirth!=null?money(G.fundAtBirth,null,true):(G.birth<YEAR?'—':'')),h('td',null,money(G.edu,null,true)),h('td',null,money(G.med,null,true)),h('td',null,money(G.contrib,null,true)))))),
+    det.dep?h('p',{class:'warn'},T('depleted',{y:det.dep,a:money(det.short,null,true)})):h('p',{class:'ok'},T('noGap')));
+}
+function drawSim(P,p10,p50,p90,det){
+  const cv=$('simChart'), dpr=window.devicePixelRatio||1, W=cv.clientWidth||800, H=280;
+  cv.width=W*dpr; cv.height=H*dpr; cv.style.height=H+'px';
+  const ctx=cv.getContext('2d'); ctx.scale(dpr,dpr); ctx.clearRect(0,0,W,H);
+  const Y=P.years, mx=Math.max(1,...p90,...det.path)*1.05, padL=56, padB=24, padT=16;
+  const X=y=>padL+y/Y*(W-padL-10), YY=v=>H-padB-v/mx*(H-padB-padT);
+  ctx.font='11px system-ui'; ctx.fillStyle='#62756b'; ctx.strokeStyle='#e3e9e4'; ctx.lineWidth=1;
+  for(let g=0;g<=4;g++){ const v=mx*g/4, yy=YY(v); ctx.beginPath(); ctx.moveTo(padL,yy); ctx.lineTo(W-10,yy); ctx.stroke(); ctx.fillText(money(v,null,true),4,yy+4); }
+  for(let y=0;y<=Y;y+=Math.max(10,Math.round(Y/10/10)*10)) ctx.fillText(String(YEAR+y),X(y)-14,H-6);
+  ctx.setLineDash([3,4]); ctx.strokeStyle='#d8c08a';
+  det.gens.forEach(G=>{ const y=G.birth-YEAR; if(y<0||y>Y) return; ctx.beginPath(); ctx.moveTo(X(y),padT); ctx.lineTo(X(y),H-padB); ctx.stroke(); ctx.fillStyle='#8a6414'; ctx.fillText('G'+G.g,X(y)+3,padT+10); });
+  ctx.setLineDash([]); ctx.fillStyle='rgba(35,101,79,.18)'; ctx.beginPath();
+  p90.forEach((v,y)=>y?ctx.lineTo(X(y),YY(v)):ctx.moveTo(X(y),YY(v))); for(let y=Y;y>=0;y--) ctx.lineTo(X(y),YY(p10[y])); ctx.closePath(); ctx.fill();
+  for(const [arr,col,w] of [[det.path,'#c9962b',2],[p50,'#23654f',3]]){ ctx.strokeStyle=col; ctx.lineWidth=w; ctx.beginPath(); arr.forEach((v,y)=>y?ctx.lineTo(X(y),YY(v)):ctx.moveTo(X(y),YY(v))); ctx.stroke(); }
+}
+$('simStart').onchange=e=>{ state.sim.start=e.target.value; save(); renderLegacy(); };
+for(const [id,k] of [['simCustom','custom'],['simYears','years'],['simRet','ret'],['simVol','vol'],['simInfl','infl'],['simGap','gap'],['simKids','kids'],['simG1','g1'],['simG1Birth','g1Birth'],['simContrib','contrib'],['simContribYears','contribYears']])
+  $(id).oninput=e=>{ const v=e.target.value.trim(); state.sim[k]=v===''&&(k==='g1'||k==='g1Birth')?'':num(v,state.sim[k]); save(); clearTimeout(legacyTimer); legacyTimer=setTimeout(runLegacy,150); };
+window.addEventListener('resize',()=>{ if(state.ui.tab==='legacy') runLegacy(); });
+
+/* ---------- stress test ---------- */
+const SCN = {
+  market:{label:'scMarket',kind:'pct',color:'#b8574a'}, job:{label:'scJob',kind:'months',color:'#a7763d'},
+  parents:{label:'scParents',kind:'amt',color:'#7a5fa8'}, college:{label:'scCollege',kind:'amt',color:'#3d7fb5'},
+  repair:{label:'scRepair',kind:'amt',color:'#6b7d2e'}, car:{label:'scCar',kind:'amt',color:'#4f9a8a'}
+};
+function stressCalc(){
+  const S=state.stress, c=compute(), t=totals(c);
+  const A = S.mode==='net' ? Math.max(0,t.net) : num(S.assets), stock = clamp(num(S.stock),0,100)/100, monthly=Math.max(0,num(S.monthly));
+  const lines=S.items.filter(i=>i.on).map(i=>{ const sc=SCN[i.id]; let v;
+    if(!sc) v=num(i.p); else if(sc.kind==='pct') v=A*stock*clamp(num(i.p),0,100)/100; else if(sc.kind==='months') v=monthly*Math.max(0,num(i.p)); else v=num(i.p);
+    return {i,label:sc?T(sc.label):i.name,v:Math.max(0,v),color:sc?sc.color:'#5e6b7a'}; });
+  const loss=lines.reduce((a,l)=>a+l.v,0), remain=A-loss, liquid = S.mode==='net' ? Math.max(0,t.liquid) : A*(1-stock);
+  return {A,stock,monthly,lines,loss,remain,ret:A>0?remain/A:0,runway:monthly>0?liquid/monthly:Infinity};
+}
+function renderStress(){
+  const S=state.stress;
+  opts($('stMode'),[['custom',T('stCustom')],['net',T('stNet')]]); $('stMode').value=S.mode;
+  $('stAssetsLabel').textContent=T('stAssets',{c:state.base}); $('stMonthlyLabel').textContent=T('stMonthly',{c:state.base});
+  const t=totals(compute());
+  if(document.activeElement!==$('stAssets')) $('stAssets').value = S.mode==='net' ? r2(Math.max(0,t.net)) : S.assets;
+  $('stAssets').disabled = S.mode==='net';
+  if(document.activeElement!==$('stStock')) $('stStock').value=S.stock;
+  if(document.activeElement!==$('stMonthly')) $('stMonthly').value=S.monthly;
+  $('scenarios').replaceChildren(...S.items.map((it,idx)=>{
+    const sc=SCN[it.id];
+    const pin=h('input',{type:'number',min:'0',step:sc&&sc.kind!=='amt'?'1':'500',value:String(it.p),oninput:e=>{it.p=num(e.target.value);save();renderStressResult();}});
+    const unit = !sc||sc.kind==='amt' ? state.base : sc.kind==='pct' ? T('pctDrop') : T('months');
+    return h('div',{class:'scn'},h('input',{type:'checkbox',checked:it.on,onchange:e=>{it.on=e.target.checked;save();renderStressResult();}}),
+      h('div',null,h('div',null,sc?T(sc.label):it.name),h('div',{class:'params'},pin,unit,!sc?h('button',{class:'danger mini',onclick:()=>{S.items.splice(idx,1);save();renderStress();}},'×'):null)),
+      h('b',{'data-scn':idx}));
+  }));
+  renderStressResult();
+}
+function renderStressResult(){
+  const R=stressCalc();
+  document.querySelectorAll('[data-scn]').forEach(el=>{ const it=state.stress.items[+el.dataset.scn]; const l=R.lines.find(x=>x.i===it); el.textContent=l?'−'+money(l.v):''; el.className=l?'neg':''; });
+  $('stTiles').replaceChildren(
+    h('div',{class:'tile'},h('small',null,T('stLoss')),h('span',{class:'term',style:'margin:0'},T('proRisk')),h('b',{class:'neg'},'−'+money(R.loss))),
+    h('div',{class:'tile'},h('small',null,T('stRemain')),h('b',{class:R.remain<0?'neg':''},money(R.remain))),
+    h('div',{class:'tile'},h('small',null,T('stRetention')),h('b',{class:R.ret>=.8?'pos':R.ret>=.5?'warn':'neg'},(R.ret*100).toFixed(1)+'%')),
+    h('div',{class:'tile'},h('small',null,T('stRunway')),h('span',{class:'term',style:'margin:0'},T('proLiquid')),h('b',null,Number.isFinite(R.runway)?T('monthsN',{n:R.runway.toFixed(1)}):'∞')));
+  const tot=Math.max(R.A,R.loss)||1;
+  $('stWf').replaceChildren(...R.lines.map(l=>h('span',{style:`width:${l.v/tot*100}%;background:${l.color}`,title:l.label+' −'+money(l.v)},l.v/tot>.08?l.label:'')),
+    ...(R.remain>0?[h('span',{style:`width:${R.remain/tot*100}%;background:#23654f`},R.remain/tot>.1?T('stRemain'):'')]:[]));
+  const ins=[[R.ret>=.8?'insGood':R.ret>=.5?'insMid':'insBad', R.ret>=.8?'pos':R.ret>=.5?'warn':'neg']];
+  if(Number.isFinite(R.runway)) ins.push(R.runway<3?['insRunwayLow','warn']:[T('insRunwayOk',{n:R.runway.toFixed(1)}),'']);
+  const big=[...R.lines].sort((a,b)=>b.v-a.v)[0]; if(big && big.i.id==='market' && R.lines.length>1) ins.push(['insMarketBig','']);
+  if(R.ret<.8){ const gs=goalsList().filter(a=>['education','retire','parents','growth','legacy'].includes(a.purpose)).map(accName); if(gs.length) ins.push([T('insGoals',{g:gs.join('、')}),'']); }
+  $('stInsights').replaceChildren(...ins.map(([k,cls])=>h('div',{class:'row'},h('div',{class:'l '+cls},'• '+(I[k]?T(k):k)))));
+}
+$('stMode').onchange=e=>{ state.stress.mode=e.target.value; save(); renderStress(); };
+$('stAssets').oninput=e=>{ state.stress.assets=num(e.target.value); save(); renderStressResult(); };
+$('stStock').oninput=e=>{ state.stress.stock=clamp(num(e.target.value),0,100); save(); renderStressResult(); };
+$('stMonthly').oninput=e=>{ state.stress.monthly=num(e.target.value); save(); renderStressResult(); };
+document.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>{
+  const P={mild:{market:15,job:3,repair:5000,car:4000},'2008':{market:50,job:9},covid:{market:34,job:4,parents:15000},clear:{}}[b.dataset.preset];
+  for(const it of state.stress.items){ if(it.id in P){ it.on=true; it.p=P[it.id]; } else it.on=false; } save(); renderStress();
+});
+$('stCustomAdd').onclick=()=>{ const n=$('stCustomName').value.trim(), v=num($('stCustomAmt').value); if(!n||v<=0) return; state.stress.items.push({id:uid(),name:n,on:true,p:v}); $('stCustomName').value=''; $('stCustomAmt').value=''; save(); renderStress(); };
+
+/* ---------- accounts ---------- */
+let editingAcc=null;
+function renderAccounts(c){
+  opts($('aType'), ACC_TYPES.map(k=>[k,T('a_'+k)])); opts($('aCcy'), CURRENCIES.map(k=>[k,k]));
+  opts($('aOwner'), memberOpts(false)); opts($('aBenef'), memberOpts(true)); opts($('aPurpose'), PURPOSES.map(k=>[k,T('p_'+k)]));
+  $('goalFields').classList.toggle('hide',$('aType').value!=='goal');
+  $('accFormTitle').textContent=editingAcc?T('editAccount'):T('addAccount'); $('aSave').textContent=editingAcc?T('save'):T('add');
+  $('aCancel').classList.toggle('hide',!editingAcc); $('aOpenWrap').classList.toggle('hide',!!editingAcc);
+  const locked = editingAcc && state.tx.some(t=>t.acc===editingAcc||t.to===editingAcc); $('aCcy').disabled=!!locked; $('aType').disabled=!!locked;
+  const show=$('showArchived').checked;
+  const groups=ACC_TYPES.map(type=>[type,state.accounts.filter(a=>a.type===type&&(show||!a.archived))]).filter(g=>g[1].length);
+  $('accList').replaceChildren(...groups.map(([type,list])=>h('div',null,h('h3',null,T('a_'+type)),
+    ...list.map(a=>{ const v=accValue(a,c);
+      return h('div',{class:'row'},
+        h('div',{class:'l'},h('b',null,accName(a)),h('span',{class:'chip gray'},a.ccy),a.archived?h('span',{class:'chip gray'},T('archived')):null,
+          h('div',null,h('small',null,T('owner')+': '+memberName(mem(a.owner))+(a.type==='goal'&&a.benef?' · '+T('beneficiary')+': '+memberName(mem(a.benef)):'')+(a.type==='goal'&&a.target>0?' · '+money(a.target,a.ccy)+(a.year?' ('+a.year+')':''):'')))),
+        h('div',{class:'r'},h('div',{class:v<0?'neg':''},money(v,a.ccy)),a.ccy!==state.base?h('small',null,'≈ '+money(fx(v,a.ccy,state.base))):null,h('div',null,
+          h('button',{class:'alt mini',onclick:()=>editAcc(a)},T('edit')),
+          h('button',{class:'alt mini',onclick:()=>{a.archived=!a.archived;save();render();}},a.archived?T('unarchive'):T('archive')),
+          h('button',{class:'danger mini',onclick:()=>delAcc(a)},T('del')))));
+    }))));
+}
+function editAcc(a){
+  editingAcc=a.id; render();
+  $('aType').value=a.type; $('aName').value=a.name; $('aCcy').value=a.ccy; $('aOwner').value=a.owner;
+  $('aPurpose').value=a.purpose||'custom'; $('aBenef').value=a.benef||''; $('aTarget').value=a.target||0; $('aYear').value=a.year||'';
+  render(); window.scrollTo({top:0,behavior:'smooth'});
+}
+function delAcc(a){
+  if(state.tx.some(t=>t.acc===a.id||t.to===a.id)) return setMsg('aMsg',T('errHasTx'));
+  if(!confirm(T('confirmDel'))) return;
+  state.accounts=state.accounts.filter(x=>x.id!==a.id); state.plans=state.plans.filter(p=>p.to!==a.id&&p.from!==a.id); save(); render();
+}
+function clearAccForm(){ editingAcc=null; $('aName').value=''; $('aOpen').value=0; $('aTarget').value=0; $('aYear').value=''; }
+$('aType').onchange=()=>render(); $('showArchived').onchange=()=>render();
+$('aCancel').onclick=()=>{clearAccForm();render();};
+$('aSave').onclick=()=>{
+  const type=$('aType').value, data={name:$('aName').value.trim(),type,ccy:$('aCcy').value,owner:$('aOwner').value};
+  if(type==='goal'){ const tg=Number($('aTarget').value), y=$('aYear').value.trim(); if(!Number.isFinite(tg)||tg<0) return setMsg('aMsg',T('errPositive')); Object.assign(data,{purpose:$('aPurpose').value,benef:$('aBenef').value,target:r2(tg),year:y?+y:''}); }
+  if(editingAcc){ Object.assign(acc(editingAcc),data); }
+  else{ const open=Number($('aOpen').value)||0; if(type!=='liability' && open<0) return setMsg('aMsg',T('errPositive'));
+    const a={id:uid(),...data,created:today()}; state.accounts.push(a);
+    if(open!==0) state.tx.push({id:uid(),seq:nextSeq(),date:today(),type:'opening',acc:a.id,amt:r2(open)}); }
+  clearAccForm(); save(); setMsg('aMsg',T('saved'),true); render();
+};
+
+/* ---------- ledger ---------- */
+const activeAccs = (filter) => state.accounts.filter(a=>!a.archived && (!filter||filter(a)));
+function renderLedger(c){
+  opts($('tType'), [['expense',T('e_expense')],['income',T('e_income')],['transfer',T('e_transfer')]]);
+  const type=$('tType').value, isT=type==='transfer';
+  if(!$('tDate').value) $('tDate').value=today();
+  opts($('tAcc'),activeAccs(a=>a.type!=='invest'||isT).map(a=>[a.id,accName(a)+' · '+money(c.bal[a.id],a.ccy)]));
+  $('tAccLabel').textContent=isT?T('fromAccount'):T('account');
+  $('tToWrap').classList.toggle('hide',!isT); $('tToAmtWrap').classList.toggle('hide',!isT); $('tCatWrap').classList.toggle('hide',isT);
+  opts($('tTo'), activeAccs(a=>a.id!==$('tAcc').value).map(a=>[a.id,accName(a)]));
+  opts($('tCat'), (type==='income'?INCOME_CATS:EXPENSE_CATS).map(k=>[k,catName(k)]));
+  opts($('tMem'), memberOpts(true));
+  const from=acc($('tAcc').value), to=acc($('tTo').value);
+  $('tAmtLabel').textContent=T('amountIn',{c:from?from.ccy:state.base}); $('tFxHint').textContent='';
+  if(isT && from && to){
+    $('tToAmtLabel').textContent=T('toAmountIn',{c:to.ccy});
+    if(from.ccy!==to.ccy){ $('tFxHint').textContent=T('fxHint',{a:from.ccy,b:to.ccy,r:+fx(1,from.ccy,to.ccy).toFixed(4)}); if($('tToAmt').dataset.auto!=='0') $('tToAmt').value=r2(fx(Number($('tAmt').value)||0,from.ccy,to.ccy)); }
+    else $('tToAmt').value=$('tAmt').value;
+    $('tToAmt').disabled = from.ccy===to.ccy;
+  }
+  if(!$('fMonth').dataset.init){ $('fMonth').value=thisMonth(); $('fMonth').dataset.init=1; }
+  opts($('fMem'), [['*',T('all')],...memberOpts(false)]); opts($('fAcc'), [['*',T('all')],...state.accounts.map(a=>[a.id,accName(a)])]);
+  opts($('fType'), [['*',T('all')],...['income','expense','transfer','buy','sell','opening'].map(k=>[k,T('e_'+k)])]);
+  const m=$('fMonth').value, fm=$('fMem').value, fa=$('fAcc').value, ft=$('fType').value;
+  const list=sortedTx().reverse().filter(t=>(!m||t.date.startsWith(m))&&(fm==='*'||t.mem===fm)&&(fa==='*'||t.acc===fa||t.to===fa)&&(ft==='*'||t.type===ft));
+  let inc=0,exp=0; const cats={};
+  for(const t of list){ const a=acc(t.acc); if(!a||isFuture(t)) continue; const v=fx(t.amt,a.ccy,state.base); if(t.type==='income') inc+=v; if(t.type==='expense'){ exp+=v; cats[t.cat]=(cats[t.cat]||0)+v; } }
+  $('ledgerSummary').replaceChildren(
+    h('div',{class:'tile'},h('small',null,T('income')),h('b',{class:'pos'},money(inc))), h('div',{class:'tile'},h('small',null,T('expense')),h('b',{class:'neg'},money(exp))),
+    h('div',{class:'tile'},h('small',null,T('net')),h('b',null,money(inc-exp))), h('div',{class:'tile'},h('small',null,T('savingRate')),h('b',null,inc>0?Math.round((inc-exp)/inc*100)+'%':'—')));
+  $('catBreakdown').replaceChildren(barList(Object.entries(cats).sort((a,b)=>b[1]-a[1]).map(([k,v],i)=>[catName(k)||T('none'),v,COLORS[i%COLORS.length]])));
+  $('txList').replaceChildren(txRows(list.slice(0,300), true));
+}
+function txRows(list, canDelete){
+  if(!list.length) return h('p',{class:'muted'},T('noEntries'));
+  return h('div',null,list.map(t=>{
+    const a=acc(t.acc), to=acc(t.to); if(!a) return null; let desc, amtText, cls='';
+    if(t.type==='transfer'){ desc=accName(a)+' → '+accName(to); amtText=money(t.amt,a.ccy)+(to&&to.ccy!==a.ccy?' → '+money(t.toAmt,to.ccy):''); }
+    else if(t.type==='buy'||t.type==='sell'){ desc=accName(a)+' · '+t.asset+' × '+t.qty; amtText=(t.type==='buy'?'−':'+')+money(t.amt,a.ccy); cls=t.type==='buy'?'neg':'pos'; if(t.noCash) amtText=money(t.amt,a.ccy); }
+    else { desc=accName(a)+(t.cat?' · '+catName(t.cat):''); const neg=t.type==='expense'; amtText=(neg?'−':'+')+money(t.amt,a.ccy); cls=neg?'neg':'pos'; }
+    return h('div',{class:'row',style:isFuture(t)?'opacity:.65':''},h('div',{class:'l'},h('span',{class:'chip'},T('e_'+t.type)),isFuture(t)?h('span',{class:'chip gold'},'📅 '+T('futureChip')):null,' ',desc,h('div',null,h('small',null,t.date+(t.mem?' · '+memberName(mem(t.mem)):'')+(t.note?' · '+t.note:'')))),
+      h('div',{class:'r'},h('span',{class:cls},amtText),canDelete?h('button',{class:'danger mini',onclick:()=>delTx(t.id)},'×'):null));
+  }));
+}
+function delTx(id){ if(!confirm(T('confirmDel'))) return; const keep=state.tx; state.tx=state.tx.filter(t=>t.id!==id); if(violation()){ state.tx=keep; alert(T('errDelBreaks')); return; } save(); render(); }
+['tType','tAcc','tTo','fMonth','fMem','fAcc','fType'].forEach(id=>$(id).onchange=()=>{ $('tToAmt').dataset.auto='1'; render(); });
+$('tAmt').oninput=()=>{ $('tToAmt').dataset.auto='1'; const f=acc($('tAcc').value), t=acc($('tTo').value); if(f&&t) $('tToAmt').value=r2(fx(Number($('tAmt').value)||0,f.ccy,t.ccy)); };
+$('tToAmt').oninput=()=>{ $('tToAmt').dataset.auto='0'; };
+$('tSave').onclick=()=>{
+  const type=$('tType').value, a=acc($('tAcc').value), amt=r2(Number($('tAmt').value));
+  if(!a) return setMsg('tMsg',T('errNeedAcc')); if(!Number.isFinite(amt)||amt<=0) return setMsg('tMsg',T('errPositive'));
+  const t={type,date:$('tDate').value||today(),acc:a.id,amt,mem:$('tMem').value,note:$('tNote').value.trim()};
+  if(type==='transfer'){ const to=acc($('tTo').value); if(!to) return setMsg('tMsg',T('errNeedAcc')); if(to.id===a.id) return setMsg('tMsg',T('errSame'));
+    const toAmt=a.ccy===to.ccy?amt:r2(Number($('tToAmt').value)); if(!Number.isFinite(toAmt)||toAmt<=0) return setMsg('tMsg',T('errPositive'));
+    Object.assign(t,{to:to.id,toAmt,rate:+(toAmt/amt).toFixed(6)}); } else t.cat=$('tCat').value;
+  const bad=tryAdd(t); if(bad) return setMsg('tMsg',T('errInsufficient',{a:accName(bad)}));
+  $('tNote').value=''; $('tToAmt').dataset.auto='1'; setMsg('tMsg',T('recorded'),true); render();
+};
+
+/* ---------- invest: quotes, auto-invest, dividends ---------- */
+async function api(params){
+  const u=new URL(state.quoteApi); for(const [k,v] of Object.entries(params)) u.searchParams.set(k,v);
+  const ctl=new AbortController(); const tm=setTimeout(()=>ctl.abort(),20000);
+  try{ const r=await fetch(u.href,{signal:ctl.signal}); const j=await r.json(); if(!r.ok) throw new Error(j.error||r.status); return j; } finally{ clearTimeout(tm); }
+}
+function heldSymbols(){ const c=compute(); const s=new Set(); for(const a of state.accounts) for(const [k,p] of Object.entries(c.pos[a.id]||{})) if(p.qty>0&&!isSim(k)) s.add(k); for(const p of state.plans) if(p.kind==='invest'&&!isSim(p.asset)) s.add(p.asset); return [...s]; }
+async function refreshQuotes(syms){
+  syms=[...new Set(syms||[...state.watch, ...heldSymbols()])].filter(s=>!isSim(s)); if(!syms.length) return;
+  setMsg('qMsg',T('loading'),true);
+  try{
+    for(let i=0;i<syms.length;i+=20){
+      const j=await api({symbols:syms.slice(i,i+20).join(',')});
+      for(const q of j.quotes||[]){ if(q.error||q.price==null) continue;
+        state.quotes[q.symbol]={name:q.name,ccy:q.currency,price:q.price,prev:q.prevClose,time:q.time,ex:q.exchange,hist:(q.hist||[]).map(x=>x[1]),divs:q.divs||[],fetched:Date.now()}; }
+    }
+    processDividends(); runPlans(); save(); setMsg('qMsg','');
+  }catch(e){ setMsg('qMsg',T('quoteErr',{e:e.message||e})); }
+  render();
+}
+function autoRefreshQuotes(){ if([...state.watch,...heldSymbols()].some(s=>!state.quotes[s]||Date.now()-(state.quotes[s].fetched||0)>5*60e3)) refreshQuotes(); }
+// 股息：按除息日前持有的份数入账；开启“股息自动再投资”时用这笔钱再买同一资产
+function processDividends(){
+  const txs=sortedTx();
+  for(const a of state.accounts.filter(a=>a.type==='invest')){
+    const syms=new Set(txs.filter(t=>t.acc===a.id&&(t.type==='buy'||t.type==='sell')&&!isSim(t.asset)).map(t=>t.asset));
+    for(const s of syms){
+      const q=state.quotes[s]; if(!q||!q.divs) continue;
+      for(const [date,per] of q.divs){
+        const key=a.id+'|'+s+'|'+date; if(state.divDone[key]||date>today()) continue;
+        let qty=0; for(const t of txs) if(t.acc===a.id&&t.asset===s&&t.date<date) qty+=t.type==='buy'?t.qty:t.type==='sell'?-t.qty:0;
+        state.divDone[key]=1; if(qty<=1e-9) continue;
+        const cash=r2(fx(qty*per,q.ccy,a.ccy)); if(cash<=0) continue;
+        tryAdd({type:'income',date,acc:a.id,amt:cash,cat:'investIncome',note:T('divRecv')+' '+s});
+        if(state.drip && Number.isFinite(q.price)){ const per1=fx(q.price,q.ccy,a.ccy), bq=Math.floor(cash/per1*100)/100; if(bq>0) tryAdd({type:'buy',date:today(),acc:a.id,asset:s,qty:bq,price:q.price,amt:r2(bq*per1),mem:a.owner,real:true,note:T('dripLabel')}); }
+      }
+    }
+  }
+}
+$('qRefresh').onclick=()=>refreshQuotes();
+$('qSearchBtn').onclick=async()=>{
+  const q=$('qSearch').value.trim(); if(!q) return;
+  $('qResults').replaceChildren(h('p',{class:'muted'},T('loading')));
+  try{ const j=await api({action:'search',q}); const res=j.results||[];
+    $('qResults').replaceChildren(...(res.length?res.map(r=>h('div',{class:'row'},h('div',{class:'l'},h('b',null,r.symbol),' ',r.name,h('span',{class:'chip gray'},r.exchange)),
+      h('div',{class:'r'},state.watch.includes(r.symbol)?h('small',{class:'ok'},'✓'):h('button',{class:'alt mini',onclick:()=>{state.watch.push(r.symbol);save();$('qResults').replaceChildren();refreshQuotes([r.symbol]);}},T('addWatch'))))):[h('p',{class:'muted'},T('noResults'))]));
+  }catch(e){ $('qResults').replaceChildren(h('p',{class:'neg'},T('quoteErr',{e:e.message||e}))); }
+};
+$('qSearch').onkeydown=e=>{ if(e.key==='Enter') $('qSearchBtn').click(); };
+function spark(canvas, data){
+  const dpr=window.devicePixelRatio||1, w=canvas.clientWidth||110, hh=36; canvas.width=w*dpr; canvas.height=hh*dpr; canvas.style.height=hh+'px';
+  const ctx=canvas.getContext('2d'); ctx.scale(dpr,dpr); if(!data||data.length<2) return;
+  const mn=Math.min(...data), mx=Math.max(...data), rg=mx-mn||1; ctx.strokeStyle=data.at(-1)>=data[0]?'#1f7a4f':'#b03a24'; ctx.lineWidth=1.5; ctx.beginPath();
+  data.forEach((v,i)=>{const x=i/(data.length-1)*(w-2)+1, y=hh-2-(v-mn)/rg*(hh-4); i?ctx.lineTo(x,y):ctx.moveTo(x,y);}); ctx.stroke();
+}
+function quoteRow(sym, price, ccy, prev, hist, extra, removable){
+  const chg=prev?(price/prev-1)*100:0, cv=h('canvas',{style:'width:110px'});
+  return [h('div',{class:'row'},h('div',{class:'l'},h('b',null,sym),h('span',{class:'chip gray'},ccy),extra),h('div',null,cv),
+    h('div',{class:'r'},Number.isFinite(price)?money(price,ccy):'—',h('small',{class:chg>=0?'pos':'neg'},' '+(chg>=0?'+':'')+chg.toFixed(2)+'%'),
+      removable?h('button',{class:'danger mini',title:T('remove'),onclick:()=>{state.watch=state.watch.filter(x=>x!==sym);save();render();}},'×'):null)),cv,hist];
+}
+function assetOptions(){ const real=[...new Set([...state.watch,...heldSymbols()])]; return [...real.map(k=>[k,k+' · '+T('realTag')+(state.quotes[k]?' ('+state.quotes[k].ccy+')':'')]), ...Object.keys(SIM_ASSETS).map(k=>[k,k+' · '+T('simTag')+' ('+SIM_ASSETS[k].ccy+')'])]; }
+function renderInvest(c){
+  const invs=activeAccs(a=>a.type==='invest');
+  // 汇总
+  let val=0,cost=0; for(const a of state.accounts.filter(a=>a.type==='invest')) for(const [k,p] of Object.entries(c.pos[a.id]||{})) if(p.qty>0){ val+=fx(posValue(a,k,p),a.ccy,state.base); cost+=fx(p.cost,a.ccy,state.base); }
+  const ch=todayChange(c);
+  $('invTiles').replaceChildren(h('div',{class:'tile'},h('small',null,T('invValue')),h('b',null,money(val))),
+    h('div',{class:'tile'},h('small',null,T('invPnl')),h('b',{class:val-cost>=0?'pos':'neg'},(val-cost>=0?'+':'')+money(val-cost))),
+    h('div',{class:'tile'},h('small',null,T('invToday')),h('b',{class:ch>=0?'pos':'neg'},(ch>=0?'+':'')+money(ch))));
+  const body=[];
+  for(const a of state.accounts.filter(a=>a.type==='invest')){
+    body.push(h('tr',null,h('td',null,h('b',null,accName(a))),h('td',{colspan:4},h('small',null,T('cashBal')+' '+money(c.bal[a.id],a.ccy)))));
+    for(const [k,p] of Object.entries(c.pos[a.id]||{}).filter(([,p])=>p.qty>0)){
+      const v=posValue(a,k,p), pl=v-p.cost, nm=state.quotes[k]?.name;
+      body.push(h('tr',null,h('td',null,'  '+k+' ',h('span',{class:'chip gray'},isSim(k)?T('simTag'):T('realTag')),nm?h('div',null,h('small',null,nm)):null),h('td',null,p.qty.toFixed(2)),h('td',null,money(p.cost/p.qty,a.ccy)),h('td',null,money(v,a.ccy)),h('td',{class:pl>=0?'pos':'neg'},(pl>=0?'+':'')+money(pl,a.ccy)+' ('+(p.cost?(pl/p.cost*100).toFixed(1):'0')+'%)')));
+    }
+  }
+  $('posTable').replaceChildren(body.length?h('table',null,h('thead',null,h('tr',null,...['asset','qty','avgCost','value','pnl'].map(k=>h('th',null,T(k))))),h('tbody',null,body)):h('p',{class:'muted'},T('noInvestAcc')));
+  // 每月自动投资
+  opts($('aiAcc'), invs.map(a=>[a.id,accName(a)+' · '+money(c.bal[a.id],a.ccy)])); opts($('aiAsset'), assetOptions());
+  const ia=acc($('aiAcc').value); $('aiAmtLabel').textContent=T('aiAmt',{c:ia?ia.ccy:state.base});
+  if(!$('aiDay').value) $('aiDay').value=Math.min(new Date().getDate(),28);
+  $('drip').checked=state.drip;
+  const divs=state.tx.filter(t=>t.cat==='investIncome').slice(-6).reverse();
+  $('divList').replaceChildren(...(divs.length?[h('h3',null,T('divRecv')),txRows(divs,false)]:[]));
+  // 行情
+  const wrows=state.watch.map(s=>{ const q=state.quotes[s]||{}; return quoteRow(s,q.price,q.ccy||'—',q.prev,q.hist,h('div',null,h('small',null,(q.name||'')+(q.time?' · '+T('quoteTime',{t:new Date(q.time).toLocaleString(lang,{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})}):''))),true); });
+  $('watch').replaceChildren(...wrows.map(r=>r[0])); wrows.forEach(r=>spark(r[1],r[2]));
+  const mk=state.market, srows=Object.entries(SIM_ASSETS).map(([k,cfg])=>quoteRow(k,mk.prices[k],cfg.ccy,assetPrev(k),mk.hist[k],null,false));
+  $('marketList').replaceChildren(h('small',null,T('day',{n:mk.day})),...srows.map(r=>r[0])); srows.forEach(r=>spark(r[1],r[2]));
+  // 下单
+  opts($('oAcc'), invs.map(a=>[a.id,accName(a)+' · '+money(c.bal[a.id],a.ccy)])); opts($('oAsset'), assetOptions()); opts($('oSide'), [['buy',T('buy')],['sell',T('sell')]]);
+  $('oSave').disabled=!invs.length; $('aiAdd').disabled=!invs.length;
+  const a=acc($('oAcc').value), k=$('oAsset').value, q=Number($('oQty').value)||0, p=assetPrice(k), ac=assetCcy(k);
+  if(!a) $('oQuote').textContent=T('noInvestAcc'); else if(!Number.isFinite(p)) $('oQuote').textContent=T('noQuote'); else if(!(ac in state.fx)) $('oQuote').textContent=T('unsupportedCcy',{c:ac});
+  else { const tot=q*p; $('oQuote').textContent=T('quote',{p:money(p,ac),t:money(tot,ac),a:money(fx(tot,ac,a.ccy),a.ccy)}); }
+}
+function gauss(){ let u=0,v=0; while(!u)u=Math.random(); while(!v)v=Math.random(); return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v); }
+function advance(days){
+  const mk=state.market;
+  for(let d=0;d<days;d++){ for(const [k,cfg] of Object.entries(SIM_ASSETS)){ mk.prices[k]=Math.max(.01, r2(mk.prices[k]*Math.exp(cfg.drift - cfg.vol*cfg.vol/2 + cfg.vol*gauss()))); mk.hist[k].push(mk.prices[k]); if(mk.hist[k].length>260) mk.hist[k].shift(); } mk.day++; }
+  save(); render();
+}
+$('adv1').onclick=()=>advance(1); $('adv21').onclick=()=>advance(21);
+['oAcc','oAsset','oSide','aiAcc'].forEach(id=>$(id).onchange=()=>render());
+$('oQty').oninput=()=>renderInvest(compute());
+$('drip').onchange=e=>{ state.drip=e.target.checked; save(); };
+$('aiAdd').onclick=()=>{
+  const a=acc($('aiAcc').value), k=$('aiAsset').value, v=r2(num($('aiAmt').value));
+  if(!a) return setMsg('aiMsg',T('noInvestAcc')); if(!(v>0)) return setMsg('aiMsg',T('errPositive'));
+  addPlan({kind:'invest',to:a.id,asset:k,amt:v,day:num($('aiDay').value)}); setMsg('aiMsg',T('aiAdded'),true); render();
+};
+$('oSave').onclick=()=>{
+  const a=acc($('oAcc').value), k=$('oAsset').value, side=$('oSide').value, q=Number($('oQty').value);
+  if(!a) return setMsg('oMsg',T('noInvestAcc'));
+  if(!Number.isFinite(q)||q<=0||Math.abs(q*100-Math.round(q*100))>1e-6) return setMsg('oMsg',T('errQty'));
+  const p=assetPrice(k), ac=assetCcy(k);
+  if(!Number.isFinite(p)) return setMsg('oMsg',T('noQuote')); if(!(ac in state.fx)) return setMsg('oMsg',T('unsupportedCcy',{c:ac}));
+  const amt=r2(fx(q*p,ac,a.ccy)); if(amt<=0) return setMsg('oMsg',T('errQty'));
+  const bad=tryAdd({type:side,date:today(),acc:a.id,asset:k,qty:q,price:p,amt,mem:a.owner,real:!isSim(k)});
+  if(bad) return setMsg('oMsg',side==='buy'?T('errInsufficient',{a:accName(bad)}):T('errHoldings'));
+  setMsg('oMsg',T('recorded'),true); render();
+};
+
+/* ---------- money grows ---------- */
+function renderMoney(c){
+  $('monthlyLabel').textContent=T('monthlyIn',{c:state.base});
+  const y=Number($('years').value), m=Number($('monthly').value), r=Number($('rate').value), inf=Number($('infl').value);
+  if(![y,m,r,inf].every(Number.isFinite)||y<1||y>100||m<0||r<=-100){ $('projTiles').replaceChildren(h('div',{class:'tile'},'—')); return; }
+  const start=totals(c||compute()).net, i=Math.pow(1+r/100,1/12)-1, fi=Math.pow(1+inf/100,1/12)-1, N=Math.round(y*12);
+  const nom=[start], real=[start], contrib=[start];
+  for(let k=1;k<=N;k++){ nom.push(nom[k-1]*(1+i)+m); real.push(nom[k]/Math.pow(1+fi,k)); contrib.push(contrib[k-1]+m); }
+  $('projTiles').replaceChildren(h('div',{class:'tile'},h('small',null,T('nominal')),h('b',null,money(nom.at(-1)))), h('div',{class:'tile'},h('small',null,T('real')),h('b',null,money(real.at(-1)))), h('div',{class:'tile'},h('small',null,T('contributed')),h('b',null,money(contrib.at(-1)))));
+  const cv=$('chart'), dpr=window.devicePixelRatio||1, W=cv.clientWidth||800, H=220; cv.width=W*dpr; cv.height=H*dpr; cv.style.height=H+'px';
+  const ctx=cv.getContext('2d'); ctx.scale(dpr,dpr); ctx.clearRect(0,0,W,H);
+  const all=[...nom,...real,...contrib], mx=Math.max(1,...all), mn=Math.min(0,...all), pad=24, X=k=>pad+k/N*(W-pad-8), Y=v=>H-pad-(v-mn)/(mx-mn)*(H-pad-10);
+  ctx.strokeStyle='#e3e9e4'; ctx.lineWidth=1; ctx.fillStyle='#62756b'; ctx.font='11px system-ui';
+  for(let g=0;g<=4;g++){ const yy=Y(mn+(mx-mn)*g/4); ctx.beginPath(); ctx.moveTo(pad,yy); ctx.lineTo(W-8,yy); ctx.stroke(); }
+  for(let yy=0;yy<=y;yy+=Math.max(1,Math.ceil(y/6))) ctx.fillText(String(yy),X(yy*12)-4,H-6);
+  for(const [arr,col,wid] of [[contrib,'#9fb3a8',2],[real,'#c9962b',2],[nom,'#23654f',3]]){ ctx.strokeStyle=col; ctx.lineWidth=wid; ctx.beginPath(); arr.forEach((v,k)=>k?ctx.lineTo(X(k),Y(v)):ctx.moveTo(X(k),Y(v))); ctx.stroke(); }
+}
+['years','monthly','rate','infl'].forEach(id=>$(id).oninput=()=>renderMoney());
+window.addEventListener('resize',()=>{ if(['money','invest'].includes(state.ui.tab)) render(); });
+
+/* ---------- me ---------- */
+function renderMe(){
+  $('modeCards').replaceChildren(h('small',null,T('modeHint')),...MODES.map(m=>h('div',{class:'row'},h('div',{class:'l'},h('b',null,T('m_'+m)),h('div',null,h('small',null,T('md_'+m)))),
+    h('div',{class:'r'},state.ui.mode===m?h('span',{class:'chip'},'✓'):h('button',{class:'alt mini',onclick:()=>setMode(m)},T('m_'+m))))));
+  opts($('base'), CURRENCIES.map(k=>[k,k])); $('base').value=state.base;
+  if(!$('fxGrid').contains(document.activeElement))
+    $('fxGrid').replaceChildren(...CURRENCIES.filter(k=>k!=='USD').map(k=>h('div',null,h('label',null,k),h('input',{type:'number',min:'0.0001',step:'any',value:String(state.fx[k]),oninput:e=>{const v=Number(e.target.value); if(Number.isFinite(v)&&v>0){state.fx[k]=v;save();}}}))));
+  if(document.activeElement!==$('quoteApi')) $('quoteApi').value=state.quoteApi;
+  if(document.activeElement!==$('planRate')) $('planRate').value=state.planRate;
+  if(document.activeElement!==$('coffee')) $('coffee').value=state.coffee;
+  $('coffeeLabel').textContent=T('coffeeLbl',{c:'USD'});
+  $('about').replaceChildren(...['ab1','ab2','ab3','ab4','ab5','ab6'].map((k,i)=>h('div',{class:'row'},h('div',{class:'l'+(i===0?' mission':'')},T(k)))));
+  $('roadmap').replaceChildren(...ROADMAP.map(([p,k,s])=>h('div',{class:'row'},h('div',{class:'l'},h('span',{class:'chip '+(p==='P0'?'gold':p==='P1'?'':'gray'),style:'margin:0 8px 0 0'},p),T(k)),h('div',{class:'r '+(s==='todo'?'muted':'ok')},T(s)))));
+}
+$('goAccounts').onclick=()=>showTab('accounts');
+$('base').onchange=()=>{ state.base=$('base').value; save(); render(); };
+$('fxReset').onclick=()=>{ state.fx={...FX_DEFAULT}; save(); $('fxGrid').replaceChildren(); render(); };
+$('quoteApi').onchange=e=>{ const v=e.target.value.trim(); if(/^https:\/\//.test(v)){ state.quoteApi=v; save(); } else e.target.value=state.quoteApi; };
+$('quoteApiReset').onclick=()=>{ state.quoteApi=QUOTE_API_DEFAULT; save(); render(); };
+$('planRate').oninput=e=>{ const v=num(e.target.value,NaN); if(Number.isFinite(v)&&v>=0&&v<=15){ state.planRate=v; save(); } };
+$('coffee').oninput=e=>{ const v=num(e.target.value,NaN); if(Number.isFinite(v)&&v>0){ state.coffee=v; save(); } };
+$('export').onclick=()=>{ const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}); const a=h('a',{href:URL.createObjectURL(blob),download:'wonderlegacy-backup-'+today()+'.json'}); document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),1000); };
+$('importBtn').onclick=()=>$('importFile').click();
+$('importFile').onchange=async e=>{ const f=e.target.files[0]; if(!f) return;
+  try{ const s=JSON.parse(await f.text()); if(!valid(s)) throw 0; state=normalize(s); save(); setMsg('sMsg',T('imported'),true); render(); } catch{ setMsg('sMsg',T('badFile')); }
+  e.target.value=''; };
+$('reset').onclick=()=>{ if(confirm(T('confirmReset'))){ state=fresh(); try{localStorage.removeItem(OLD_KEY);}catch{} save(); showTab('home'); } };
+$('lang').onchange=()=>{ lang=$('lang').value; localStorage.setItem(LANG_KEY,lang); renderTabs(); render(); };
+
+/* ---------- boot ---------- */
+state=load(); runPlans(); save();
+showTab(visibleTabs().includes(state.ui.tab)||['report','accounts'].includes(state.ui.tab)?state.ui.tab:'home');
+if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('/sw.js').catch(()=>{});
+if(upgraded){ const n=h('section',{style:'background:#eaf2ec'},T('migrated')); document.querySelector('nav').after(n); setTimeout(()=>n.remove(),6000); }
+</script>
+</body>
+</html>
