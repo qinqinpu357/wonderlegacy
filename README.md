@@ -83,3 +83,14 @@ Stored only in the browser (localStorage key `wonderlegacy-v2`, schema version 3
 - **Five-generation example** (Lin family, fictional): what each generation left — a rule, an education fund, a letter, a goal, a family tree. Buttons to start your own tree or an education goal.
 - **Promo link**: https://wonderlegacy.netlify.app/try (also `?try=25|50|100`) opens the pre-filled $300 vs $350, 15-year example.
 - **Anonymous counts** (Supabase table `wl_events`): only how many times a day people open the example, change simulator numbers, and create a goal, split by `src` = link / app. No amounts, balances, family info, user ids or IPs. Privacy policy updated.
+
+## V1.11 — mode themes and layouts (2026-12-08)
+- Each mode has its own color theme (Simple green, Invest blue, Family warm brown) and its own home layout and focus.
+- Greeting by time of day plus a household note for each month (red envelopes, tax season, back to school, year-end report…).
+- Simple: "Small everyday money can grow" — pick a habit (coffee, takeout, packed lunch, subscriptions, grocery list, carpool) and see it in 15 years.
+- Invest: holdings overview and "If the market drops 30%" shortcut. Family: members, mission, rules split, letters.
+- Softer cards (shadows instead of borders), icons on headings.
+
+## V1.12 — no-return switch and share card (2026-12-08)
+- Simulator: one tap between "With 5% return" and "If there's no return" ($9,000 vs about $13,364 in the example), plus a link to Hard times.
+- "Share this example": a 1080×1920 image (fits short videos) and link built only from the public example ($300 vs $325/$350/$400, 15 years, 5%) — never the user's balances, goal names or family data. Uses the phone's share sheet when available, otherwise save image / copy link.

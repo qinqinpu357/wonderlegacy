@@ -42,6 +42,8 @@ section{background:var(--card);border:1px solid var(--line);border-radius:18px;p
 .simdiff{background:#eef5f1;border-radius:14px;padding:12px 14px;margin-top:12px}
 .simdiff b.big{font-size:22px;color:#23654f}
 .gen{display:flex;gap:12px;padding:10px 0;border-bottom:1px dashed var(--line)}
+.simSeg{display:flex;margin:10px 0 0;width:100%}.simSeg button{flex:1;font-size:13px;padding:8px 6px}
+#shareImg{width:100%;border-radius:14px;box-shadow:0 4px 16px rgba(0,0,0,.12);margin:6px 0}
 .genbadge{flex:none;width:58px;height:58px;border-radius:50%;background:#eef5f1;color:var(--brand);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;text-align:center;line-height:1.2}
 .gen b{color:var(--dark)}.genleft{display:block;margin-top:4px;color:#8a6414!important;font-weight:600}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}.chips button{margin:0;padding:5px 12px;font-size:13px}
@@ -623,7 +625,9 @@ h2.ttl .ic{width:32px;height:32px;border-radius:10px;background:var(--tint);disp
   <section>
     <h2><span data-t="projection"></span><span class="term" data-pro="proCompound"></span></h2>
     <small data-t="projIntro"></small>
+    <div class="seg simSeg" id="simSeg"></div>
     <div id="simDiff"></div>
+    <div class="cardBtns" id="simActs"></div>
     <div class="chips" id="simChips"></div>
     <div class="chips" id="simChips2"></div>
     <div class="grid tight" style="margin-top:12px">
@@ -1081,6 +1085,20 @@ const I = {
   diffSame:['把方案 B 改成不同的金额，就能看到两个方案差多少。','Change Plan B to a different amount to compare the two plans.'],
   byAssume:['按假设估算','Estimate'],
   simGoal:['把这个方案设为目标','Make this plan a goal'],
+  segWith:['按 {r}% 收益假设','With {r}% return'], segNone:['如果没有收益','If there’s no return'], tagNone:['没有收益','No return'],
+  noneSub:['这就是你自己多存进去的钱。按 {r}% 收益假设时约多 {w}，多出的 {g} 来自收益。','This is just the extra money you put in. At a {r}% return it would be about {w} — the extra {g} comes from growth.'],
+  toStress:['如果遇到困难？','What if hard times hit?'],
+  shareBtn:['分享这个示例','Share this example'], shareTitle:['分享示例卡','Share the example card'],
+  sharePrivacy:['图片和链接只包含公开示例（每月 $300 对比多存一点，15 年，5% 假设），不包含你的余额、目标名称或家庭资料。朋友点开链接可以接着试。','The image and link only show a public example ($300 a month vs a bit more, 15 years, 5% assumed) — none of your balances, goal names or family details. Friends can open the link and try it.'],
+  shareNow:['分享','Share'], shareSave:['保存图片','Save image'], shareCopy:['复制链接','Copy link'], shareSaved:['图片已保存','Image saved'], shareCopied:['链接已复制','Link copied'],
+  shareTag:['像管理家族财富一样，管理家里有限的钱','Manage your family’s money like a family fortune'],
+  shareQ:['每月多存 {m}，15 年后会差多少？','Save {m} more a month — how much more in 15 years?'],
+  shareAbout:['15 年后约多','About this much more after 15 years'],
+  shareA:['每月存 $300','$300 a month'], shareB:['每月存 {m}','{m} a month'],
+  shareSplit:['其中自己多存进去 {p}，其余约 {g} 来自收益。','You put in {p} of it; about {g} comes from growth.'],
+  shareAssume:['示例按年收益率 5% 估算，不保证收益，不构成投资建议。','Example assumes a 5% yearly return. Not guaranteed; not investment advice.'],
+  shareCta:['用你自己的数字试一试','Try it with your own numbers'],
+  shareText:['每月多存 {m}，15 年后会差多少？用示例就能试：{u}','Save {m} more a month — how much more in 15 years? Try it: {u}'],
   simGoalPick:['这个目标是为了什么？','What is this goal for?'],
   simGoalPickX:['按方案 B：每月存 {m}，存 {y} 年，目标约 {t}。选一个用途，金额和期限会自动带过去。','Plan B: {m} a month for {y} years, about {t}. Pick a purpose — the amount and years carry over.'],
   simGoalOwn:['自己填名字','Name it myself'],
@@ -2602,6 +2620,46 @@ $('oSave').onclick=()=>{
   setMsg('oMsg',T('recorded'),true); render();
 };
 
+/* ---------- 分享示例卡：只用公开示例数字，不含任何个人或家庭数据 ---------- */
+function shareMore(){ const d=(Number($('monthlyB').value)||0)-(Number($('monthly').value)||0); return [25,50,100].includes(d)?d:50; }
+function shareUrl(more){ return 'https://wonderlegacy.netlify.app/'+(more===50?'try':'?try='+more); }
+function drawShareCard(more){
+  const W=1080,H=1920, cv=document.createElement('canvas'); cv.width=W; cv.height=H; const x=cv.getContext('2d');
+  const A=simProject(0,300,180,0.05/12,0), B=simProject(0,300+more,180,0.05/12,0), a=A.nom.at(-1), b=B.nom.at(-1), d=b-a, put=more*180;
+  const usd=v=>'$'+Math.round(v).toLocaleString('en-US'), zh=lang==='zh-CN', F='system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif';
+  const g=x.createLinearGradient(0,0,W,H); g.addColorStop(0,'#183d35'); g.addColorStop(1,'#2c7a5c'); x.fillStyle=g; x.fillRect(0,0,W,H);
+  x.fillStyle='rgba(255,255,255,.07)'; x.beginPath(); x.arc(W-90,160,260,0,7); x.fill(); x.beginPath(); x.arc(120,H-120,320,0,7); x.fill();
+  const txt=(t,y,size,color,weight,align)=>{ x.font=(weight||600)+' '+size+'px '+F; x.fillStyle=color||'#fff'; x.textAlign=align||'left'; x.fillText(t,align==='center'?W/2:90,y); };
+  const wrap=(t,y,size,color,weight,maxW,lh)=>{ x.font=(weight||600)+' '+size+'px '+F; x.fillStyle=color; x.textAlign='left'; let line=''; for(const ch of (zh?[...t]:t.split(/(\s+)/))){ const test=line+ch; if(x.measureText(test).width>maxW&&line&&!/^[，。、；：！？）」』,.;:!?)]/.test(ch)){ x.fillText(line,90,y); y+=lh; line=ch.trimStart?ch.trimStart():ch; } else line=test; } if(line) x.fillText(line,90,y); return y+lh; };
+  txt('WonderLegacy',150,52,'#fff',800); txt(T('shareTag'),215,32,'#c6ded3',500);
+  let y=wrap(T('shareQ',{m:'$'+more}),380,zh?76:64,'#fff',800,900,zh?100:84);
+  x.fillStyle='rgba(255,255,255,.12)'; x.beginPath(); x.roundRect(70,y,940,330,40); x.fill();
+  txt(T('shareAbout'),y+90,40,'#e6f1ec',600); txt('+'+usd(d),y+230,150,'#f2c66d',800);
+  y+=420;
+  // two bars
+  const bar=(label,val,yy,col,max)=>{ txt(label,yy,38,'#e6f1ec',600); x.font='800 42px '+F; x.fillStyle='#fff'; x.textAlign='right'; x.fillText(usd(val),990,yy); x.fillStyle='rgba(255,255,255,.14)'; x.beginPath(); x.roundRect(90,yy+24,900,48,24); x.fill(); x.fillStyle=col; x.beginPath(); x.roundRect(90,yy+24,Math.max(48,900*val/max),48,24); x.fill(); };
+  bar(T('shareA'),a,y,'#7fb89e',b); bar(T('shareB',{m:'$'+(300+more)}),b,y+150,'#f2c66d',b);
+  y+=330;
+  y=wrap(T('shareSplit',{p:usd(put),g:usd(d-put)}),y,38,'#e6f1ec',600,900,56);
+  y=wrap(T('shareAssume'),y+6,28,'#a9c9bb',500,900,40);
+  x.fillStyle='#fff'; x.beginPath(); x.roundRect(90,H-330,900,190,36); x.fill();
+  x.font='800 46px '+F; x.fillStyle='#183d35'; x.textAlign='center'; x.fillText(T('shareCta'),W/2,H-245);
+  x.font='700 40px '+F; x.fillStyle='#2c7a5c'; x.fillText(shareUrl(more).replace('https://',''),W/2,H-180);
+  return cv;
+}
+async function dlgShare(){
+  const more=shareMore(), cv=drawShareCard(more), url=shareUrl(more), text=T('shareText',{m:'$'+more,u:url});
+  const blob=await new Promise(r=>cv.toBlob(r,'image/png')), file=new File([blob],'wonderlegacy-example.png',{type:'image/png'});
+  const img=h('img',{id:'shareImg',src:cv.toDataURL('image/png'),alt:T('shareBtn')});
+  const msg=h('p',{class:'msg',id:'shMsg'});
+  const canFile=navigator.canShare&&navigator.canShare({files:[file]});
+  openDlg(h('h2',null,'📤 '+T('shareTitle')), h('p',{class:'muted',style:'margin-top:0'},T('sharePrivacy')), img,
+    navigator.share?h('button',{class:'big',onclick:async()=>{ try{ await navigator.share(canFile?{files:[file],text,url}:{text,url}); }catch{} }},T('shareNow')):null,
+    h('div',{class:'cardBtns'},
+      h('button',{class:'alt',onclick:()=>{ const a=document.createElement('a'); a.href=img.src; a.download='wonderlegacy-example.png'; document.body.appendChild(a); a.click(); a.remove(); setMsg('shMsg',T('shareSaved'),true); }},T('shareSave')),
+      h('button',{class:'alt',onclick:async()=>{ try{ await navigator.clipboard.writeText(text); setMsg('shMsg',T('shareCopied'),true); }catch{ setMsg('shMsg',url,true); } }},T('shareCopy'))),
+    msg, h('button',{class:'alt',style:'width:100%',onclick:closeDlg},T('close')));
+}
 /* ---------- 五代人示例：一个虚构家庭 ---------- */
 function dlgFiveGen(){
   const gens=[1,2,3,4,5].map(n=>h('div',{class:'gen'},h('div',{class:'genbadge'},T('fg_n',{n})),h('div',null,h('b',null,T('fg'+n+'t')),h('div',null,T('fg'+n+'x')),h('small',{class:'genleft'},'🎁 '+T('fg'+n+'l')))));
@@ -2620,9 +2678,10 @@ function track(action){
 function simEdited(){ if(!tracked.edit){ tracked.edit=1; track('sim_edit'); } }
 /* ---------- 家庭财富模拟：两个方案并排比较 ---------- */
 function simProject(start,m,N,i,fi){ const nom=[start],real=[start],con=[start]; for(let k=1;k<=N;k++){ nom.push(nom[k-1]*(1+i)+m); real.push(nom[k]/Math.pow(1+fi,k)); con.push(con[k-1]+m); } return {nom,real,con}; }
+let simNoRet=false;
 function simFill(v){ for(const [id,val] of Object.entries(v)) $(id).value=String(val); }
 function openSim(example,more){
-  if(example) simFill({simStart:0,years:15,monthly:300,monthlyB:300+(more||50),rate:5,infl:2.5});
+  if(example){ simFill({simStart:0,years:15,monthly:300,monthlyB:300+(more||50),rate:5,infl:2.5}); simNoRet=false; }
   if(example && !tracked.open){ tracked.open=1; track('sim_open'); }
   showTab('money');
 }
@@ -2639,8 +2698,11 @@ function renderMoney(){
     ...[10,15,20,30].map(n=>h('button',{class:(y===n?'':'alt ')+'mini',onclick:()=>{ $('years').value=String(n); simEdited(); renderMoney(); }},T('chipYears',{n}))),
     h('button',{class:'alt mini',onclick:()=>{ const v=realT>0?realT:Math.max(0,totals(compute()).net); $('simStart').value=String(Math.round(v)); simEdited(); renderMoney(); }},T('chipMine')));
   if(![y,m,mb,r,inf,st].every(Number.isFinite)||y<1||y>100||m<0||mb<0||st<0||r<=-100){ $('projTiles').replaceChildren(h('div',{class:'tile'},'—')); $('simDiff').replaceChildren(); return; }
+  // “如果没有收益”：一键把收益率当成 0%，看看只靠自己存是多少
+  $('simSeg').replaceChildren(h('button',{class:simNoRet?'':'on',onclick:()=>{simNoRet=false;simEdited();renderMoney();}},T('segWith',{r})),h('button',{class:simNoRet?'on':'',onclick:()=>{simNoRet=true;simEdited();renderMoney();}},T('segNone')));
+  const rr=simNoRet?0:r;
   // 与目标表单用同一种算法（年收益率 ÷ 12 按月复利），两边数字一致
-  const i=r/100/12, fi=Math.pow(1+inf/100,1/12)-1, N=Math.round(y*12);
+  const i=rr/100/12, fi=Math.pow(1+inf/100,1/12)-1, N=Math.round(y*12);
   const A=simProject(st,m,N,i,fi), Bp=simProject(st,mb,N,i,fi);
   const col=(cls,title,p)=>h('div',{class:'simcol '+cls},h('h3',null,title),
     h('div',{class:'row'},h('div',{class:'l'},h('small',null,T('nominal'))),h('div',{class:'r'},h('b',null,cur(p.nom.at(-1))))),
@@ -2648,7 +2710,15 @@ function renderMoney(){
     h('div',{class:'row'},h('div',{class:'l'},h('small',null,T('contributed'))),h('div',{class:'r'},h('b',null,cur(p.con.at(-1))))));
   $('projTiles').replaceChildren(col('a',T('colA',{m:cur(m)}),A), col('b',T('colB',{m:cur(mb)}),Bp));
   const dN=Bp.nom.at(-1)-A.nom.at(-1), dR=Bp.real.at(-1)-A.real.at(-1), dC=Bp.con.at(-1)-A.con.at(-1);
-  $('simDiff').replaceChildren(mb===m ? h('div',{class:'simdiff'},T('diffSame')) :
+  const dWith=simProject(st,mb,N,r/100/12,fi).nom.at(-1)-simProject(st,m,N,r/100/12,fi).nom.at(-1);
+  $('simActs').replaceChildren(
+    h('button',{class:'mini',onclick:()=>dlgShare()},'📤 '+T('shareBtn')),
+    h('button',{class:'alt mini',onclick:()=>showTab('stress')},'⛈️ '+T('toStress')));
+  $('simDiff').replaceChildren(mb===m ? h('div',{class:'simdiff'},T('diffSame')) : simNoRet ?
+    h('div',{class:'simdiff'},
+      h('div',null,T('diffHead',{d:cur(Math.abs(mb-m)),more:mb>m?T('more'):T('less'),y})),
+      h('div',null,h('b',{class:'big'},T(dN>=0?'bigMore':'bigLess',{a:cur(Math.abs(dN))})),h('span',{class:'simtag'},T('tagNone'))),
+      h('small',null,T('noneSub',{w:cur(Math.abs(dWith)),r,g:cur(Math.abs(dWith-dN))}))) :
     h('div',{class:'simdiff'},
       h('div',null,T('diffHead',{d:cur(Math.abs(mb-m)),more:mb>m?T('more'):T('less'),y})),
       h('div',null,h('b',{class:'big'},T(dN>=0?'bigMore':'bigLess',{a:cur(Math.abs(dN))})),h('span',{class:'simtag'},T('byAssume'))),
