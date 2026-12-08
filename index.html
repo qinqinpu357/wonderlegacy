@@ -212,6 +212,17 @@ h2.ttl .ic{width:32px;height:32px;border-radius:10px;background:var(--tint);disp
 .greetSub{color:var(--muted);margin-top:2px}
 .greetSeason{margin-top:10px;background:#fff;border-radius:14px;padding:10px 12px;box-shadow:0 1px 2px rgba(0,0,0,.05);font-size:14px;color:var(--ink)}
 .greetSeason b{color:var(--brand)}
+.focus{border:2px solid var(--brand);box-shadow:0 10px 28px rgba(0,0,0,.10)}
+.focus .fhead{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.focus .ftag{font-size:12px;font-weight:700;color:var(--brand);background:var(--tint);border-radius:999px;padding:3px 10px;display:inline-block;margin-bottom:6px}
+.focus .fname{font-size:20px;font-weight:800;color:var(--dark)}
+.focus .fbar{height:14px;border-radius:7px;background:var(--tint);overflow:hidden;margin:10px 0 6px}.focus .fbar i{display:block;height:100%;background:linear-gradient(90deg,var(--brand),var(--accent));border-radius:7px}
+.focus .fnums{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}.focus .fnums b{color:var(--dark);font-size:15px}
+.fmonth{margin-top:12px;border-radius:14px;padding:10px 12px;font-weight:600}
+.fmonth.done{background:#e7f4ec;color:#1f7a4f}.fmonth.todo{background:#fff4dc;color:#8a6414}
+.fstreak{font-size:13px;color:var(--muted);margin-top:6px}
+.fletter{margin-top:10px;font-size:14px}
+.fnudge{margin-top:10px;font-size:13px;color:var(--muted)}.fnudge a{color:var(--brand);font-weight:700;cursor:pointer}
 .habits{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:10px}
 .habit{white-space:normal;text-align:left;margin:0;background:var(--tint);color:var(--ink);border:1.5px solid transparent;border-radius:14px;padding:10px 12px;display:flex;gap:10px;align-items:center;font-weight:500}
 .habit.on{border-color:var(--brand);background:#fff}
@@ -250,6 +261,7 @@ h2.ttl .ic{width:32px;height:32px;border-radius:10px;background:var(--tint);disp
   <div style="display:flex;justify-content:center;margin:6px 0"><div class="seg" id="modeSeg"></div></div>
   <div style="text-align:center"><small id="modeDesc"></small></div>
   <section class="greet" id="greetCard"><div class="greetHi" id="greetHi"></div><div class="greetSub" id="greetSub"></div><div class="greetSeason" id="greetSeason"></div></section>
+  <section class="focus" id="focusCard"><div id="focusBox"></div></section>
   <section id="lifeCard"><h2 class="ttl"><span class="ic">🧺</span><span data-t="lifeTitle"></span></h2><small data-t="lifeSub"></small><div class="habits" id="habits"></div><div class="habitRes" id="habitRes"></div></section>
   <section id="investCard"><h2 class="ttl"><span class="ic">📈</span><span data-t="invHomeTitle"></span></h2><div id="invHome"></div></section>
   <section id="stressCard"><h2 class="ttl"><span class="ic">⛈️</span><span data-t="stressHomeTitle"></span></h2><div id="stressHome"></div></section>
@@ -642,7 +654,8 @@ h2.ttl .ic{width:32px;height:32px;border-radius:10px;background:var(--tint);disp
     <canvas id="chart" height="220" style="margin-top:10px"></canvas>
     <div class="legend"><span><i class="dot" style="background:#23654f"></i><span id="lgA"></span></span><span><i class="dot" style="background:#c9962b"></i><span id="lgB"></span></span><span><i class="dot" style="background:#9fb3a8"></i><span data-t="contributedA"></span></span></div>
     <small data-t="forecastNote"></small>
-    <button class="big" id="simGoal" style="margin-top:14px;width:100%" data-t="simGoal"></button>
+    <button class="big" id="simGoal" style="margin-top:14px;width:100%" data-t="simGoalEdu"></button>
+    <div style="text-align:center"><button class="alt mini" id="simGoalOther" data-t="simGoalOther"></button></div>
   </section>
 </div>
 
@@ -1085,6 +1098,23 @@ const I = {
   diffSame:['把方案 B 改成不同的金额，就能看到两个方案差多少。','Change Plan B to a different amount to compare the two plans.'],
   byAssume:['按假设估算','Estimate'],
   simGoal:['把这个方案设为目标','Make this plan a goal'],
+  simGoalEdu:['🎓 设为孩子的教育目标','🎓 Make it my child’s education goal'], simGoalOther:['用作其他目标…','Use it for another goal…'],
+  focusTag:['我家正在努力的目标','What our family is working toward'], focusNext:['换一个','Next'], focusBy:['{y} 年达成','by {y}'],
+  focusDone:['✓ {m} 月已经存了','✓ Saved for this month'], focusTodo:['这个月还没记，建议存 {a}','Not recorded this month yet — suggested {a}'], focusAuto:['这个月 {d} 日会自动记一笔 {a}','{a} will be recorded automatically on day {d}'],
+  focusAutoNext:['这个月还没记。从下个月起，每月 {d} 日会自动记一笔 {a}','Not recorded this month yet. From next month, {a} is recorded on day {d}'],
+  focusStreak:['🔥 已经连续 {n} 个月为这个目标存钱','🔥 {n} months in a row for this goal'],
+  focusSave:['这个月存了 ✓','I saved this month ✓'], focusMore:['再存一点','Add a bit more'], focusCal:['加到我的日历','Add to my calendar'],
+  focusLetter:['💌 已经给孩子留了一封信，{y} 年打开','💌 A letter is waiting — opens in {y}'],
+  focusWriteKid:['给孩子写一封信：家里为什么为这件事攒钱','Write your child a letter: why the family is saving for this'], focusWrite:['留一封信：这个目标对家里意味着什么','Leave a letter: what this goal means to the family'],
+  focusNudge:['目标只存在这台设备上。','This goal is only on this device.'], focusSignUp:['注册账号，换手机也能看到 →','Sign up to see it on any phone →'],
+  icsTitle:['WonderLegacy：给「{g}」存一笔','WonderLegacy: save for “{g}”'], icsDesc:['这个月计划存 {a}。打开 https://wonderlegacy.netlify.app 记一笔，看看进度。','Planned this month: {a}. Open https://wonderlegacy.netlify.app to record it and see your progress.'],
+  glHeadKid:['给孩子写一封信','Write a letter to your child'], glHead:['留一封信','Leave a letter'],
+  glIntro:['写几句话，告诉他家里为什么愿意为这件事攒钱。信会锁到目标达成那一年才能打开。','A few lines on why the family chose to save for this. It stays locked until the goal year.'],
+  glTo:['写给','To'], glTitleL:['标题','Title'], glText:['想说的话','Your words'], glOpen:['哪一年打开','Opens in'],
+  glTitleKid:['为什么我们为你的教育攒钱','Why we saved for your education'], glTitle:['关于「{g}」','About “{g}”'],
+  glHintKid:['比如：我们为什么来到这里；小时候家里怎么供我们读书；希望你记住什么……','For example: why we came here; how our family paid for school; what we hope you remember…'],
+  glHint:['比如：为什么这件事对我们家重要；我们是怎么一点点攒的……','For example: why this matters to our family; how we saved little by little…'],
+  glSave:['保存这封信','Save the letter'], glLater:['以后再写','Later'],
   segWith:['按 {r}% 收益假设','With {r}% return'], segNone:['如果没有收益','If there’s no return'], tagNone:['没有收益','No return'],
   noneSub:['这就是你自己多存进去的钱。按 {r}% 收益假设时约多 {w}，多出的 {g} 来自收益。','This is just the extra money you put in. At a {r}% return it would be about {w} — the extra {g} comes from growth.'],
   toStress:['如果遇到困难？','What if hard times hit?'],
@@ -1690,15 +1720,15 @@ function dlgReal(){
 }
 /* ---------- 首页：每种模式有自己的排版和重点 ---------- */
 const HOME_LAYOUT={
-  simple:['greetCard','tryCard','lifeCard','goalsCard','realCard','quickStart','appsCard','todayCard','planCard','weekCard','routeCard'],
-  invest:['greetCard','investCard','tryCard','stressCard','planCard','realCard','whereCard','goalsCard','appsCard','weekCard','todayCard'],
-  family:['greetCard','familyCard','routeCard','dnaCard','lettersCard','goalsCard','realCard','tryCard','appsCard','whereCard','todayCard']
+  simple:['greetCard','focusCard','tryCard','lifeCard','goalsCard','realCard','quickStart','appsCard','todayCard','planCard','weekCard','routeCard'],
+  invest:['greetCard','focusCard','investCard','tryCard','stressCard','planCard','realCard','whereCard','goalsCard','appsCard','weekCard','todayCard'],
+  family:['greetCard','focusCard','familyCard','routeCard','dnaCard','lettersCard','goalsCard','realCard','tryCard','appsCard','whereCard','todayCard']
 };
 const HABITS=[['☕','coffee',150],['🥡','takeout',110],['🍱','lunch',130],['📺','sub',15],['🛒','grocery',60],['🚗','commute',80]];
 let habitPick='coffee';
 function layoutHome(){
   const wrap=$('homeWrap'), order=HOME_LAYOUT[state.ui.mode]||HOME_LAYOUT.simple, sponsor=wrap.querySelector('.sponsor');
-  const all=['greetCard','tryCard','lifeCard','investCard','stressCard','familyCard','dnaCard','lettersCard','routeCard','realCard','planCard','quickStart','appsCard','todayCard','goalsCard','whereCard','weekCard'];
+  const all=['greetCard','focusCard','tryCard','lifeCard','investCard','stressCard','familyCard','dnaCard','lettersCard','routeCard','realCard','planCard','quickStart','appsCard','todayCard','goalsCard','whereCard','weekCard'];
   for(const id of all){ const el=$(id); if(!el) continue; if(!order.includes(id)){ el.classList.add('modeHide'); } else { el.classList.remove('modeHide'); } }
   for(const id of order){ const el=$(id); if(el) wrap.insertBefore(el, sponsor); }
 }
@@ -1745,9 +1775,59 @@ function renderFamilyHome(){
   $('lettersHome').replaceChildren(h('div',null,state.letters.length?(next?T('letterNext',{y:next.open,n:next.open-YEAR}):T('letterAllOpen')):T('letterNone')),
     h('div',{class:'cardBtns'},h('button',{class:'mini',onclick:()=>showTab('memory')},T('letterWrite'))));
 }
+/* ---------- 我家正在努力的目标：每月回来看进度的理由 ---------- */
+function goalMonthDone(g,ym){ return state.tx.some(t=>t.date&&t.date.slice(0,7)===ym&&((t.acc===g.id&&['income','opening'].includes(t.type))||(t.to===g.id&&t.type==='transfer'))); }
+function goalStreak(g){ let ym=thisMonth(), n=0; if(!goalMonthDone(g,ym)) ym=prevMonth(ym); while(n<240&&goalMonthDone(g,ym)){ n++; ym=prevMonth(ym); } return n; }
+function focusGoal(){ const gs=goalsList(); if(!gs.length) return null; return gs.find(g=>g.id===state.ui.focusGoal)||[...gs].sort((a,b)=>(b.created||'').localeCompare(a.created||''))[0]; }
+function renderFocus(c){
+  const g=focusGoal(); $('focusCard').classList.toggle('hide',!g); if(!g) return;
+  const need=goalNeed(g,c)||{cur:accValue(g,c),m:0,pct:0}, plan=state.plans.find(p=>p.kind==='save'&&p.to===g.id), done=goalMonthDone(g,thisMonth()), streak=goalStreak(g);
+  const monthly=plan?num(plan.amt):Math.max(0,Math.ceil(need.m)), cur=v=>money(v,g.ccy,false,true), letter=state.letters.find(l=>l.goal===g.id);
+  const gname=(P_ICON[g.purpose]||'🎯')+' '+accName(g);
+  $('focusBox').replaceChildren(
+    h('div',{class:'fhead'},h('div',null,h('span',{class:'ftag'},T('focusTag')),h('div',{class:'fname'},gname)),goalsList().length>1?h('button',{class:'alt mini',style:'margin:0',onclick:()=>{ const gs=goalsList(), i=gs.indexOf(g); state.ui.focusGoal=gs[(i+1)%gs.length].id; saveLocal(); render(); }},T('focusNext')):null),
+    h('div',{class:'fbar'},h('i',{style:'width:'+Math.max(2,need.pct||0).toFixed(1)+'%'})),
+    h('div',{class:'fnums'},h('span',null,h('b',null,cur(need.cur)),' / '+cur(g.target)),h('span',null,T('focusBy',{y:g.year}))),
+    h('div',{class:'fmonth '+(done?'done':'todo')},done?T('focusDone',{m:new Date().getMonth()+1}):plan?(plan.last===thisMonth()?T('focusAutoNext',{d:plan.day,a:cur(monthly)}):T('focusAuto',{d:plan.day,a:cur(monthly)})):T('focusTodo',{a:cur(monthly)})),
+    streak?h('div',{class:'fstreak'},T('focusStreak',{n:streak})):null,
+    h('div',{class:'cardBtns'},
+      h('button',{class:'mini',onclick:()=>dlgAddMoney(g.id,monthly||100)},done?T('focusMore'):T('focusSave')),
+      h('button',{class:'alt mini',onclick:()=>downloadIcs(g,monthly,plan?plan.day:new Date().getDate())},'📅 '+T('focusCal'))),
+    h('div',{class:'fletter'},letter?T('focusLetter',{y:letter.open}):h('a',{style:'color:var(--brand);font-weight:700;cursor:pointer',onclick:()=>dlgGoalLetter(g)},'💌 '+T(g.purpose==='education'?'focusWriteKid':'focusWrite'))),
+    !acct.user?h('div',{class:'fnudge'},T('focusNudge'),' ',h('a',{onclick:()=>{ showTab('me'); setTimeout(()=>$('acctSection').scrollIntoView({behavior:'smooth',block:'start'}),50); }},T('focusSignUp'))):null);
+}
+// 每月提醒：生成一个日历文件，手机自己的日历会每月提醒，不发邮件也不收集数据
+function downloadIcs(g,monthly,day){
+  const d=new Date(), y=d.getFullYear(), mo=d.getMonth(), dd=Math.min(28,Math.max(1,day||d.getDate()));
+  let start=new Date(y,mo,dd); if(start<new Date(y,mo,d.getDate())) start=new Date(y,mo+1,dd);
+  const ymd=x=>x.getFullYear()+String(x.getMonth()+1).padStart(2,'0')+String(x.getDate()).padStart(2,'0');
+  const stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
+  const esc=t=>String(t).replace(/[\\,;]/g,m=>'\\'+m).replace(/\n/g,'\\n');
+  const title=T('icsTitle',{g:accName(g)}), desc=T('icsDesc',{a:money(monthly,g.ccy,false,true)});
+  const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//WonderLegacy//EN','CALSCALE:GREGORIAN','BEGIN:VEVENT','UID:wl-'+g.id+'@wonderlegacy','DTSTAMP:'+stamp,'DTSTART;VALUE=DATE:'+ymd(start),'RRULE:FREQ=MONTHLY','SUMMARY:'+esc(title),'DESCRIPTION:'+esc(desc),'URL:https://wonderlegacy.netlify.app/','BEGIN:VALARM','TRIGGER:PT9H','ACTION:DISPLAY','DESCRIPTION:'+esc(title),'END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'})); a.download='wonderlegacy-monthly.ics'; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },500);
+}
+// 建好目标后：给孩子（或家人）写一封信，说明家里为什么为这件事攒钱
+function dlgGoalLetter(g){
+  const kid=state.members.find(m=>m.id===g.benef)||state.members.find(m=>m.role==='child');
+  const to=h('select'); opts(to,memberOpts(true)); if(kid) to.value=kid.id;
+  const isEdu=g.purpose==='education';
+  const title=h('input',{maxlength:'60',value:T(isEdu?'glTitleKid':'glTitle',{g:accName(g)})});
+  const text=h('textarea',{rows:'6',placeholder:T(isEdu?'glHintKid':'glHint')});
+  const yr=h('input',{type:'number',min:String(YEAR),max:'2200',value:String(g.year||YEAR+10)});
+  dlgAllow=true;
+  openDlg(h('h2',null,'💌 '+T(isEdu?'glHeadKid':'glHead')), h('p',{class:'muted',style:'margin-top:0'},T('glIntro')),
+    field(T('glTo'),to), field(T('glTitleL'),title), field(T('glText'),text), field(T('glOpen'),yr), h('p',{class:'msg',id:'glMsg'}),
+    dlgButtons(T('glSave'),()=>{
+      const tt=title.value.trim(), tx=text.value.trim(), y=Math.round(num(yr.value));
+      if(!tt||!tx) return setMsg('glMsg',T('errTitle')); if(y<YEAR||y>2200) return setMsg('glMsg',T('errYear'));
+      state.letters.push({id:uid(),to:to.value,from:selfMember().id,open:y,title:tt,text:tx,goal:g.id,created:today()});
+      save(); closeDlg(); render();
+    },T('glLater')));
+}
 function renderHome(c){
   const t=totals(c);
-  layoutHome(); renderGreet();
+  layoutHome(); renderGreet(); renderFocus(c);
   const md=state.ui.mode;
   if(md==='simple') renderLife();
   if(md==='invest'){ renderInvestHome(c); renderStressHome(); }
@@ -1888,7 +1968,7 @@ function openDlg(...content){
   dlgAllow=false; $('dlgBody').replaceChildren(...box.childNodes); if(!$('dlg').open) $('dlg').showModal(); }
 function closeDlg(){ $('dlg').close(); render(); }
 $('dlg').addEventListener('click',e=>{ if(e.target===$('dlg')) closeDlg(); });
-const dlgButtons = (okText, onOk) => h('div',{style:'display:flex;gap:8px;margin-top:14px'},h('button',{class:'big',style:'margin:0',onclick:onOk},okText),h('button',{class:'alt',style:'margin:0',onclick:closeDlg},T('cancel')));
+const dlgButtons = (okText, onOk, cancelText) => h('div',{style:'display:flex;gap:8px;margin-top:14px'},h('button',{class:'big',style:'margin:0',onclick:onOk},okText),h('button',{class:'alt',style:'margin:0',onclick:closeDlg},cancelText||T('cancel')));
 
 // 三个问题建立目标
 function dlgWizard(purpose,pre){
@@ -1932,13 +2012,14 @@ function dlgWizard(purpose,pre){
       if(H>0) state.tx.push({id:uid(),seq:nextSeq(),date:today(),type:'opening',acc:g.id,amt:H,note:T('q3').replace(/^3\.\s*/,'')});
       const m=monthlyNeed(T1,H,Y*12,RATE);
       if(auto.checked && m>0) addPlan({kind:'save',to:g.id,from:'',amt:Math.round(m)});
-      save(); closeDlg(); track('goal_create'); showTab(pre.fromSim?'home':'goals');
+      state.ui.focusGoal=g.id;
+      save(); closeDlg(); track('goal_create'); showTab('home'); setTimeout(()=>dlgGoalLetter(g),350);
     }));
 }
-function dlgAddMoney(goalId){
+function dlgAddMoney(goalId,preAmt){
   const to=h('select'); opts(to,[[ensureLiquid().id,T('hLiquid')],...goalsList().map(a=>[a.id,(P_ICON[a.purpose]||'')+' '+accName(a)])]);
   if(goalId) to.value=goalId;
-  const amt=h('input',{type:'number',min:'0',step:'10',value:'100'});
+  const amt=h('input',{type:'number',min:'0',step:'10',value:String(preAmt>0?Math.round(preAmt):100)});
   const src=h('select'); const liq=liquidAcc();
   opts(src,[['new',T('srcNew')],...(liq?[[liq.id,T('hLiquid')+' · '+money(compute().bal[liq.id],liq.ccy)]]:[])]);
   const syncSrc=()=>{ src.parentElement.classList.toggle('hide', to.value===liq?.id); }; to.onchange=syncSrc;
@@ -2734,15 +2815,19 @@ function renderMoney(){
 }
 ['simStart','years','monthly','monthlyB','rate','infl'].forEach(id=>$(id).oninput=()=>{ simEdited(); renderMoney(); });
 // 把这个方案设为目标：把方案 B 的金额和期限带进目标表单
-$('simGoal').onclick=()=>{
+let simGoalDirect=false;
+$('simGoalOther').onclick=()=>{ simGoalDirect=false; simGoalOpen(); };
+$('simGoal').onclick=()=>{ simGoalDirect=true; simGoalOpen(); };
+function simGoalOpen(){
   const y=Math.round(Number($('years').value)), mb=Number($('monthlyB').value), st=Math.max(0,Number($('simStart').value)||0), r=Number($('rate').value);
   if(!(y>=1)||!(mb>0)||!Number.isFinite(r)) return;
   const i=(r/100)/12, n=y*12, g=Math.pow(1+i,n), target=Math.round(i===0?st+mb*n:st*g+mb*(g-1)/i);
   const pre={amt:target,yrs:y,have:st,rate:r,fromSim:true};
+  if(simGoalDirect){ simGoalDirect=false; return dlgWizard('education',pre); }
   openDlg(h('h2',null,T('simGoalPick')), h('p',{class:'muted',style:'margin-top:0'},T('simGoalPickX',{m:money(mb,null,false,true),y,t:money(target,null,false,true)})),
     h('div',{class:'apps'},...[['education','🎓'],['emergency','🛟'],['custom','✏️']].map(([pp,ic])=>h('button',{class:'app',onclick:()=>{ closeDlg(); setTimeout(()=>dlgWizard(pp,pre),60); }},h('i',null,ic),T(pp==='custom'?'simGoalOwn':'t_'+pp)))),
     h('button',{class:'alt big',onclick:closeDlg},T('cancel')));
-};
+}
 window.addEventListener('resize',()=>{ if(['money','invest'].includes(state.ui.tab)) render(); });
 
 /* ---------- me ---------- */
@@ -2814,6 +2899,8 @@ async function checkTrialEnd(){
   if(readOnly() && state.askedPay!==trialEnd()){ state.askedPay=trialEnd(); saveLocal(); dlgPro(); }
 }
 setTimeout(checkTrialEnd,800);
+// 匿名每日访问计数：每台设备每天只算一次，不记任何个人信息
+setTimeout(()=>{ try{ if(localStorage.getItem('wl-visit-day')!==today()){ localStorage.setItem('wl-visit-day',today()); track('visit'); } }catch{} },1200);
 showTab(visibleTabs().includes(state.ui.tab)||['report','accounts'].includes(state.ui.tab)?state.ui.tab:'home');
 if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('/sw.js').catch(()=>{});
 if(upgraded){ const n=h('section',{style:'background:#eaf2ec'},T('migrated')); document.querySelector('nav').after(n); setTimeout(()=>n.remove(),6000); }

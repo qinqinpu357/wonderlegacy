@@ -94,3 +94,9 @@ Stored only in the browser (localStorage key `wonderlegacy-v2`, schema version 3
 ## V1.12 — no-return switch and share card (2026-12-08)
 - Simulator: one tap between "With 5% return" and "If there's no return" ($9,000 vs about $13,364 in the example), plus a link to Hard times.
 - "Share this example": a 1080×1920 image (fits short videos) and link built only from the public example ($300 vs $325/$350/$400, 15 years, 5%) — never the user's balances, goal names or family data. Uses the phone's share sheet when available, otherwise save image / copy link.
+
+## 待部署：V1.13 — 算完以后的下一步（计划 2027-01-06 部署）
+- 模拟页主按钮改成「🎓 设为孩子的教育目标」，金额、年数直接带过去；其他用途放在小链接里。
+- 建好目标后，马上邀请「给孩子写一封信：家里为什么为这件事攒钱」。信和目标绑在一起，锁到目标达成那年。
+- 首页最上面新增「我家正在努力的目标」：进度条、本月是否已存、连续几个月、「这个月存了 ✓」、「📅 加到我的日历」（生成每月提醒的日历文件，不发邮件、不收集数据）、信的状态，以及未登录时「注册账号，换手机也能看到」。
+- 匿名每日访问计数（`wl_events` 里 action = `visit`，每台设备每天算一次），隐私政策已更新。

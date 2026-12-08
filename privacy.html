@@ -9,7 +9,7 @@
 <li><b>云端备份（可选，默认关闭）</b>：你打开后，家庭数据会加密传输并保存在 Supabase（美国），只有你的账号能读取。</li>
 <li><b>订阅</b>：付款由 Stripe 处理。我们只收到订阅状态（例如“已订阅，到期日”），不会收到也不保存卡号。</li>
 <li><b>股票价格</b>：查询价格时只发送股票代码，不发送你的持仓或金额。</li>
-<li><b>匿名次数统计</b>：只统计三个动作每天发生的次数（打开示例、修改模拟参数、建立目标），以及是否来自推广链接。不记录金额、资产、家庭信息、IP 或任何能识别你的信息。</li></ul>
+<li><b>匿名次数统计</b>：只统计每天有多少台设备打开过网站（每台设备每天只算一次），以及三个动作每天发生的次数（打开示例、修改模拟参数、建立目标），和是否来自推广链接。不记录金额、资产、家庭信息、IP 或任何能识别你的信息。</li></ul>
 <h2>我们不做什么</h2><ul><li>不出售、出租或分享你的数据用于广告。</li><li>不使用第三方广告或追踪脚本。应用里的推荐卡片只是普通链接，不追踪点击。</li><li>不发送营销邮件。只发必要的账号邮件（登录、重设密码），Stripe 会发付款收据。</li></ul>
 <h2>你的权利</h2><ul><li>随时在“我的”页面导出全部数据。</li><li>随时删除云端备份，或删除整个账号（同时取消订阅）。</li><li>清除浏览器数据会删除设备上的记录，请先导出备份。</li></ul>
 <h2>服务提供商</h2><p>Netlify（网站托管）、Supabase（账号与云端备份）、Stripe（付款）、Gmail（发送账号邮件）。</p>
@@ -23,7 +23,7 @@
 <li><b>Cloud backup (optional, off by default)</b>: when you turn it on, your family data is sent over an encrypted connection and stored at Supabase (US), readable only by your account.</li>
 <li><b>Subscription</b>: payments are processed by Stripe. We receive only your subscription status (e.g. active, renewal date), never your card number.</li>
 <li><b>Stock prices</b>: price lookups send only the ticker symbol, never your holdings or amounts.</li>
-<li><b>Anonymous counts</b>: we count only how many times a day three actions happen (opening the example, changing simulator numbers, creating a goal) and whether the visit came from a promo link. No amounts, assets, family details, IP addresses or anything that identifies you.</li></ul>
+<li><b>Anonymous counts</b>: we count only how many devices open the site each day (each device once a day) and how many times a day three actions happen (opening the example, changing simulator numbers, creating a goal), and whether the visit came from a promo link. No amounts, assets, family details, IP addresses or anything that identifies you.</li></ul>
 <h2>What we don’t do</h2><ul><li>We don’t sell, rent or share your data for advertising.</li><li>No third-party ad or tracking scripts. Recommendation cards are plain links with no click tracking.</li><li>No marketing emails. Only essential account emails (sign-in, password reset); Stripe sends payment receipts.</li></ul>
 <h2>Your choices</h2><ul><li>Export all your data anytime from the Me page.</li><li>Delete your cloud backup, or your whole account (which also cancels your subscription), anytime.</li><li>Clearing your browser data deletes records on that device, so export a backup first.</li></ul>
 <h2>Service providers</h2><p>Netlify (hosting), Supabase (accounts and cloud backup), Stripe (payments), Gmail (account emails).</p>
