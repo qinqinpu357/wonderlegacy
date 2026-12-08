@@ -159,6 +159,33 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px;margin-top:10px
 [dir=rtl] .row .r{text-align:left}
 [dir=rtl] th,[dir=rtl] td{text-align:left}
 [dir=rtl] th:first-child,[dir=rtl] td:first-child{text-align:right}
+
+/* ---------- V1.9 视觉美化：标题、关键数字、按钮加粗，层次更清楚 ---------- */
+h2{font-weight:800;letter-spacing:-.2px;color:var(--dark)}
+nav button{font-weight:600}nav button.on{font-weight:700;box-shadow:0 2px 6px rgba(35,101,79,.25)}
+button{font-weight:600}
+button.big{font-size:17px;font-weight:700;box-shadow:0 4px 12px rgba(35,101,79,.22)}
+label{font-weight:600;color:#4e6358}
+.amount,.tile b,.simcol b,.simdiff b.big,#planTotal,.price{font-variant-numeric:tabular-nums}
+.amount{font-weight:800}
+.tile b{font-size:19px;font-weight:800;color:var(--dark)}
+.hero .tile b{color:#fff}
+.hero > small{font-weight:700;color:#e6f1ec;font-size:14px;letter-spacing:.3px}
+#modeDesc{color:#4e6358}
+#tryCard h2{font-size:21px;line-height:1.35}
+#tryPreview{color:#4e6358;line-height:1.7}
+#tryPreview b{color:var(--brand);font-weight:800}
+#tryCard small{font-weight:600}
+.route{transition:border-color .15s,box-shadow .15s}
+.route:hover{border-color:var(--brand);box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.route b{font-size:16px;font-weight:800;color:var(--dark)}
+.simcol h3{font-weight:800;color:var(--dark)}
+.simcol.b h3{color:#8a6414}
+.simcol b{font-weight:800}
+.simdiff{border:1px solid #cfe2d7}
+.simdiff b.big{font-size:26px;font-weight:800}
+#planTotal{font-weight:800;color:var(--dark)}
+.price{font-family:inherit;font-weight:800}
 </style>
 </head>
 <body>
@@ -1559,7 +1586,7 @@ function renderHome(c){
   $('eye').textContent=state.ui.hide?'🙈':'👁';
   // 试算入口：用示例数字直接给出一个具体答案
   { const i5=Math.pow(1.05,1/12)-1, a=simProject(0,300,180,i5,0).nom.at(-1), b=simProject(0,350,180,i5,0).nom.at(-1), cur=v=>money(v,'USD',false,true);
-    $('tryPreview').textContent=T('tryPreview',{a:cur(a),b:cur(b),d:cur(b-a)}); }
+    $('tryPreview').innerHTML=T('tryPreview',{a:'<b>'+cur(a)+'</b>',b:'<b>'+cur(b)+'</b>',d:'<b>'+cur(b-a)+'</b>'}); }
   // 卡片一：我的实际财富（用户自己输入的真实数字）
   const rt=realTotal(), rItems=REAL_KINDS.filter(([k])=>realVal(k));
   $('netWorth').textContent=rItems.length?money(rt,null,false,true):'—';

@@ -63,3 +63,16 @@ Stored only in the browser (localStorage key `wonderlegacy-v2`, schema version 3
 - Second route on the home page: **From your first savings to planning five generations** — set an education goal, or keep family rules and stories (Family mode).
 - **Family wealth simulator** (was "Money grows"): starting amount + Plan A vs Plan B monthly saving, side-by-side future amount / today's buying power / what you put in, the difference with an "Estimate" tag, quick chips (+$25/+$50/+$100, 10/15/20/30 years, use my numbers), and a link to set a goal. "Growth speed" renamed "Assumed yearly return". Available in every mode.
 - Clear split between real and virtual: "My recorded real assets" vs "Simulation results"; "Try with $100 of virtual money"; "Monthly auto-entry" instead of "auto-save".
+
+## 待部署：V1.9 视觉美化（计划 2027-01-06 部署）
+修改清单（已在 dev 分支完成，未上线）：
+1. 所有卡片标题加粗（800）并用深绿色，层次更清楚。
+2. 顶部菜单：文字加粗，当前页按钮加阴影。
+3. 主按钮（如「试算家庭财富」）加粗、加大、加阴影；所有按钮文字加粗。
+4. 表单标签加粗、颜色加深，更容易看清要填什么。
+5. 关键数字（总额、方块里的金额、方案对比、价格）加粗并等宽对齐。
+6. 首页问题标题加大；示例里的三个金额用绿色粗体突出。
+7. 「我记录的实际资产」标签加粗提亮。
+8. 两条长期规划卡片：标题加粗，鼠标移上去有边框提示。
+9. 模拟器：方案 A/B 标题加粗，方案 B 用金色；差额数字加大到 26px。
+10. 价格字体与全站统一（原来是衬线体）。
