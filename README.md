@@ -57,3 +57,9 @@ Stored only in the browser (localStorage key `wonderlegacy-v2`, schema version 3
 - **Payments only switch on with live Stripe keys**: `wl-billing` reports `live:false` for test keys, so real users never see a test checkout. Set `MONETIZE.testBilling = true` only for your own testing.
 - **Accounts**: email + password sign-up, password reset, opt-in cloud backup, delete account (cancels the subscription and removes cloud data).
 - `privacy.html` and `terms.html` (bilingual, includes refund policy), linked in the footer.
+
+## V1.8 — try first, simulate, then plan (2026-12-07)
+- Home opens with a concrete question ("Save $50 more a month — how much more in 15 years?"), a live example answer, and the main button **Try the family wealth simulator** (pre-filled example, no real money). "Record my family's real assets" is the second button.
+- Second route on the home page: **From your first savings to planning five generations** — set an education goal, or keep family rules and stories (Family mode).
+- **Family wealth simulator** (was "Money grows"): starting amount + Plan A vs Plan B monthly saving, side-by-side future amount / today's buying power / what you put in, the difference with an "Estimate" tag, quick chips (+$25/+$50/+$100, 10/15/20/30 years, use my numbers), and a link to set a goal. "Growth speed" renamed "Assumed yearly return". Available in every mode.
+- Clear split between real and virtual: "My recorded real assets" vs "Simulation results"; "Try with $100 of virtual money"; "Monthly auto-entry" instead of "auto-save".

@@ -11,7 +11,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="WonderLegacy">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="description" content="像管理家族财富一样，管理每个家庭有限的资源。家庭目标、每月自动存钱、家庭树与百年传承模拟。仅使用虚拟资金。">
+<meta name="description" content="像管理家族财富一样，管理每个家庭有限的资源。家庭财富模拟、家庭目标、家庭树与百年传承。用示例金额就能试，不需要真实转账。">
 <title>WonderLegacy</title>
 <style>
 *{box-sizing:border-box}
@@ -30,6 +30,19 @@ nav button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
 section{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin:12px 0}
 .hero{background:linear-gradient(135deg,#183d35,#23654f);color:#fff;border:0}
 .keycard{border:1.5px solid #e2c27a;background:linear-gradient(180deg,#fffaf0,var(--card) 70%)}
+.route{white-space:normal;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;background:#f4f7f5;color:var(--ink,#1f2a24);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0;font-weight:400;width:100%}
+.routes{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media (max-width:520px){.routes{grid-template-columns:1fr}}
+.route b{font-size:15px}.route small{color:#62756b;font-size:12.5px}
+.simtag{display:inline-block;font-size:12px;background:#fff3d6;color:#8a6414;border-radius:999px;padding:2px 10px;margin-left:6px;vertical-align:middle;font-weight:500}
+.simcols{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.simcol{border:1px solid var(--line);border-radius:14px;padding:12px}
+.simcol.b{border-color:#e2c27a;background:#fffaf0}
+.simcol h3{margin:0 0 6px;font-size:14px}
+.simcol .row{padding:4px 0}
+.simdiff{background:#eef5f1;border-radius:14px;padding:12px 14px;margin-top:12px}
+.simdiff b.big{font-size:22px;color:#23654f}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}.chips button{margin:0;padding:5px 12px;font-size:13px}
+@media (max-width:420px){.simcols{grid-template-columns:1fr}}
 #acctSection{scroll-margin-top:96px}
 .hero small,.hero .muted{color:#c6ded3}
 .amount{font-size:36px;font-weight:700;letter-spacing:-.5px}
@@ -167,6 +180,21 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px;margin-top:10px
 <div data-tab="home">
   <div style="display:flex;justify-content:center;margin:6px 0"><div class="seg" id="modeSeg"></div></div>
   <div style="text-align:center"><small id="modeDesc"></small></div>
+  <section class="keycard" id="tryCard">
+    <h2 style="margin:0 0 6px" data-t="tryQ"></h2>
+    <div id="tryPreview" class="muted" style="font-size:14px;margin-bottom:12px"></div>
+    <button class="big" id="tryBtn" data-t="tryBtn"></button>
+    <small style="display:block;text-align:center;margin:6px 0 10px" data-t="tryNote"></small>
+    <button class="alt" id="tryReal" style="width:100%" data-t="tryReal"></button>
+  </section>
+  <section id="routeCard">
+    <h2 style="margin:0 0 4px" data-t="routeTitle"></h2>
+    <small data-t="routeSub"></small>
+    <div class="routes" style="margin-top:10px">
+      <button class="route" id="routeEdu"><b data-t="routeEdu"></b><small data-t="routeEduX"></small></button>
+      <button class="route" id="routeLegacy"><b data-t="routeLegacy"></b><small data-t="routeLegacyX"></small></button>
+    </div>
+  </section>
   <section class="hero">
     <div id="heroMission"></div>
     <small data-t="realWealth"></small><button class="eye" id="eye" aria-label="hide"></button>
@@ -521,16 +549,21 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px;margin-top:10px
   <section>
     <h2><span data-t="projection"></span><span class="term" data-pro="proCompound"></span></h2>
     <small data-t="projIntro"></small>
-    <div class="grid tight">
-      <div><label data-t="years"></label><input id="years" type="number" min="1" max="100" value="18"></div>
+    <div class="grid tight" style="margin-top:8px">
+      <div><label id="startLabel"></label><input id="simStart" type="number" min="0" step="any" value="0"></div>
+      <div><label data-t="years"></label><input id="years" type="number" min="1" max="100" value="15"></div>
       <div><label id="monthlyLabel"></label><input id="monthly" type="number" min="0" value="300"></div>
+      <div><label id="monthlyBLabel"></label><input id="monthlyB" type="number" min="0" value="350"></div>
       <div><label data-t="growthRate"></label><input id="rate" type="number" min="-50" max="30" step="0.5" value="5"></div>
       <div><label data-t="inflation"></label><input id="infl" type="number" min="0" max="20" step="0.5" value="2.5"></div>
     </div>
-    <div class="grid tight" style="margin-top:12px" id="projTiles"></div>
-    <canvas id="chart" height="220"></canvas>
-    <div class="legend"><span><i class="dot" style="background:#23654f"></i><span data-t="nominal"></span></span><span><i class="dot" style="background:#c9962b"></i><span data-t="real"></span></span><span><i class="dot" style="background:#9fb3a8"></i><span data-t="contributed"></span></span></div>
+    <div class="chips" id="simChips"></div>
+    <div id="simDiff"></div>
+    <div class="simcols" id="projTiles"></div>
+    <canvas id="chart" height="220" style="margin-top:10px"></canvas>
+    <div class="legend"><span><i class="dot" style="background:#23654f"></i><span id="lgA"></span></span><span><i class="dot" style="background:#c9962b"></i><span id="lgB"></span></span><span><i class="dot" style="background:#9fb3a8"></i><span data-t="contributedA"></span></span></div>
     <small data-t="forecastNote"></small>
+    <button class="alt" id="simGoal" style="margin-top:10px" data-t="simGoal"></button>
   </section>
 </div>
 
@@ -592,7 +625,7 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px;margin-top:10px
 </div>
 
 <footer data-t="footer"></footer>
-<div class="noprint" style="text-align:center;font-size:12px;margin:-6px 0 24px"><a href="/privacy.html" data-t="privacy"></a> · <a href="/terms.html" data-t="terms"></a> · <a href="mailto:wonderfamily88@gmail.com" data-t="contactUs"></a></div>
+<div class="noprint" style="text-align:center;font-size:12px;margin:10px 0 28px"><a href="/privacy.html" data-t="privacy"></a> · <a href="/terms.html" data-t="terms"></a> · <a href="mailto:wonderfamily88@gmail.com" data-t="contactUs"></a></div>
 </main>
 <dialog id="dlg"><div class="in" id="dlgBody"></div></dialog>
 
@@ -631,9 +664,9 @@ const DNA_DEFAULT = [['education',35],['parents',20],['medical',15],['growth',20
 const TEMPLATES = [['education',40000,15],['parents',50000,10],['emergency',15000,2],['home',60000,5],['retire',300000,25],['travel',5000,1],['giving',5000,5],['legacy',100000,30],['custom',10000,3]];
 const MODES = ['simple','invest','family'];
 const MODE_TABS = {
-  simple:['home','goals','ledger','memory','me'],
-  invest:['home','goals','invest','money','stress','ledger','memory','me'],
-  family:['home','goals','tree','dna','legacy','invest','money','stress','ledger','memory','me']
+  simple:['home','money','goals','ledger','memory','me'],
+  invest:['home','money','goals','invest','stress','ledger','memory','me'],
+  family:['home','money','goals','tree','dna','legacy','invest','stress','ledger','memory','me']
 };
 /* ---------------------------- 会员与赞助设置（运营者在这里改） ----------------------------
    - 每位新用户从第一次使用（或注册账号）起免费试用 3 个月，所有功能开放。
@@ -664,7 +697,7 @@ const I = {
   tagline:['像管理家族财富一样，管理每个家庭有限的资源','Manage your family’s limited resources the way family offices manage wealth'],
   // tabs
   home:['首页','Home'], goals:['我的目标','My goals'], ledger:['收支记录','Money in & out'], memory:['家庭记忆','Family memories'], me:['我的','Me'],
-  invest:['我的投资','My investments'], money:['钱生钱','Money grows'], stress:['如果遇到困难','If hard times come'],
+  invest:['我的投资','My investments'], money:['家庭财富模拟','Wealth simulator'], stress:['如果遇到困难','If hard times come'],
   tree:['家庭树','Family tree'], dna:['家庭规则','Family rules'], legacy:['给后代留一笔钱','Leave money for descendants'], accounts:['我的账户','My accounts'], report:['家庭报告','Family report'],
   // pro terms (shown small)
   proAlloc:['资产配置','asset allocation'], proDCA:['定期投资','dollar-cost averaging'], proCompound:['复利','compound growth'], proRisk:['风险敞口','risk exposure'],
@@ -672,22 +705,31 @@ const I = {
   proMC:['蒙特卡洛模拟','Monte Carlo simulation'], proBenef:['受益人','beneficiary'], proRate:['年化收益率','annual return'],
   // modes
   m_simple:['简单','Simple'], m_invest:['投资','Invest'], m_family:['家族','Family'],
-  md_simple:['存钱、建立家庭目标、每月自动存钱、查看进度。不需要任何金融知识。','Save money, set family goals, save automatically each month, watch progress. No finance knowledge needed.'],
-  md_invest:['再加上：虚拟股票和基金、每月自动投资、股息、钱生钱、如果遇到困难。','Adds: virtual stocks & funds, monthly auto-invest, dividends, growth and hard-times checks.'],
+  md_simple:['试算家庭财富、建立家庭目标、每月自动记一笔、查看进度。不需要任何金融知识。','Save money, set family goals, save automatically each month, watch progress. No finance knowledge needed.'],
+  md_invest:['再加上：虚拟股票和基金、每月自动投资、股息、如果遇到困难。','Adds: virtual stocks & funds, monthly auto-invest, dividends, growth and hard-times checks.'],
   md_family:['再加上：家庭树、家庭规则、给后代留一笔钱的百年模拟。','Adds: family tree, family rules and a 100-year legacy simulation.'],
   modeTitle:['使用模式','Mode'], modeHint:['随时切换，数据不会丢失。不需要考试，也没有财富门槛。','Switch any time; nothing is lost. No tests, no minimums.'],
   // home
   myWealth:['我的家庭财富','My family wealth'],
-  realWealth:['我的实际财富','My real wealth'],
+  realWealth:['我记录的实际资产','My recorded real assets'],
+  tryQ:['每月多存 $50，15 年后会差多少？','Save $50 more a month — how much more in 15 years?'],
+  tryPreview:['示例（假设年收益率 5%）：每月存 $300，15 年后约 {a}；每月存 $350，约 {b}，多出 {d}。','Example (assuming 5% a year): $300 a month grows to about {a} in 15 years; $350 a month to about {b} — {d} more.'],
+  tryBtn:['试算家庭财富','Try the family wealth simulator'],
+  tryNote:['用示例金额就能试，不需要真实转账','Try it with example amounts — no real money moves'],
+  tryReal:['记录我家的实际资产','Record my family’s real assets'],
+  routeTitle:['从存第一笔钱，到规划五代人','From your first savings to planning five generations'],
+  routeSub:['想做长期规划？从这里开始。','Planning for the long run? Start here.'],
+  routeEdu:['🎓 给孩子设一个教育目标','🎓 Set an education goal for a child'], routeEduX:['回答三个问题，算出每月要存多少。','Answer three questions to see what to save each month.'],
+  routeLegacy:['🌳 为后代保留家庭规则和故事','🌳 Keep family rules and stories for future generations'], routeLegacyX:['家庭规则、家族树和百年传承模拟。','Family rules, family tree and a 100-year legacy simulation.'],
   realEmpty:['先输入你家现在真实有多少钱，看清楚钱都放在哪里。','Start by entering what your family really has today, so you can see where it all is.'],
   realUpdated:['{d} 更新','Updated {d}'], realVsPrev:['比 {d} {a}','{a} since {d}'],
   realStart:['输入我现有的钱','Enter what I have'], realUpdate:['更新实际数字','Update my numbers'],
   realTitle:['我现在真实有多少钱','What I really have today'],
   realHint:['填你现在的真实余额（{c}），没有的留空。只是记下来看清楚，钱不会被转移，也不要填账号。','Enter today’s real balances ({c}); leave blank if none. This is just a note to see clearly — no money moves, and don’t enter account numbers.'],
   realBad:['请输入 0 或正数','Please enter 0 or a positive number'],
-  realWhereNote:['按你输入的实际数字计算。下面“存钱和投资后的变化”是你在 App 里的计划和模拟。','Based on the real numbers you entered. “After saving & investing” below is your plan and simulation in the app.'],
-  planWealth:['存钱和投资后的变化','After saving & investing'],
-  planWealthX:['这里是你在 App 里记的存钱、目标和模拟投资，会随着每月存钱和投资慢慢变化。它和上面的实际财富分开计算。','Your saving, goals and simulated investing recorded in the app. It changes as you save and invest each month, and is counted separately from your real wealth above.'],
+  realWhereNote:['按你记录的实际资产计算。“模拟结果”是你在 App 里用虚拟资金做的计划和演练。','Based on the real numbers you entered. “After saving & investing” below is your plan and simulation in the app.'],
+  planWealth:['模拟结果','Simulation results'],
+  planWealthX:['这里是你在 App 里用虚拟资金做的存钱、目标和模拟投资，和上面记录的实际资产分开计算，不会动你真实的钱。','Your saving, goals and simulated investing recorded in the app. It changes as you save and invest each month, and is counted separately from your real wealth above.'],
   hLedgerCash:['记下的现金','Cash in my records'],
   rk_cash:['随时可以用的钱','Money I can use any time'], rx_cash:['支票账户、储蓄账户、现金','Checking, savings, cash'],
   rk_fixed:['定期存款','Fixed deposits'], rx_fixed:['CD、储蓄债券等一段时间内不动的钱','CDs, savings bonds — money set aside for a while'],
@@ -751,10 +793,10 @@ const I = {
   supportUs:['请我们喝杯咖啡','Buy us a coffee'],
   proOnly:['免费试用已结束，要继续吗？','Your free trial has ended. Continue?'], proOnlyX:['订阅完整版（{p}/月 或 {y}/年）就能继续记录和规划。不订阅也没关系：你的数据都还在，可以随时查看，只是不能再新增、修改或删除。','Subscribe ({p}/month or {y}/year) to keep recording and planning. If not, that’s fine: your data stays here and you can view it anytime; you just can’t add, change or delete.'],
   sponsored:['赞助','Sponsored'], ourProducts:['我们的其他产品','From our team'], hideSponsor:['不再显示','Hide'],
-  qsTitle:['从 100 美元开始你的家庭基金','Start your family fund with $100'],
-  qsText:['不设门槛。先存入 100 美元虚拟资金，再为家里建立第一个目标。','No minimum. Put in $100 of virtual money, then set your family’s first goal.'],
-  qsBtn:['用 $100 开始','Start with $100'],
-  a_add:['存钱','Add money'], a_daily:['今日省钱','Saved today'], a_auto:['每月自动存钱','Auto-save'], a_report:['家庭报告','Reports'], a_letter:['给孩子的信','Letters'], a_wish:['愿望清单','Wishes'],
+  qsTitle:['先用虚拟资金演练一次','Practice first with virtual money'],
+  qsText:['这 $100 只是虚拟资金，不会从你的银行扣钱。用它试着存钱、建一个家庭目标，看看系统怎么帮你记录。','This $100 is virtual — nothing is taken from your bank. Use it to try saving and setting a family goal.'],
+  qsBtn:['用 $100 虚拟资金试试','Try with $100 of virtual money'],
+  a_add:['存钱','Add money'], a_daily:['今日省钱','Saved today'], a_auto:['每月自动记一笔','Monthly auto-entry'], a_report:['家庭报告','Reports'], a_letter:['给孩子的信','Letters'], a_wish:['愿望清单','Wishes'],
   a_record:['记一笔','Record'], a_more:['全部目标','All goals'],
   todayTitle:['今天','Today'], tipTitle:['每日小知识','Today’s tip'],
   dailyAsk:['今天省下了一点钱吗？比如少买了一杯咖啡。','Saved a little today? Like skipping a coffee?'],
@@ -780,11 +822,11 @@ const I = {
   assume:['假设钱生钱速度为每年 {r}%，按月存入；未考虑税费、通胀及市场波动。仅用于虚拟模拟。','Assumes money grows {r}% a year with monthly deposits; ignores tax, inflation and market swings. Virtual simulation only.'],
   autoCheck:['每月自动帮我存这笔钱（虚拟）','Save this automatically every month (virtual)'],
   createGoal:['建立目标','Create goal'], goalCreated:['目标已建立','Goal created'],
-  saveOnce:['存一笔','Add money'], setAuto:['每月自动存钱','Auto-save monthly'], adjust:['调整','Adjust'],
+  saveOnce:['存一笔','Add money'], setAuto:['每月自动记一笔','Record monthly automatically'], adjust:['调整','Adjust'],
   needLine:['每月需要存 {m}（每天约 {d}）就能在 {y} 年达成','Save {m} a month (about {d} a day) to reach it by {y}'],
   goalDone:['已达成 🎉','Reached 🎉'], forWhom:['留给 {w}','For {w}'], byYear:['{y} 年','by {y}'],
-  autoSaveTitle:['每月自动存钱','Monthly auto-save'], autoSaveHint:['每到设定的日子，系统会自动把钱存进目标（虚拟资金）。可随时暂停。','On the chosen day each month, money moves into the goal automatically (virtual). Pause any time.'],
-  noPlans:['还没有自动存钱计划','No auto-save plans yet'],
+  autoSaveTitle:['每月自动记一笔','Monthly auto-entry'], autoSaveHint:['每到设定的日子，系统自动在账本里为目标记一笔存入。只是记录，不会动你真实的钱。可随时暂停。','On the chosen day each month, money moves into the goal automatically (virtual). Pause any time.'],
+  noPlans:['还没有每月自动记录','No monthly auto-entries yet'],
   planSave:['每月 {d} 日存 {a} → {g}','On day {d}: {a} → {g}'], planInvest:['每月 {d} 日投资 {a} → {s}（{g}）','On day {d}: invest {a} in {s} ({g})'],
   pause:['暂停','Pause'], resume:['继续','Resume'], paused:['已暂停','Paused'],
   srcNew:['新存入的钱（虚拟）','New money (virtual)'], from:['钱从哪里来','Where the money comes from'],
@@ -923,8 +965,16 @@ const I = {
   qty:['份数','Units'], avgCost:['平均买入价','Avg cost'], value:['现在值','Value'], pnl:['赚了 / 亏了','Gain / loss'], cashBal:['账户里的现金','Cash'],
   noInvestAcc:['请先在“我的账户”里新建一个投资账户','Create an investment account first'], noHoldings:['还没有投资','No investments yet'],
   // money
-  projection:['钱生钱：坚持存下去会怎样','Money grows: what steady saving does'], projIntro:['从现在的家庭财富出发，每月存一点，看看多年以后。','Start from today’s family wealth, add a bit each month, and look ahead.'],
-  years:['多少年','Years'], monthlyIn:['每月存入（{c}）','Each month ({c})'], growthRate:['钱生钱速度（每年 %）','Growth per year (%)'], inflation:['物价上涨（每年 %）','Prices rise per year (%)'],
+  projection:['家庭财富模拟','Family wealth simulator'], projIntro:['比较两个每月存钱方案，看看多年后差多少。数字都可以改，只是试算，不会动真实的钱。','Compare two monthly saving plans and see the difference years later. Change any number — it’s only a simulation.'],
+  years:['多少年','Years'], monthlyIn:['每月存入（{c}）','Each month ({c})'], growthRate:['假设年收益率（%）','Assumed yearly return (%)'], inflation:['物价上涨（每年 %）','Prices rise per year (%)'],
+  simStart:['现在已有（{c}）','Starting amount ({c})'], planA:['方案 A：每月存（{c}）','Plan A: monthly ({c})'], planB:['方案 B：每月存（{c}）','Plan B: monthly ({c})'],
+  colA:['方案 A · 每月 {m}','Plan A · {m}/mo'], colB:['方案 B · 每月 {m}','Plan B · {m}/mo'], contributedA:['方案 A 自己存进去的','Plan A: what you put in'],
+  chipMore:['B 比 A 多 {a}','B = A + {a}'], chipYears:['{n} 年','{n} yrs'], chipMine:['用我的数字','Use my numbers'],
+  diffHead:['每月{more} {d}，{y} 年后差','Saving {d} {more} a month, after {y} years the difference is'], more:['多存','more'], less:['少存','less'],
+  diffSub:['相当于今天的 {r}。其中自己多存进去 {c}，其余 {g} 来自假设的收益。','About {r} in today’s money. You put in {c} of it; the other {g} comes from the assumed return.'],
+  diffSame:['把方案 B 改成不同的金额，就能看到两个方案差多少。','Change Plan B to a different amount to compare the two plans.'],
+  byAssume:['按假设估算','Estimate'],
+  simGoal:['想坚持下去？建一个家庭目标 →','Want to stick with it? Set a family goal →'],
   nominal:['到时候的金额','Future amount'], real:['相当于今天的钱','In today’s money'], contributed:['自己存进去的','What you put in'],
   forecastNote:['每月末存入、收益继续生钱；不含税费，不保证收益。','Monthly deposits, growth reinvested; no tax or fees; nothing is guaranteed.'],
   // me
@@ -1507,6 +1557,9 @@ function renderHome(c){
   $('heroMission').replaceChildren(state.dna.mission?h('div',{class:'mission'},state.dna.mission):'');
   maskOn=true;
   $('eye').textContent=state.ui.hide?'🙈':'👁';
+  // 试算入口：用示例数字直接给出一个具体答案
+  { const i5=Math.pow(1.05,1/12)-1, a=simProject(0,300,180,i5,0).nom.at(-1), b=simProject(0,350,180,i5,0).nom.at(-1), cur=v=>money(v,'USD',false,true);
+    $('tryPreview').textContent=T('tryPreview',{a:cur(a),b:cur(b),d:cur(b-a)}); }
   // 卡片一：我的实际财富（用户自己输入的真实数字）
   const rt=realTotal(), rItems=REAL_KINDS.filter(([k])=>realVal(k));
   $('netWorth').textContent=rItems.length?money(rt,null,false,true):'—';
@@ -1538,7 +1591,7 @@ function renderHome(c){
     ['✍️','a_record',()=>showTab('ledger')],
     ['🎯','a_more',()=>showTab('goals')]
   ];
-  if(state.ui.mode!=='simple') apps.push(['📈','invest',()=>showTab('invest')],['🌱','money',()=>showTab('money')],['⛈️','stress',()=>showTab('stress')]);
+  if(state.ui.mode!=='simple') apps.push(['📈','invest',()=>showTab('invest')],['⛈️','stress',()=>showTab('stress')]);
   if(state.ui.mode==='family') apps.push(['🌳','tree',()=>showTab('tree')],['🧬','dna',()=>showTab('dna')],['🕰️','legacy',()=>showTab('legacy')]);
   $('apps').replaceChildren(...apps.map(([ic,k,fn])=>h('button',{class:'app',onclick:fn},h('i',null,ic),T(k))));
   // 今天
@@ -2362,24 +2415,48 @@ $('oSave').onclick=()=>{
   setMsg('oMsg',T('recorded'),true); render();
 };
 
-/* ---------- money grows ---------- */
-function renderMoney(c){
-  $('monthlyLabel').textContent=T('monthlyIn',{c:state.base});
-  const y=Number($('years').value), m=Number($('monthly').value), r=Number($('rate').value), inf=Number($('infl').value);
-  if(![y,m,r,inf].every(Number.isFinite)||y<1||y>100||m<0||r<=-100){ $('projTiles').replaceChildren(h('div',{class:'tile'},'—')); return; }
-  const start=totals(c||compute()).net, i=Math.pow(1+r/100,1/12)-1, fi=Math.pow(1+inf/100,1/12)-1, N=Math.round(y*12);
-  const nom=[start], real=[start], contrib=[start];
-  for(let k=1;k<=N;k++){ nom.push(nom[k-1]*(1+i)+m); real.push(nom[k]/Math.pow(1+fi,k)); contrib.push(contrib[k-1]+m); }
-  $('projTiles').replaceChildren(h('div',{class:'tile'},h('small',null,T('nominal')),h('b',null,money(nom.at(-1)))), h('div',{class:'tile'},h('small',null,T('real')),h('b',null,money(real.at(-1)))), h('div',{class:'tile'},h('small',null,T('contributed')),h('b',null,money(contrib.at(-1)))));
+/* ---------- 家庭财富模拟：两个方案并排比较 ---------- */
+function simProject(start,m,N,i,fi){ const nom=[start],real=[start],con=[start]; for(let k=1;k<=N;k++){ nom.push(nom[k-1]*(1+i)+m); real.push(nom[k]/Math.pow(1+fi,k)); con.push(con[k-1]+m); } return {nom,real,con}; }
+function simFill(v){ for(const [id,val] of Object.entries(v)) $(id).value=String(val); }
+function openSim(example){
+  if(example) simFill({simStart:0,years:15,monthly:300,monthlyB:350,rate:5,infl:2.5});
+  showTab('money');
+}
+function renderMoney(){
+  const B=state.base, cur=v=>money(v,null,false,true);
+  $('startLabel').textContent=T('simStart',{c:B}); $('monthlyLabel').textContent=T('planA',{c:B}); $('monthlyBLabel').textContent=T('planB',{c:B});
+  const y=Number($('years').value), m=Number($('monthly').value), mb=Number($('monthlyB').value), r=Number($('rate').value), inf=Number($('infl').value), st=Number($('simStart').value);
+  // quick chips
+  const realT=typeof realTotal==='function'?realTotal():0;
+  $('simChips').replaceChildren(
+    ...[25,50,100].map(d=>h('button',{class:'alt mini',onclick:()=>{ $('monthlyB').value=String(Math.max(0,Number($('monthly').value)||0)+d); renderMoney(); }},T('chipMore',{a:cur(d)}))),
+    ...[10,15,20,30].map(n=>h('button',{class:'alt mini',onclick:()=>{ $('years').value=String(n); renderMoney(); }},T('chipYears',{n}))),
+    h('button',{class:'alt mini',onclick:()=>{ const v=realT>0?realT:Math.max(0,totals(compute()).net); $('simStart').value=String(Math.round(v)); renderMoney(); }},T('chipMine')));
+  if(![y,m,mb,r,inf,st].every(Number.isFinite)||y<1||y>100||m<0||mb<0||st<0||r<=-100){ $('projTiles').replaceChildren(h('div',{class:'tile'},'—')); $('simDiff').replaceChildren(); return; }
+  const i=Math.pow(1+r/100,1/12)-1, fi=Math.pow(1+inf/100,1/12)-1, N=Math.round(y*12);
+  const A=simProject(st,m,N,i,fi), Bp=simProject(st,mb,N,i,fi);
+  const col=(cls,title,p)=>h('div',{class:'simcol '+cls},h('h3',null,title),
+    h('div',{class:'row'},h('div',{class:'l'},h('small',null,T('nominal'))),h('div',{class:'r'},h('b',null,cur(p.nom.at(-1))))),
+    h('div',{class:'row'},h('div',{class:'l'},h('small',null,T('real'))),h('div',{class:'r'},h('b',null,cur(p.real.at(-1))))),
+    h('div',{class:'row'},h('div',{class:'l'},h('small',null,T('contributed'))),h('div',{class:'r'},h('b',null,cur(p.con.at(-1))))));
+  $('projTiles').replaceChildren(col('a',T('colA',{m:cur(m)}),A), col('b',T('colB',{m:cur(mb)}),Bp));
+  const dN=Bp.nom.at(-1)-A.nom.at(-1), dR=Bp.real.at(-1)-A.real.at(-1), dC=Bp.con.at(-1)-A.con.at(-1);
+  $('simDiff').replaceChildren(mb===m ? h('div',{class:'simdiff'},T('diffSame')) :
+    h('div',{class:'simdiff'},
+      h('div',null,T('diffHead',{d:cur(Math.abs(mb-m)),more:mb>m?T('more'):T('less'),y})),
+      h('div',null,h('b',{class:'big'},(dN>=0?'+':'−')+cur(Math.abs(dN))),h('span',{class:'simtag'},T('byAssume'))),
+      h('small',null,T('diffSub',{r:cur(Math.abs(dR)),c:cur(Math.abs(dC)),g:cur(Math.abs(dN-dC))}))));
+  $('lgA').textContent=T('colA',{m:cur(m)}); $('lgB').textContent=T('colB',{m:cur(mb)});
   const cv=$('chart'), dpr=window.devicePixelRatio||1, W=cv.clientWidth||800, H=220; cv.width=W*dpr; cv.height=H*dpr; cv.style.height=H+'px';
   const ctx=cv.getContext('2d'); ctx.scale(dpr,dpr); ctx.clearRect(0,0,W,H);
-  const all=[...nom,...real,...contrib], mx=Math.max(1,...all), mn=Math.min(0,...all), pad=24, X=k=>pad+k/N*(W-pad-8), Y=v=>H-pad-(v-mn)/(mx-mn)*(H-pad-10);
+  const all=[...A.nom,...Bp.nom,...A.con], mx=Math.max(1,...all), mn=Math.min(0,...all), pad=24, X=k=>pad+k/N*(W-pad-8), Y=v=>H-pad-(v-mn)/(mx-mn)*(H-pad-10);
   ctx.strokeStyle='#e3e9e4'; ctx.lineWidth=1; ctx.fillStyle='#62756b'; ctx.font='11px system-ui';
   for(let g=0;g<=4;g++){ const yy=Y(mn+(mx-mn)*g/4); ctx.beginPath(); ctx.moveTo(pad,yy); ctx.lineTo(W-8,yy); ctx.stroke(); }
   for(let yy=0;yy<=y;yy+=Math.max(1,Math.ceil(y/6))) ctx.fillText(String(yy),X(yy*12)-4,H-6);
-  for(const [arr,col,wid] of [[contrib,'#9fb3a8',2],[real,'#c9962b',2],[nom,'#23654f',3]]){ ctx.strokeStyle=col; ctx.lineWidth=wid; ctx.beginPath(); arr.forEach((v,k)=>k?ctx.lineTo(X(k),Y(v)):ctx.moveTo(X(k),Y(v))); ctx.stroke(); }
+  for(const [arr,c,wid] of [[A.con,'#9fb3a8',2],[A.nom,'#23654f',3],[Bp.nom,'#c9962b',3]]){ ctx.strokeStyle=c; ctx.lineWidth=wid; ctx.beginPath(); arr.forEach((v,k)=>k?ctx.lineTo(X(k),Y(v)):ctx.moveTo(X(k),Y(v))); ctx.stroke(); }
 }
-['years','monthly','rate','infl'].forEach(id=>$(id).oninput=()=>renderMoney());
+['simStart','years','monthly','monthlyB','rate','infl'].forEach(id=>$(id).oninput=()=>renderMoney());
+$('simGoal').onclick=()=>showTab('goals');
 window.addEventListener('resize',()=>{ if(['money','invest'].includes(state.ui.tab)) render(); });
 
 /* ---------- me ---------- */
@@ -2413,6 +2490,10 @@ function renderMe(){
 }
 $('goAccounts').onclick=()=>showTab('accounts');
 $('realEdit').onclick=()=>dlgReal();
+$('tryBtn').onclick=()=>openSim(true);
+$('tryReal').onclick=()=>dlgReal();
+$('routeEdu').onclick=()=>dlgWizard('education');
+$('routeLegacy').onclick=()=>{ if(state.ui.mode!=='family') setMode('family'); showTab('dna'); };
 $('base').onchange=()=>{ state.base=$('base').value; save(); render(); };
 $('fxReset').onclick=()=>{ state.fx={...FX_DEFAULT}; save(); $('fxGrid').replaceChildren(); render(); };
 $('quoteApi').onchange=e=>{ const v=e.target.value.trim(); if(/^https:\/\//.test(v)){ state.quoteApi=v; save(); } else e.target.value=state.quoteApi; };
