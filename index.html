@@ -87,7 +87,7 @@ th:first-child,td:first-child{text-align:left}
 th{color:var(--muted);font-weight:500;font-size:12px}
 .scroll{overflow-x:auto}
 canvas{width:100%;display:block}
-.hide{display:none!important}
+.hide,.modeHide{display:none!important}
 .split{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 @media(max-width:760px){.split{grid-template-columns:1fr}.amount{font-size:30px}}
 footer{font-size:12px;color:var(--muted);margin-top:18px}
@@ -189,6 +189,43 @@ label{font-weight:600;color:#4e6358}
 .simdiff b.big{font-size:26px;font-weight:800}
 #planTotal{font-weight:800;color:var(--dark)}
 .price{font-family:inherit;font-weight:800}
+
+/* ---------- V1.11：三种模式各有主题色；卡片更柔和 ---------- */
+body{transition:background .3s}
+body[data-mode="simple"]{--brand:#23654f;--dark:#183d35;--accent:#c9962b;--bg:#f6f3ec;--tint:#eef5f0;--heroA:#183d35;--heroB:#2c7a5c}
+body[data-mode="invest"]{--brand:#24527a;--dark:#173452;--accent:#3c8dbc;--bg:#f1f4f8;--tint:#e8f0f8;--heroA:#173452;--heroB:#2f6a9a}
+body[data-mode="family"]{--brand:#8a4b34;--dark:#5a2e22;--accent:#c9962b;--bg:#f8f2ec;--tint:#f6ebe2;--heroA:#5a2e22;--heroB:#a0603f}
+section{border:0;border-radius:20px;box-shadow:0 1px 2px rgba(30,40,35,.05),0 8px 24px rgba(30,40,35,.06)}
+.hero{background:radial-gradient(circle at 92% 8%,rgba(255,255,255,.14) 0 70px,transparent 71px),radial-gradient(circle at 80% 110%,rgba(255,255,255,.08) 0 120px,transparent 121px),linear-gradient(135deg,var(--heroA),var(--heroB))}
+.keycard{box-shadow:0 1px 2px rgba(0,0,0,.04),0 10px 28px rgba(201,150,43,.14)}
+nav button{border-color:transparent;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.seg{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.08);padding:4px}
+.seg button{padding:8px 16px;font-weight:600}
+.seg button.on{background:var(--brand);color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.app i{background:var(--tint)}
+h2.ttl{display:flex;align-items:center;gap:8px}
+h2.ttl .ic{width:32px;height:32px;border-radius:10px;background:var(--tint);display:inline-flex;align-items:center;justify-content:center;font-size:18px}
+.greet{background:transparent;box-shadow:none;padding:6px 4px 0;margin:4px 0}
+.greetHi{font-size:24px;font-weight:800;color:var(--dark);letter-spacing:-.3px}
+.greetSub{color:var(--muted);margin-top:2px}
+.greetSeason{margin-top:10px;background:#fff;border-radius:14px;padding:10px 12px;box-shadow:0 1px 2px rgba(0,0,0,.05);font-size:14px;color:var(--ink)}
+.greetSeason b{color:var(--brand)}
+.habits{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:10px}
+.habit{white-space:normal;text-align:left;margin:0;background:var(--tint);color:var(--ink);border:1.5px solid transparent;border-radius:14px;padding:10px 12px;display:flex;gap:10px;align-items:center;font-weight:500}
+.habit.on{border-color:var(--brand);background:#fff}
+.habit .hi{font-size:24px}.habit small{display:block;color:var(--muted);font-weight:600}
+.habitRes{margin-top:12px;background:var(--tint);border-radius:14px;padding:12px 14px}
+.habitRes b.big{font-size:22px;color:var(--brand);font-weight:800}
+.famRow{display:flex;gap:10px;overflow-x:auto;padding:4px 0 8px}
+.fam{flex:none;text-align:center;width:64px}
+.fam .av{width:52px;height:52px;border-radius:50%;background:var(--tint);display:flex;align-items:center;justify-content:center;font-size:26px;margin:0 auto 4px;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.fam small{display:block;font-weight:600;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fam.add .av{border:2px dashed var(--brand);background:#fff;color:var(--brand)}
+.mission{font-style:italic}
+.missionLine{background:var(--tint);border-radius:12px;padding:10px 12px;margin:8px 0;color:var(--dark);font-weight:600}
+.statRow{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+.stat{background:var(--tint);border-radius:12px;padding:8px;text-align:center}.stat b{display:block;font-size:20px;color:var(--dark)}.stat small{font-weight:600}
+.cardBtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.cardBtns button{margin:0}
 </style>
 </head>
 <body>
@@ -207,9 +244,16 @@ label{font-weight:600;color:#4e6358}
 <nav id="tabs"></nav>
 
 <!-- ============ 首页 ============ -->
-<div data-tab="home">
+<div data-tab="home" id="homeWrap">
   <div style="display:flex;justify-content:center;margin:6px 0"><div class="seg" id="modeSeg"></div></div>
   <div style="text-align:center"><small id="modeDesc"></small></div>
+  <section class="greet" id="greetCard"><div class="greetHi" id="greetHi"></div><div class="greetSub" id="greetSub"></div><div class="greetSeason" id="greetSeason"></div></section>
+  <section id="lifeCard"><h2 class="ttl"><span class="ic">🧺</span><span data-t="lifeTitle"></span></h2><small data-t="lifeSub"></small><div class="habits" id="habits"></div><div class="habitRes" id="habitRes"></div></section>
+  <section id="investCard"><h2 class="ttl"><span class="ic">📈</span><span data-t="invHomeTitle"></span></h2><div id="invHome"></div></section>
+  <section id="stressCard"><h2 class="ttl"><span class="ic">⛈️</span><span data-t="stressHomeTitle"></span></h2><div id="stressHome"></div></section>
+  <section id="familyCard"><h2 class="ttl"><span class="ic">🏡</span><span data-t="famHomeTitle"></span></h2><div id="famHome"></div></section>
+  <section id="dnaCard"><h2 class="ttl"><span class="ic">🧬</span><span data-t="dnaHomeTitle"></span></h2><div id="dnaHome"></div></section>
+  <section id="lettersCard"><h2 class="ttl"><span class="ic">💌</span><span data-t="lettersHomeTitle"></span></h2><div id="lettersHome"></div></section>
   <section class="keycard" id="tryCard">
     <h2 style="margin:0 0 6px" data-t="tryQ"></h2>
     <div id="tryPreview" class="muted" style="font-size:14px;margin-bottom:12px"></div>
@@ -225,7 +269,7 @@ label{font-weight:600;color:#4e6358}
       <button class="route" id="routeLegacy"><b data-t="routeLegacy"></b><small data-t="routeLegacyX"></small></button>
     </div>
   </section>
-  <section class="hero">
+  <section class="hero" id="realCard">
     <div id="heroMission"></div>
     <small data-t="realWealth"></small><button class="eye" id="eye" aria-label="hide"></button>
     <div class="amount" id="netWorth"></div>
@@ -243,20 +287,20 @@ label{font-weight:600;color:#4e6358}
     <p class="muted" data-t="qsText"></p>
     <button class="big" id="qsBtn" data-t="qsBtn"></button>
   </section>
-  <section><div class="apps" id="apps"></div></section>
-  <section>
+  <section id="appsCard"><div class="apps" id="apps"></div></section>
+  <section id="todayCard">
     <h2 data-t="todayTitle"></h2>
     <div id="todayBox"></div>
   </section>
-  <section>
+  <section id="goalsCard">
     <div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0" data-t="myGoals"></h2><button class="alt mini" id="homeNewGoal" data-t="newGoal"></button></div>
     <div id="homeGoals"></div>
   </section>
-  <section>
+  <section id="whereCard">
     <h2><span data-t="whereMoney"></span><span class="term" data-pro="proAlloc"></span></h2>
     <div id="whereMoney"></div>
   </section>
-  <section>
+  <section id="weekCard">
     <div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0" data-t="weekly"></h2><button class="alt mini" id="homeReport" data-t="seeReports"></button></div>
     <div id="homeWeek"></div>
   </section>
@@ -743,6 +787,37 @@ const I = {
   // home
   myWealth:['我的家庭财富','My family wealth'],
   realWealth:['我记录的实际资产','My recorded real assets'],
+  tryQ_simple:['每月多存 $50，15 年后会差多少？','Save $50 more a month — how much more in 15 years?'],
+  tryQ_invest:['每月多定投 $50，15 年后会差多少？','Invest $50 more a month — how much more in 15 years?'],
+  tryQ_family:['每月为孩子多存 $50，15 年后会差多少？','Save $50 more a month for your child — how much more in 15 years?'],
+  tryBtn_simple:['试算家庭财富','Try the family wealth simulator'], tryBtn_invest:['比较两个定投方案','Compare two investing plans'], tryBtn_family:['试算孩子的未来','Simulate your child’s future'],
+  gMorning:['早上好','Good morning'], gNoon:['中午好','Good afternoon'], gAfternoon:['下午好','Good afternoon'], gEvening:['晚上好','Good evening'], gNight:['夜深了','Hello, night owl'],
+  gSub_simple:['今天也为家里存一点','A little for the family today'], gSub_invest:['看看家里的钱在怎么长','See how the family money is growing'], gSub_family:['把钱、规则和故事留给后代','Money, rules and stories for those who come next'],
+  seasonTag:['本月家事','This month'],
+  season1:['新年定一个家庭目标；报税季快到了，先把去年的收入单据收好。','Set one family goal for the new year; gather last year’s tax papers before tax season.'],
+  season2:['春节红包，可以拿一部分存进孩子的教育目标。','Lunar New Year red envelopes: put part of them into a child’s education goal.'],
+  season3:['报税季：如果有退税，可以先存一半再花。','Tax season: if you get a refund, save half before spending.'],
+  season4:['报税截止在 4 月中旬，退税到账后记一笔。','Taxes are due mid-April; record your refund when it arrives.'],
+  season5:['母亲节，给妈妈写一封信，放进家庭记忆。','Mother’s Day: write Mom a letter and keep it in family memories.'],
+  season6:['暑假快到了，先给夏令营和旅行定个预算。','Summer is coming — set a budget for camps and trips first.'],
+  season7:['年中检查：家庭目标完成一半了吗？','Mid-year check: are your family goals halfway there?'],
+  season8:['开学季：学费、文具提前存一点，会更从容。','Back to school: saving a bit ahead for fees and supplies makes it easier.'],
+  season9:['秋天适合检查保险和紧急备用金够不够。','Autumn is a good time to check insurance and your emergency fund.'],
+  season10:['购物季之前，先给礼物和节日定一个花销上限。','Before the shopping season, set a limit for gifts and holidays.'],
+  season11:['感恩节，和家人聊聊今年想感谢谁、想帮助谁。','Thanksgiving: talk with family about who to thank and who to help this year.'],
+  season12:['年底了：做一份家庭年度报告，也定好礼物和红包预算。','Year end: make a family year report, and set a budget for gifts and red envelopes.'],
+  lifeTitle:['生活里的小钱，也能长大','Small everyday money can grow'], lifeSub:['选一个你愿意改的小习惯，看看 15 年后会变成多少。','Pick a small habit you’d change and see what it becomes in 15 years.'],
+  h_coffee:['每天少买一杯咖啡','One less coffee a day'], h_takeout:['每周少点一次外卖','One less takeout a week'], h_lunch:['每周带三次午饭','Pack lunch 3 times a week'], h_sub:['停掉一个不用的订阅','Cancel an unused subscription'], h_grocery:['买菜前先列清单','Shop with a list'], h_commute:['每周拼车或坐公交两天','Carpool or bus 2 days a week'],
+  perMo:['约省 {a}/月','saves ~{a}/mo'], habitHead:['{h}，每月约省 {a}，15 年后','{h} saves about {a} a month. In 15 years:'], habitFv:['约 {a}','about {a}'],
+  habitSim:['放进模拟里比较','Compare in the simulator'], habitSave:['今天就存一笔','Save some today'],
+  invHomeTitle:['我的投资','My investing'], invPlans:['自动投资计划','Auto-invest plans'], invEmpty:['还没有模拟持仓。用虚拟资金买一点指数基金试试，比如 VOO。','No simulated holdings yet. Try buying a little index fund with virtual money, like VOO.'],
+  invGo:['去买卖（模拟）','Trade (simulated)'], invCompare:['比较定投方案','Compare investing plans'],
+  stressHomeTitle:['如果市场跌 30%','If the market drops 30%'], stressQ:['按你的设置，家里的钱可能少','Based on your settings, the family could lose'], stressBasis:['按资产 {a}、股票占 {p}% 估算。你可以在“如果遇到困难”里改成自己的数字。','Based on {a} in assets with {p}% in stocks. Change these to your own numbers in Hard times.'],
+  stressGo:['做一次家庭压力测试','Run a family stress test'],
+  famHomeTitle:['我们家','Our family'], famAdd:['加家人','Add'], famNoMission:['还没有家族使命。写一句话，告诉后代这个家看重什么。','No family mission yet. Write one sentence telling future generations what this family values.'],
+  famPeople:['家人','People'], famRules:['家庭规则','Rules'], famLetters:['信','Letters'], famStories:['故事','Stories'], famTree:['看家族树','Family tree'], famLegacy:['百年传承模拟','100-year legacy'],
+  dnaHomeTitle:['家庭规则：这笔钱怎么分','Family rules: how the money is shared'], dnaHomeNote:['按 {a} 的家庭基金示例分配。','Shown for a family fund of {a}.'], dnaHomeGo:['调整家庭规则','Adjust family rules'],
+  lettersHomeTitle:['给孩子的信','Letters to the children'], letterNext:['下一封信 {y} 年才能打开，还有 {n} 年。','The next letter opens in {y} — {n} years from now.'], letterAllOpen:['所有的信都已经可以打开了。','All letters can be opened now.'], letterNone:['还没有写信。写一封给孩子，设定哪一年才能打开。','No letters yet. Write one to a child and choose the year it opens.'], letterWrite:['写一封信','Write a letter'],
   tryQ:['每月多存 $50，15 年后会差多少？','Save $50 more a month — how much more in 15 years?'],
   tryPreview:['示例（假设年收益率 5%）：每月存 $300，15 年后约 {a}；每月存 $350，约 {b}，多出 {d}。','Example (assuming 5% a year): $300 a month grows to about {a} in 15 years; $350 a month to about {b} — {d} more.'],
   tryBtn:['试算家庭财富','Try the family wealth simulator'],
@@ -1595,9 +1670,74 @@ function dlgReal(){
       save(); closeDlg();
     }));
 }
+/* ---------- 首页：每种模式有自己的排版和重点 ---------- */
+const HOME_LAYOUT={
+  simple:['greetCard','tryCard','lifeCard','goalsCard','realCard','quickStart','appsCard','todayCard','planCard','weekCard','routeCard'],
+  invest:['greetCard','investCard','tryCard','stressCard','planCard','realCard','whereCard','goalsCard','appsCard','weekCard','todayCard'],
+  family:['greetCard','familyCard','routeCard','dnaCard','lettersCard','goalsCard','realCard','tryCard','appsCard','whereCard','todayCard']
+};
+const HABITS=[['☕','coffee',150],['🥡','takeout',110],['🍱','lunch',130],['📺','sub',15],['🛒','grocery',60],['🚗','commute',80]];
+let habitPick='coffee';
+function layoutHome(){
+  const wrap=$('homeWrap'), order=HOME_LAYOUT[state.ui.mode]||HOME_LAYOUT.simple, sponsor=wrap.querySelector('.sponsor');
+  const all=['greetCard','tryCard','lifeCard','investCard','stressCard','familyCard','dnaCard','lettersCard','routeCard','realCard','planCard','quickStart','appsCard','todayCard','goalsCard','whereCard','weekCard'];
+  for(const id of all){ const el=$(id); if(!el) continue; if(!order.includes(id)){ el.classList.add('modeHide'); } else { el.classList.remove('modeHide'); } }
+  for(const id of order){ const el=$(id); if(el) wrap.insertBefore(el, sponsor); }
+}
+function renderGreet(){
+  const hr=new Date().getHours(), me=selfMember(), nm=me&&me.name?me.name:'';
+  const k=hr<5?'gNight':hr<11?'gMorning':hr<13?'gNoon':hr<18?'gAfternoon':'gEvening';
+  $('greetHi').textContent=T(k)+(nm?(lang==='zh-CN'?'，':', ')+nm:'')+' 👋';
+  $('greetSub').textContent=new Date().toLocaleDateString(lang==='zh-CN'?'zh-CN':'en-US',{month:'long',day:'numeric',weekday:'long'})+' · '+T('gSub_'+state.ui.mode);
+  $('greetSeason').innerHTML='<b>'+T('seasonTag')+'</b> '+T('season'+(new Date().getMonth()+1));
+}
+function renderLife(){
+  const cur=v=>money(v,'USD',false,true);
+  $('habits').replaceChildren(...HABITS.map(([ic,k,m])=>h('button',{class:'habit'+(habitPick===k?' on':''),onclick:()=>{habitPick=k; renderLife();}},h('span',{class:'hi'},ic),h('span',null,T('h_'+k),h('small',null,T('perMo',{a:cur(m)}))))));
+  const hb=HABITS.find(x=>x[1]===habitPick)||HABITS[0], m=hb[2], fv=simProject(0,m,180,0.05/12,0).nom.at(-1);
+  $('habitRes').replaceChildren(h('div',null,T('habitHead',{h:T('h_'+hb[1]),a:cur(m)})),h('div',null,h('b',{class:'big'},T('habitFv',{a:cur(fv)})),h('span',{class:'simtag'},T('byAssume'))),
+    h('div',{class:'cardBtns'},h('button',{class:'mini',onclick:()=>openSim(true,m)},T('habitSim')),h('button',{class:'alt mini',onclick:()=>{ const g=goalsList()[0]; dlgAddMoney(g?g.id:undefined); }},T('habitSave'))));
+}
+function renderInvestHome(c){
+  const t=totals(c), cur=v=>money(v,null,false,true), has=hasPositions(c), ch=has?todayChange(c):0;
+  const plans=state.plans.filter(p=>p.kind==='invest').length;
+  $('invHome').replaceChildren(
+    h('div',{class:'grid tight'},h('div',{class:'tile'},h('small',null,T('hInvest')),h('b',null,cur(t.invest))),h('div',{class:'tile'},h('small',null,T('hToday')),h('b',{class:ch>0?'pos':ch<0?'neg':''},(ch>0?'+':'')+money(ch))),h('div',{class:'tile'},h('small',null,T('invPlans')),h('b',null,String(plans)))),
+    has?null:h('p',{class:'muted',style:'margin:10px 0 0'},T('invEmpty')),
+    h('div',{class:'cardBtns'},h('button',{class:'mini',onclick:()=>showTab('invest')},T('invGo')),h('button',{class:'alt mini',onclick:()=>openSim(true,50)},T('invCompare'))));
+}
+function renderStressHome(){
+  const st=state.stress, loss=num(st.assets)*num(st.stock)/100*0.30, cur=v=>money(v,null,false,true);
+  $('stressHome').replaceChildren(h('div',null,T('stressQ')),h('div',{style:'margin-top:4px'},h('b',{style:'font-size:22px;color:var(--neg)'},'−'+cur(loss)),h('span',{class:'simtag'},T('byAssume'))),
+    h('small',null,T('stressBasis',{a:cur(num(st.assets)),p:num(st.stock)})),
+    h('div',{class:'cardBtns'},h('button',{class:'mini',onclick:()=>showTab('stress')},T('stressGo'))));
+}
+const ROLE_ICON={self:'🙂',spouse:'💑',child:'🧒',parent:'🧓',grandparent:'👵',sibling:'🧑',other:'🙂'};
+function renderFamilyHome(){
+  const d=state.dna, rulesOn=Object.values(d.rules||{}).filter(r=>r.on).length;
+  $('famHome').replaceChildren(
+    h('div',{class:'famRow'},...state.members.map(m=>h('div',{class:'fam'},h('div',{class:'av'},ROLE_ICON[m.role]||'🙂'),h('small',null,memberName(m)))),
+      h('button',{class:'fam add',style:'background:none;border:0;padding:0;margin:0',onclick:()=>showTab('tree')},h('div',{class:'av'},'＋'),h('small',null,T('famAdd')))),
+    h('div',{class:'missionLine'},d.mission?'“'+d.mission+'”':T('famNoMission')),
+    h('div',{class:'statRow'},...[[state.members.length,'famPeople'],[rulesOn,'famRules'],[state.letters.length,'famLetters'],[(d.stories||[]).length,'famStories']].map(([n,k])=>h('div',{class:'stat'},h('b',null,String(n)),h('small',null,T(k))))),
+    h('div',{class:'cardBtns'},h('button',{class:'mini',onclick:()=>showTab('tree')},T('famTree')),h('button',{class:'alt mini',onclick:()=>showTab('legacy')},T('famLegacy'))));
+  $('dnaHome').replaceChildren(barList(d.buckets.map((b,i)=>[bucketName(b)+' · '+num(b.pct)+'%',d.fund*num(b.pct)/100,COLORS[i%COLORS.length]])),
+    h('small',null,T('dnaHomeNote',{a:money(d.fund,null,false,true)})),h('div',{class:'cardBtns'},h('button',{class:'mini',onclick:()=>showTab('dna')},T('dnaHomeGo'))));
+  const next=[...state.letters].filter(l=>l.open>YEAR).sort((a,b)=>a.open-b.open)[0];
+  $('lettersHome').replaceChildren(h('div',null,state.letters.length?(next?T('letterNext',{y:next.open,n:next.open-YEAR}):T('letterAllOpen')):T('letterNone')),
+    h('div',{class:'cardBtns'},h('button',{class:'mini',onclick:()=>showTab('memory')},T('letterWrite'))));
+}
 function renderHome(c){
   const t=totals(c);
-  $('modeSeg').replaceChildren(...MODES.map(m=>h('button',{class:state.ui.mode===m?'on':'',onclick:()=>setMode(m)},T('m_'+m))));
+  layoutHome(); renderGreet();
+  const md=state.ui.mode;
+  if(md==='simple') renderLife();
+  if(md==='invest'){ renderInvestHome(c); renderStressHome(); }
+  if(md==='family') renderFamilyHome();
+  $('tryCard').querySelector('h2').textContent=T('tryQ_'+md);
+  $('tryBtn').textContent=T('tryBtn_'+md);
+  $('modeSeg').replaceChildren(...MODES.map(m=>h('button',{class:state.ui.mode===m?'on':'',onclick:()=>setMode(m)},{simple:'🌱 ',invest:'📈 ',family:'🌳 '}[m]+T('m_'+m))));
+  document.body.dataset.mode=state.ui.mode;
   $('modeDesc').textContent=T('md_'+state.ui.mode);
   $('heroMission').replaceChildren(state.dna.mission?h('div',{class:'mission'},state.dna.mission):'');
   maskOn=true;
