@@ -64,8 +64,7 @@ Stored only in the browser (localStorage key `wonderlegacy-v2`, schema version 3
 - **Family wealth simulator** (was "Money grows"): starting amount + Plan A vs Plan B monthly saving, side-by-side future amount / today's buying power / what you put in, the difference with an "Estimate" tag, quick chips (+$25/+$50/+$100, 10/15/20/30 years, use my numbers), and a link to set a goal. "Growth speed" renamed "Assumed yearly return". Available in every mode.
 - Clear split between real and virtual: "My recorded real assets" vs "Simulation results"; "Try with $100 of virtual money"; "Monthly auto-entry" instead of "auto-save".
 
-## 待部署：V1.9 视觉美化（计划 2027-01-06 部署）
-修改清单（已在 dev 分支完成，未上线）：
+## V1.9 视觉美化（随 V1.10 一起上线）
 1. 所有卡片标题加粗（800）并用深绿色，层次更清楚。
 2. 顶部菜单：文字加粗，当前页按钮加阴影。
 3. 主按钮（如「试算家庭财富」）加粗、加大、加阴影；所有按钮文字加粗。
@@ -76,3 +75,11 @@ Stored only in the browser (localStorage key `wonderlegacy-v2`, schema version 3
 8. 两条长期规划卡片：标题加粗，鼠标移上去有边框提示。
 9. 模拟器：方案 A/B 标题加粗，方案 B 用金色；差额数字加大到 26px。
 10. 价格字体与全站统一（原来是衬线体）。
+
+## V1.10 — result first, plan → goal, five-generation example, promo link (2026-12-07)
+- Simulator shows the difference first ("约多 $13,364"), then "多存 $25 / $50 / $100" and 10/15/20/30-year buttons, then the inputs.
+- **Make this plan a goal**: carries Plan B's amount, years, starting amount and assumed return into the goal form; pick Education, Emergency fund, or your own name. The new goal shows on the home page.
+- Simulator and goal form use the same math (yearly return ÷ 12, monthly compounding), so the numbers match.
+- **Five-generation example** (Lin family, fictional): what each generation left — a rule, an education fund, a letter, a goal, a family tree. Buttons to start your own tree or an education goal.
+- **Promo link**: https://wonderlegacy.netlify.app/try (also `?try=25|50|100`) opens the pre-filled $300 vs $350, 15-year example.
+- **Anonymous counts** (Supabase table `wl_events`): only how many times a day people open the example, change simulator numbers, and create a goal, split by `src` = link / app. No amounts, balances, family info, user ids or IPs. Privacy policy updated.

@@ -41,6 +41,9 @@ section{background:var(--card);border:1px solid var(--line);border-radius:18px;p
 .simcol .row{padding:4px 0}
 .simdiff{background:#eef5f1;border-radius:14px;padding:12px 14px;margin-top:12px}
 .simdiff b.big{font-size:22px;color:#23654f}
+.gen{display:flex;gap:12px;padding:10px 0;border-bottom:1px dashed var(--line)}
+.genbadge{flex:none;width:58px;height:58px;border-radius:50%;background:#eef5f1;color:var(--brand);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;text-align:center;line-height:1.2}
+.gen b{color:var(--dark)}.genleft{display:block;margin-top:4px;color:#8a6414!important;font-weight:600}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}.chips button{margin:0;padding:5px 12px;font-size:13px}
 @media (max-width:420px){.simcols{grid-template-columns:1fr}}
 #acctSection{scroll-margin-top:96px}
@@ -576,7 +579,10 @@ label{font-weight:600;color:#4e6358}
   <section>
     <h2><span data-t="projection"></span><span class="term" data-pro="proCompound"></span></h2>
     <small data-t="projIntro"></small>
-    <div class="grid tight" style="margin-top:8px">
+    <div id="simDiff"></div>
+    <div class="chips" id="simChips"></div>
+    <div class="chips" id="simChips2"></div>
+    <div class="grid tight" style="margin-top:12px">
       <div><label id="startLabel"></label><input id="simStart" type="number" min="0" step="any" value="0"></div>
       <div><label data-t="years"></label><input id="years" type="number" min="1" max="100" value="15"></div>
       <div><label id="monthlyLabel"></label><input id="monthly" type="number" min="0" value="300"></div>
@@ -584,13 +590,11 @@ label{font-weight:600;color:#4e6358}
       <div><label data-t="growthRate"></label><input id="rate" type="number" min="-50" max="30" step="0.5" value="5"></div>
       <div><label data-t="inflation"></label><input id="infl" type="number" min="0" max="20" step="0.5" value="2.5"></div>
     </div>
-    <div class="chips" id="simChips"></div>
-    <div id="simDiff"></div>
     <div class="simcols" id="projTiles"></div>
     <canvas id="chart" height="220" style="margin-top:10px"></canvas>
     <div class="legend"><span><i class="dot" style="background:#23654f"></i><span id="lgA"></span></span><span><i class="dot" style="background:#c9962b"></i><span id="lgB"></span></span><span><i class="dot" style="background:#9fb3a8"></i><span data-t="contributedA"></span></span></div>
     <small data-t="forecastNote"></small>
-    <button class="alt" id="simGoal" style="margin-top:10px" data-t="simGoal"></button>
+    <button class="big" id="simGoal" style="margin-top:14px;width:100%" data-t="simGoal"></button>
   </section>
 </div>
 
@@ -747,7 +751,7 @@ const I = {
   routeTitle:['从存第一笔钱，到规划五代人','From your first savings to planning five generations'],
   routeSub:['想做长期规划？从这里开始。','Planning for the long run? Start here.'],
   routeEdu:['🎓 给孩子设一个教育目标','🎓 Set an education goal for a child'], routeEduX:['回答三个问题，算出每月要存多少。','Answer three questions to see what to save each month.'],
-  routeLegacy:['🌳 为后代保留家庭规则和故事','🌳 Keep family rules and stories for future generations'], routeLegacyX:['家庭规则、家族树和百年传承模拟。','Family rules, family tree and a 100-year legacy simulation.'],
+  routeLegacy:['🌳 为后代保留家庭规则和故事','🌳 Keep family rules and stories for future generations'], routeLegacyX:['先看一个虚构家庭的五代人示例，再建自己的家族树。','See a made-up family’s five generations first, then start your own tree.'],
   realEmpty:['先输入你家现在真实有多少钱，看清楚钱都放在哪里。','Start by entering what your family really has today, so you can see where it all is.'],
   realUpdated:['{d} 更新','Updated {d}'], realVsPrev:['比 {d} {a}','{a} since {d}'],
   realStart:['输入我现有的钱','Enter what I have'], realUpdate:['更新实际数字','Update my numbers'],
@@ -846,7 +850,7 @@ const I = {
   yearsUnit:['年','years'],
   perMonth:['预计每月需要存入','You’d save about'], perMonthSuffix:['',' a month'], perDay:['平均每天约 {a}','About {a} a day'], coffee:['☕ 大约是每天 {n} 杯咖啡的钱','☕ About {n} coffee(s) a day'],
   already:['🎉 已经准备好了！','🎉 You’re already there!'],
-  assume:['假设钱生钱速度为每年 {r}%，按月存入；未考虑税费、通胀及市场波动。仅用于虚拟模拟。','Assumes money grows {r}% a year with monthly deposits; ignores tax, inflation and market swings. Virtual simulation only.'],
+  assume:['假设年收益率 {r}%，按月存入；未考虑税费、通胀及市场波动。仅用于虚拟模拟。','Assumes money grows {r}% a year with monthly deposits; ignores tax, inflation and market swings. Virtual simulation only.'],
   autoCheck:['每月自动帮我存这笔钱（虚拟）','Save this automatically every month (virtual)'],
   createGoal:['建立目标','Create goal'], goalCreated:['目标已建立','Goal created'],
   saveOnce:['存一笔','Add money'], setAuto:['每月自动记一笔','Record monthly automatically'], adjust:['调整','Adjust'],
@@ -996,12 +1000,26 @@ const I = {
   years:['多少年','Years'], monthlyIn:['每月存入（{c}）','Each month ({c})'], growthRate:['假设年收益率（%）','Assumed yearly return (%)'], inflation:['物价上涨（每年 %）','Prices rise per year (%)'],
   simStart:['现在已有（{c}）','Starting amount ({c})'], planA:['方案 A：每月存（{c}）','Plan A: monthly ({c})'], planB:['方案 B：每月存（{c}）','Plan B: monthly ({c})'],
   colA:['方案 A · 每月 {m}','Plan A · {m}/mo'], colB:['方案 B · 每月 {m}','Plan B · {m}/mo'], contributedA:['方案 A 自己存进去的','Plan A: what you put in'],
-  chipMore:['B 比 A 多 {a}','B = A + {a}'], chipYears:['{n} 年','{n} yrs'], chipMine:['用我的数字','Use my numbers'],
-  diffHead:['每月{more} {d}，{y} 年后差','Saving {d} {more} a month, after {y} years the difference is'], more:['多存','more'], less:['少存','less'],
+  chipMore:['多存 {a}','+{a}'], chipTry:['试试每月：','Try saving:'], bigMore:['约多 {a}','about {a} more'], bigLess:['约少 {a}','about {a} less'], chipYears:['{n} 年','{n} yrs'], chipMine:['用我的数字','Use my numbers'],
+  diffHead:['每月{more} {d}，{y} 年后','Saving {d} {more} a month, after {y} years:'], more:['多存','more'], less:['少存','less'],
   diffSub:['相当于今天的 {r}。其中自己多存进去 {c}，其余 {g} 来自假设的收益。','About {r} in today’s money. You put in {c} of it; the other {g} comes from the assumed return.'],
   diffSame:['把方案 B 改成不同的金额，就能看到两个方案差多少。','Change Plan B to a different amount to compare the two plans.'],
   byAssume:['按假设估算','Estimate'],
-  simGoal:['想坚持下去？建一个家庭目标 →','Want to stick with it? Set a family goal →'],
+  simGoal:['把这个方案设为目标','Make this plan a goal'],
+  simGoalPick:['这个目标是为了什么？','What is this goal for?'],
+  simGoalPickX:['按方案 B：每月存 {m}，存 {y} 年，目标约 {t}。选一个用途，金额和期限会自动带过去。','Plan B: {m} a month for {y} years, about {t}. Pick a purpose — the amount and years carry over.'],
+  simGoalOwn:['自己填名字','Name it myself'],
+  fromSimNote:['已按你在模拟里选的方案填好，可以再改。','Filled in from your simulation plan — change anything you like.'],
+  fgTitle:['示例：林家五代人','Example: five generations of the Lin family'],
+  fgIntro:['这是一个虚构家庭，看看每一代留下了什么。钱、规则和故事一起传下去。','A made-up family to show what each generation left behind — money, rules and stories, passed on together.'],
+  fg_n:['第 {n} 代','Gen {n}'],
+  fg1t:['曾祖父母 · 1950 年代','Great-grandparents · 1950s'], fg1x:['在小镇开杂货铺，收入不稳定。','Ran a small grocery; income was uneven.'], fg1l:['家庭规则：「每月先存 10%，再花剩下的。」','Family rule: “Save 10% first, then spend the rest.”'],
+  fg2t:['祖父母 · 1980 年代','Grandparents · 1980s'], fg2x:['守着这条规则，攒下第一笔教育储蓄。','Kept the rule and built the first education fund.'], fg2l:['教育储蓄 $5,000，供家里第一个大学生。','A $5,000 education fund for the family’s first college student.'],
+  fg3t:['父母 · 2010 年代','Parents · 2010s'], fg3x:['带着两个行李箱移民到美国，从头开始。','Moved to the US with two suitcases and started over.'], fg3l:['一封给孩子的信：「我们为什么来这里，希望你记住什么。」','A letter to the children: “Why we came, and what we hope you remember.”'],
+  fg4t:['孩子 · 2040 年代','Children · 2040s'], fg4x:['每月存 $350，15 年后约 $93,000（按 5% 假设）。','Saved $350 a month — about $93,000 after 15 years (assuming 5%).'], fg4l:['教育目标，加一条新规则：「每年把收益的 5% 捐给社区。」','An education goal, plus a new rule: “Give 5% of each year’s growth to the community.”'],
+  fg5t:['孙辈 · 2070 年代','Grandchildren · 2070s'], fg5x:['继承了四代人的规则、信和储蓄。','Inherit four generations of rules, letters and savings.'], fg5l:['一棵完整的家族树，和一份百年传承模拟。','A complete family tree and a 100-year legacy simulation.'],
+  fgDiff:['这就是 WonderLegacy 和普通储蓄计算器的不同：不只算钱，还把家里的规则和故事留给后代。','That’s the difference from a savings calculator: not just the money, but the family’s rules and stories, kept for those who come next.'],
+  fgStartTree:['建立我的家族树','Start my family tree'], fgStartEdu:['先给孩子设一个教育目标','First, set an education goal for a child'],
   nominal:['到时候的金额','Future amount'], real:['相当于今天的钱','In today’s money'], contributed:['自己存进去的','What you put in'],
   forecastNote:['每月末存入、收益继续生钱；不含税费，不保证收益。','Monthly deposits, growth reinvested; no tax or fees; nothing is guaranteed.'],
   // me
@@ -1585,7 +1603,7 @@ function renderHome(c){
   maskOn=true;
   $('eye').textContent=state.ui.hide?'🙈':'👁';
   // 试算入口：用示例数字直接给出一个具体答案
-  { const i5=Math.pow(1.05,1/12)-1, a=simProject(0,300,180,i5,0).nom.at(-1), b=simProject(0,350,180,i5,0).nom.at(-1), cur=v=>money(v,'USD',false,true);
+  { const i5=0.05/12, a=simProject(0,300,180,i5,0).nom.at(-1), b=simProject(0,350,180,i5,0).nom.at(-1), cur=v=>money(v,'USD',false,true);
     $('tryPreview').innerHTML=T('tryPreview',{a:'<b>'+cur(a)+'</b>',b:'<b>'+cur(b)+'</b>',d:'<b>'+cur(b-a)+'</b>'}); }
   // 卡片一：我的实际财富（用户自己输入的真实数字）
   const rt=realTotal(), rItems=REAL_KINDS.filter(([k])=>realVal(k));
@@ -1715,11 +1733,12 @@ $('dlg').addEventListener('click',e=>{ if(e.target===$('dlg')) closeDlg(); });
 const dlgButtons = (okText, onOk) => h('div',{style:'display:flex;gap:8px;margin-top:14px'},h('button',{class:'big',style:'margin:0',onclick:onOk},okText),h('button',{class:'alt',style:'margin:0',onclick:closeDlg},T('cancel')));
 
 // 三个问题建立目标
-function dlgWizard(purpose){
+function dlgWizard(purpose,pre){
+  pre=pre||{}; const RATE=Number.isFinite(pre.rate)?pre.rate:state.planRate;
   const tpl=TEMPLATES.find(x=>x[0]===purpose)||TEMPLATES.at(-1);
-  const amt=h('input',{type:'number',min:'0',step:'500',value:String(Math.round(fx(tpl[1],'USD',state.base)))});
-  const yrs=h('input',{type:'number',min:'1',max:'80',step:'1',value:String(tpl[2])});
-  const have=h('input',{type:'number',min:'0',step:'100',value:'0'});
+  const amt=h('input',{type:'number',min:'0',step:'500',value:String(pre.amt??Math.round(fx(tpl[1],'USD',state.base)))});
+  const yrs=h('input',{type:'number',min:'1',max:'80',step:'1',value:String(pre.yrs??tpl[2])});
+  const have=h('input',{type:'number',min:'0',step:'100',value:String(pre.have??0)});
   const who=h('select'); opts(who,[['',T('none')],...state.members.map(m=>[m.id,memberName(m)])]);
   if(purpose==='education'){ const kid=state.members.find(m=>m.role==='child'); if(kid) who.value=kid.id; }
   if(purpose==='parents'){ const p=state.members.find(m=>m.role==='parent'); if(p) who.value=p.id; }
@@ -1728,16 +1747,17 @@ function dlgWizard(purpose){
   const res=h('div',{class:'result'});
   const upd=()=>{
     const T1=num(amt.value), n=num(yrs.value,1)*12, H=num(have.value);
-    const m=monthlyNeed(T1,H,n,state.planRate), d=m*12/365, cups=d/fx(state.coffee,'USD',state.base);
+    const m=monthlyNeed(T1,H,n,RATE), d=m*12/365, cups=d/fx(state.coffee,'USD',state.base);
     res.replaceChildren(...(m<=0?[h('b',null,T('already'))]:[
       h('small',null,T('perMonth')),h('div',null,h('b',null,money(m,null,false,true)),T('perMonthSuffix')),
       h('div',null,T('perDay',{a:money(d)})),
       h('div',null,h('small',null,T('coffee',{n:cups<1?cups.toFixed(1):Math.round(cups*10)/10})))]),
-      h('div',{style:'margin-top:8px'},h('small',null,T('assume',{r:state.planRate}))));
+      h('div',{style:'margin-top:8px'},h('small',null,T('assume',{r:RATE}))));
   };
   [amt,yrs,have].forEach(x=>x.oninput=upd); upd();
   openDlg(h('h2',null,P_ICON[purpose]+' '+T('w_'+purpose)),
     purpose==='custom'?field(T('qName'),name):null,
+    pre.fromSim?h('p',{class:'need',style:'margin-top:0'},T('fromSimNote')):null,
     h('div',{class:'q'},T(purpose==='education'?'q1_education':'q1')),h('div',{style:'display:flex;gap:8px;align-items:center'},amt,h('span',null,state.base)),
     h('div',{class:'q'},T('q2')),h('div',{style:'display:flex;gap:8px;align-items:center'},yrs,h('span',null,T('yearsUnit'))),
     h('div',{class:'q'},T('q3')),h('div',{style:'display:flex;gap:8px;align-items:center'},have,h('span',null,state.base)),
@@ -1752,9 +1772,9 @@ function dlgWizard(purpose){
       const g={id:uid(),name:purpose==='custom'?(name.value.trim()||T('p_custom')):'',type:'goal',ccy:state.base,owner:selfMember().id,purpose,benef:who.value,target:T1,year:YEAR+Y,month:new Date().getMonth()+1,created:today()};
       state.accounts.push(g);
       if(H>0) state.tx.push({id:uid(),seq:nextSeq(),date:today(),type:'opening',acc:g.id,amt:H,note:T('q3').replace(/^3\.\s*/,'')});
-      const m=monthlyNeed(T1,H,Y*12,state.planRate);
-      if(auto.checked && m>0) addPlan({kind:'save',to:g.id,from:'',amt:Math.ceil(m)});
-      save(); closeDlg(); showTab('goals');
+      const m=monthlyNeed(T1,H,Y*12,RATE);
+      if(auto.checked && m>0) addPlan({kind:'save',to:g.id,from:'',amt:Math.round(m)});
+      save(); closeDlg(); track('goal_create'); showTab(pre.fromSim?'home':'goals');
     }));
 }
 function dlgAddMoney(goalId){
@@ -2442,11 +2462,28 @@ $('oSave').onclick=()=>{
   setMsg('oMsg',T('recorded'),true); render();
 };
 
+/* ---------- 五代人示例：一个虚构家庭 ---------- */
+function dlgFiveGen(){
+  const gens=[1,2,3,4,5].map(n=>h('div',{class:'gen'},h('div',{class:'genbadge'},T('fg_n',{n})),h('div',null,h('b',null,T('fg'+n+'t')),h('div',null,T('fg'+n+'x')),h('small',{class:'genleft'},'🎁 '+T('fg'+n+'l')))));
+  openDlg(h('h2',null,'🌳 '+T('fgTitle')), h('p',{class:'muted',style:'margin-top:0'},T('fgIntro')), ...gens,
+    h('p',{class:'need'},T('fgDiff')),
+    h('button',{class:'big',onclick:()=>{ closeDlg(); if(state.ui.mode!=='family') setMode('family'); showTab('tree'); }},T('fgStartTree')),
+    h('button',{class:'alt',style:'width:100%',onclick:()=>{ closeDlg(); setTimeout(()=>dlgWizard('education'),60); }},T('fgStartEdu')),
+    h('button',{class:'alt',style:'width:100%',onclick:closeDlg},T('close')));
+}
+/* ---------- 匿名动作计数：只记三个动作的次数（打开示例、修改参数、建立目标），不记金额、余额或家庭信息 ---------- */
+let trackSrc='app'; const tracked={};
+function track(action){
+  if(location.protocol!=='https:') return;
+  try{ fetch(SB_URL+'/rest/v1/rpc/wl_track',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json',apikey:SB_ANON,Authorization:'Bearer '+SB_ANON},body:JSON.stringify({p_action:action,p_src:trackSrc})}).catch(()=>{}); }catch{}
+}
+function simEdited(){ if(!tracked.edit){ tracked.edit=1; track('sim_edit'); } }
 /* ---------- 家庭财富模拟：两个方案并排比较 ---------- */
 function simProject(start,m,N,i,fi){ const nom=[start],real=[start],con=[start]; for(let k=1;k<=N;k++){ nom.push(nom[k-1]*(1+i)+m); real.push(nom[k]/Math.pow(1+fi,k)); con.push(con[k-1]+m); } return {nom,real,con}; }
 function simFill(v){ for(const [id,val] of Object.entries(v)) $(id).value=String(val); }
-function openSim(example){
-  if(example) simFill({simStart:0,years:15,monthly:300,monthlyB:350,rate:5,infl:2.5});
+function openSim(example,more){
+  if(example) simFill({simStart:0,years:15,monthly:300,monthlyB:300+(more||50),rate:5,infl:2.5});
+  if(example && !tracked.open){ tracked.open=1; track('sim_open'); }
   showTab('money');
 }
 function renderMoney(){
@@ -2455,12 +2492,15 @@ function renderMoney(){
   const y=Number($('years').value), m=Number($('monthly').value), mb=Number($('monthlyB').value), r=Number($('rate').value), inf=Number($('infl').value), st=Number($('simStart').value);
   // quick chips
   const realT=typeof realTotal==='function'?realTotal():0;
-  $('simChips').replaceChildren(
-    ...[25,50,100].map(d=>h('button',{class:'alt mini',onclick:()=>{ $('monthlyB').value=String(Math.max(0,Number($('monthly').value)||0)+d); renderMoney(); }},T('chipMore',{a:cur(d)}))),
-    ...[10,15,20,30].map(n=>h('button',{class:'alt mini',onclick:()=>{ $('years').value=String(n); renderMoney(); }},T('chipYears',{n}))),
-    h('button',{class:'alt mini',onclick:()=>{ const v=realT>0?realT:Math.max(0,totals(compute()).net); $('simStart').value=String(Math.round(v)); renderMoney(); }},T('chipMine')));
+  const dNow=(Number($('monthlyB').value)||0)-(Number($('monthly').value)||0);
+  $('simChips').replaceChildren(h('small',{style:'align-self:center;font-weight:600'},T('chipTry')),
+    ...[25,50,100].map(d=>h('button',{class:(dNow===d?'':'alt ')+'mini',onclick:()=>{ $('monthlyB').value=String(Math.max(0,Number($('monthly').value)||0)+d); simEdited(); renderMoney(); }},T('chipMore',{a:'$'+d}))));
+  $('simChips2').replaceChildren(
+    ...[10,15,20,30].map(n=>h('button',{class:(y===n?'':'alt ')+'mini',onclick:()=>{ $('years').value=String(n); simEdited(); renderMoney(); }},T('chipYears',{n}))),
+    h('button',{class:'alt mini',onclick:()=>{ const v=realT>0?realT:Math.max(0,totals(compute()).net); $('simStart').value=String(Math.round(v)); simEdited(); renderMoney(); }},T('chipMine')));
   if(![y,m,mb,r,inf,st].every(Number.isFinite)||y<1||y>100||m<0||mb<0||st<0||r<=-100){ $('projTiles').replaceChildren(h('div',{class:'tile'},'—')); $('simDiff').replaceChildren(); return; }
-  const i=Math.pow(1+r/100,1/12)-1, fi=Math.pow(1+inf/100,1/12)-1, N=Math.round(y*12);
+  // 与目标表单用同一种算法（年收益率 ÷ 12 按月复利），两边数字一致
+  const i=r/100/12, fi=Math.pow(1+inf/100,1/12)-1, N=Math.round(y*12);
   const A=simProject(st,m,N,i,fi), Bp=simProject(st,mb,N,i,fi);
   const col=(cls,title,p)=>h('div',{class:'simcol '+cls},h('h3',null,title),
     h('div',{class:'row'},h('div',{class:'l'},h('small',null,T('nominal'))),h('div',{class:'r'},h('b',null,cur(p.nom.at(-1))))),
@@ -2471,7 +2511,7 @@ function renderMoney(){
   $('simDiff').replaceChildren(mb===m ? h('div',{class:'simdiff'},T('diffSame')) :
     h('div',{class:'simdiff'},
       h('div',null,T('diffHead',{d:cur(Math.abs(mb-m)),more:mb>m?T('more'):T('less'),y})),
-      h('div',null,h('b',{class:'big'},(dN>=0?'+':'−')+cur(Math.abs(dN))),h('span',{class:'simtag'},T('byAssume'))),
+      h('div',null,h('b',{class:'big'},T(dN>=0?'bigMore':'bigLess',{a:cur(Math.abs(dN))})),h('span',{class:'simtag'},T('byAssume'))),
       h('small',null,T('diffSub',{r:cur(Math.abs(dR)),c:cur(Math.abs(dC)),g:cur(Math.abs(dN-dC))}))));
   $('lgA').textContent=T('colA',{m:cur(m)}); $('lgB').textContent=T('colB',{m:cur(mb)});
   const cv=$('chart'), dpr=window.devicePixelRatio||1, W=cv.clientWidth||800, H=220; cv.width=W*dpr; cv.height=H*dpr; cv.style.height=H+'px';
@@ -2482,8 +2522,17 @@ function renderMoney(){
   for(let yy=0;yy<=y;yy+=Math.max(1,Math.ceil(y/6))) ctx.fillText(String(yy),X(yy*12)-4,H-6);
   for(const [arr,c,wid] of [[A.con,'#9fb3a8',2],[A.nom,'#23654f',3],[Bp.nom,'#c9962b',3]]){ ctx.strokeStyle=c; ctx.lineWidth=wid; ctx.beginPath(); arr.forEach((v,k)=>k?ctx.lineTo(X(k),Y(v)):ctx.moveTo(X(k),Y(v))); ctx.stroke(); }
 }
-['simStart','years','monthly','monthlyB','rate','infl'].forEach(id=>$(id).oninput=()=>renderMoney());
-$('simGoal').onclick=()=>showTab('goals');
+['simStart','years','monthly','monthlyB','rate','infl'].forEach(id=>$(id).oninput=()=>{ simEdited(); renderMoney(); });
+// 把这个方案设为目标：把方案 B 的金额和期限带进目标表单
+$('simGoal').onclick=()=>{
+  const y=Math.round(Number($('years').value)), mb=Number($('monthlyB').value), st=Math.max(0,Number($('simStart').value)||0), r=Number($('rate').value);
+  if(!(y>=1)||!(mb>0)||!Number.isFinite(r)) return;
+  const i=(r/100)/12, n=y*12, g=Math.pow(1+i,n), target=Math.round(i===0?st+mb*n:st*g+mb*(g-1)/i);
+  const pre={amt:target,yrs:y,have:st,rate:r,fromSim:true};
+  openDlg(h('h2',null,T('simGoalPick')), h('p',{class:'muted',style:'margin-top:0'},T('simGoalPickX',{m:money(mb,null,false,true),y,t:money(target,null,false,true)})),
+    h('div',{class:'apps'},...[['education','🎓'],['emergency','🛟'],['custom','✏️']].map(([pp,ic])=>h('button',{class:'app',onclick:()=>{ closeDlg(); setTimeout(()=>dlgWizard(pp,pre),60); }},h('i',null,ic),T(pp==='custom'?'simGoalOwn':'t_'+pp)))),
+    h('button',{class:'alt big',onclick:closeDlg},T('cancel')));
+};
 window.addEventListener('resize',()=>{ if(['money','invest'].includes(state.ui.tab)) render(); });
 
 /* ---------- me ---------- */
@@ -2520,7 +2569,7 @@ $('realEdit').onclick=()=>dlgReal();
 $('tryBtn').onclick=()=>openSim(true);
 $('tryReal').onclick=()=>dlgReal();
 $('routeEdu').onclick=()=>dlgWizard('education');
-$('routeLegacy').onclick=()=>{ if(state.ui.mode!=='family') setMode('family'); showTab('dna'); };
+$('routeLegacy').onclick=()=>dlgFiveGen();
 $('base').onchange=()=>{ state.base=$('base').value; save(); render(); };
 $('fxReset').onclick=()=>{ state.fx={...FX_DEFAULT}; save(); $('fxGrid').replaceChildren(); render(); };
 $('quoteApi').onchange=e=>{ const v=e.target.value.trim(); if(/^https:\/\//.test(v)){ state.quoteApi=v; save(); } else e.target.value=state.quoteApi; };
@@ -2542,6 +2591,8 @@ state=load(); if(!readOnly()) runPlans(); saveLocal(); loadSponsors();
   if(q.get('billing')==='success'){ acct.msg=T('billingThanks'); acct.ok=true; state.ui.tab='me'; let n=0; const poll=()=>{ refreshAccount(); if(++n<5&&!isPro()) setTimeout(poll,3000); }; setTimeout(poll,1500); }
   if(q.get('billing')==='cancel'){ acct.msg=T('billingCancelled'); acct.ok=true; state.ui.tab='me'; }
   if(q.get('signin')) state.ui.tab='me';
+  // 短视频直达链接：/try 或 ?try=50 打开预填好的示例（$300 对比 $350，15 年）
+  if(q.has('try')){ const more=[25,50,100].includes(Number(q.get('try')))?Number(q.get('try')):50; trackSrc='link'; history.replaceState(null,'',location.pathname); setTimeout(()=>openSim(true,more),0); }
   if(q.has('billing')||q.has('signin')) history.replaceState(null,'',location.pathname+location.hash);
   if(hasSessionHint()) refreshAccount();
 }
