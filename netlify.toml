@@ -18,6 +18,13 @@
     Referrer-Policy = "strict-origin-when-cross-origin"
 
 # Short-video link: wonderlegacy.netlify.app/try opens the pre-filled $300 vs $350, 15-year example
+# /try?c=wechat keeps the channel tag
+[[redirects]]
+  from = "/try"
+  to = "/?try=50&c=:c"
+  query = {c = ":c"}
+  status = 302
+
 [[redirects]]
   from = "/try"
   to = "/?try=50"

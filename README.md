@@ -100,3 +100,5 @@ Stored only in the browser (localStorage key `wonderlegacy-v2`, schema version 3
 - 建好目标后，马上邀请「给孩子写一封信：家里为什么为这件事攒钱」。信和目标绑在一起，锁到目标达成那年。
 - 首页最上面新增「我家正在努力的目标」：进度条、本月是否已存、连续几个月、「这个月存了 ✓」、「📅 加到我的日历」（生成每月提醒的日历文件，不发邮件、不收集数据）、信的状态，以及未登录时「注册账号，换手机也能看到」。
 - 匿名每日访问计数（`wl_events` 里 action = `visit`，每台设备每天算一次），隐私政策已更新。
+
+- 渠道标记（随 V1.13 上线）：链接后面加 `?c=渠道名`，例如 `/try?c=wechat`。可用的渠道名：wechat、xhs（小红书）、tiktok、ig、yt、fb、nextdoor、qr（海报二维码）、hub（总站）、book（书里的二维码）、email、other。第一次从某渠道进来，30 天内的访问和建目标都算这个渠道。在 Supabase 的 `wl_channel_summary` 视图里按渠道看访问、打开示例、改数字、建目标的人次。

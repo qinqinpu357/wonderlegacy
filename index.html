@@ -2752,6 +2752,14 @@ function dlgFiveGen(){
 }
 /* ---------- 匿名动作计数：只记三个动作的次数（打开示例、修改参数、建立目标），不记金额、余额或家庭信息 ---------- */
 let trackSrc='app'; const tracked={};
+// 渠道标记：?c=wechat / xhs / tiktok …（只记渠道名，不记任何个人信息）。第一次从某个渠道进来，30 天内建目标都算这个渠道
+const CHANNELS=['wechat','xhs','tiktok','ig','yt','fb','nextdoor','qr','hub','book','email','other'];
+function channelFromUrl(q){
+  const c=(q.get('c')||'').toLowerCase();
+  if(CHANNELS.includes(c)){ try{ localStorage.setItem('wl-ch',JSON.stringify({c,at:Date.now()})); }catch{} return c; }
+  try{ const s=JSON.parse(localStorage.getItem('wl-ch')||'null'); if(s&&CHANNELS.includes(s.c)&&Date.now()-s.at<30*864e5) return s.c; }catch{}
+  return '';
+}
 function track(action){
   if(location.protocol!=='https:') return;
   try{ fetch(SB_URL+'/rest/v1/rpc/wl_track',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json',apikey:SB_ANON,Authorization:'Bearer '+SB_ANON},body:JSON.stringify({p_action:action,p_src:trackSrc})}).catch(()=>{}); }catch{}
@@ -2887,7 +2895,9 @@ state=load(); if(!readOnly()) runPlans(); saveLocal(); loadSponsors();
   if(q.get('billing')==='cancel'){ acct.msg=T('billingCancelled'); acct.ok=true; state.ui.tab='me'; }
   if(q.get('signin')) state.ui.tab='me';
   // 短视频直达链接：/try 或 ?try=50 打开预填好的示例（$300 对比 $350，15 年）
-  if(q.has('try')){ const more=[25,50,100].includes(Number(q.get('try')))?Number(q.get('try')):50; trackSrc='link'; history.replaceState(null,'',location.pathname); setTimeout(()=>openSim(true,more),0); }
+  { const ch=channelFromUrl(q); if(ch) trackSrc=ch; else if(q.has('try')) trackSrc='link'; }
+  if(q.has('try')){ const more=[25,50,100].includes(Number(q.get('try')))?Number(q.get('try')):50; history.replaceState(null,'',location.pathname); setTimeout(()=>openSim(true,more),0); }
+  else if(q.has('c')) history.replaceState(null,'',location.pathname+location.hash);
   if(q.has('billing')||q.has('signin')) history.replaceState(null,'',location.pathname+location.hash);
   if(hasSessionHint()) refreshAccount();
 }
